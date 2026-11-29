@@ -4,9 +4,11 @@ const {
     getRequest,
     postRequest,
     putRequest,
-    deleteRequest
+    deleteRequest,
+    createCookieJar
 } = require("./main.test");
 
+const { stdin, stdout } = require("node:process");
 
 // Menguji apakah API dapat menampilkan seluruh daftar tipe bencana
 test("GET disaster types returns a successful response", async function() {
