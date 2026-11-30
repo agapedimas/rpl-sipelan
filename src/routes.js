@@ -24,13 +24,17 @@ async function initialize() {
     // Read every routes components
     require("./routes/language.http.route");
     require("./routes/authentication.route");
+    require("./routes/dashboard.route");
     require("./routes/account.route");
     require("./routes/province.route");
     require("./routes/city.route");
     require("./routes/district.route");
     require("./routes/domicile.route");
     require("./routes/disasterType.route");
-    require("./routes/report.dummy.route");
+    require("./routes/report.route");
+    require("./routes/verification.route");
+    require("./routes/log.route");
+    require("./routes/logCategory.route");
     require("./routes/submission.route");
     require("./routes/static.http.route");
 

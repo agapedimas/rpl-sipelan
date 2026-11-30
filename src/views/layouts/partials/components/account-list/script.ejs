@@ -1,0 +1,164 @@
+<script type="module">
+    const component = JSON.parse('<%- JSON.stringify(component) %>');
+    const listElement = document.getElementById(component.id);
+    const noticeElement = document.getElementById(component.id + "Notice");
+    const noticeButtonElement = noticeElement.children[2];
+    const noticeDomicileNameElement = noticeElement.children[1].children[0];
+    let searchInputElement = null;
+    let filterByQuery = null;
+    let filterByDistrictId = null;
+    let onitemclick = null;
+
+    noticeButtonElement.onclick = function() {
+        setFilter(null);
+    }
+
+    async function fetchAccounts() {
+        let url = new URL(location.origin + "/api/account/" + component.role);
+        if (component.isFilteredByDistrict === true) {
+            url.pathname += "/district";
+        }
+        else {
+            if (filterByDistrictId !== null)
+                url.searchParams.append("districtId", filterByDistrictId);
+        }
+
+        if (filterByQuery !== null)
+            url.searchParams.append("query", filterByQuery);
+        
+        const response = await fetch(url.href);
+        const responseBody = await response.json();
+        const data = responseBody?.data;
+        return data?.accounts || [];
+    }
+
+    function resetAndAppendItems(listElement, itemsData) {
+        // Reset items
+        listElement.clearItems();
+        // Append items
+        for (const itemData of itemsData || []) {
+            const itemElement = renderItem(itemData);
+            itemElement.onclick = onitemclick.bind(itemElement, itemData);
+            listElement.append(itemElement);
+            // Check if current item is currently showing
+            if (window["matchActiveAccountView"])
+                matchActiveAccountView(itemData);
+        }
+    }
+
+    function renderItem(itemData) {
+        const profilePictureElement = document.createElement("img");
+        profilePictureElement.classList.add("profilePicture");
+        profilePictureElement.src = "/pp/" + itemData.id;
+
+        const nameElement = document.createElement("span");
+        nameElement.classList.add("name");
+        nameElement.innerText = itemData.name;
+        addObjectBinding(itemData, "name", function(newValue) {
+            nameElement.innerText = newValue;
+        });
+
+        const activeStatusElement = document.createElement("span");
+        activeStatusElement.classList.add("status");
+        activeStatusElement.innerText = "<%= language('general.not_active') %>";
+        if (itemData.isActive)
+            activeStatusElement.classList.add("hidden");
+        addObjectBinding(itemData, "isActive", function(newValue) {
+            if (newValue)
+                activeStatusElement.classList.add("hidden");
+            else
+                activeStatusElement.classList.remove("hidden");
+        })
+
+        const headerElement = document.createElement("div");
+        headerElement.classList.add("header");
+        headerElement.append(nameElement);
+        headerElement.append(activeStatusElement);
+
+        const domicileElement = document.createElement("span");
+        domicileElement.classList.add("domicile");
+        domicileElement.innerText = itemData.domicile;
+        addObjectBinding(itemData, "domicile", function(newValue) {
+            domicileElement.innerText = newValue;
+        });
+        addObjectBinding(itemData, "districtId", function(newValue) {
+            domicileElement.innerText = itemData.domicile;
+        });
+
+        const textGroupElement = document.createElement("div");
+        textGroupElement.classList.add("textGroup");
+        textGroupElement.append(headerElement);
+        textGroupElement.append(domicileElement);
+
+        const itemContainer = document.createElement("div");
+        itemContainer.classList.add("stack", "clickable", "iconed");
+        itemContainer.append(profilePictureElement);
+        itemContainer.append(textGroupElement);
+
+        itemData.isItemActive = false;
+        addObjectBinding(itemData, "isItemActive", function(newValue) {
+            if (newValue)
+                itemContainer.classList.add("active");
+            else
+                itemContainer.classList.remove("active");
+        });
+
+        return itemContainer;
+    }
+
+    // Refresh list
+    async function refreshAccountList() {
+        listElement.classList.add("loading");
+        const accounts = await fetchAccounts();
+        resetAndAppendItems(listElement, accounts);
+        listElement.classList.remove("loading");
+    }
+
+    // Assign external search input
+    function setSearchBox(element) {
+        let searchTimeout = null;
+        searchInputElement = element;
+        searchInputElement.addEventListener("input", async function() {
+            const query = this.value.trim();
+            if (query === filterByQuery)
+                return;
+
+            listElement.classList.add("loading");
+            clearTimeout(searchTimeout);
+
+            if (query === "") {
+                filterByQuery = null;
+                return await refreshAccountList();
+            }
+
+            filterByQuery = query;
+            searchTimeout = setTimeout(function() {
+                refreshAccountList();
+            }, 500);
+        });
+    }
+
+    function setFilter(districtId, domicileName) {
+        if (districtId == null) {
+            filterByDistrictId = null;
+            noticeElement.classList.add("hidden");
+        }
+        else {
+            filterByDistrictId = districtId;    
+            noticeElement.classList.remove("hidden");
+            noticeDomicileNameElement.innerText = domicileName;
+        }
+        refreshAccountList();
+    }
+
+    function setItemClickAction(clickAction) {
+        onitemclick = clickAction;
+    }
+
+
+    // Export methods
+    listElement.refreshList = refreshAccountList;
+    listElement.setFilter = setFilter;
+    listElement.setSearchBox = setSearchBox;
+    listElement.setItemClickAction = setItemClickAction;
+</script>

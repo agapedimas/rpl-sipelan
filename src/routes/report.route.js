@@ -2,6 +2,9 @@ const Routes = require("../routes");
 
 const MainMiddleware = require("../middlewares/main.http.middleware");
 const ReportMiddleware = require("../middlewares/report.middleware");
+
+const AccountController = require("../controllers/account.controller");
+const PageController = require("../controllers/page.http.controller");
 const ReportController = require("../controllers/report.controller");
 
 // GET
@@ -11,13 +14,13 @@ Routes.getMapping("/api/reports",
     ReportController.findAll
 );
 
-Routes.getMapping("/api/reports/disaster",
+Routes.getMapping("/api/reports/disaster/:disasterTypeId",
     MainMiddleware.accessAsVolunteerOrOfficer,
     ReportMiddleware.checkAccessDistrict,
     ReportController.findAllByDisasterTypeId
 );
 
-Routes.getMapping("/api/reports/archive/:isArchived",
+Routes.getMapping("/api/reports/archive",
     MainMiddleware.accessAsVolunteerOrOfficer,
     ReportMiddleware.checkAccessDistrict,
     ReportController.findAllByIsArchivedStatus
@@ -51,7 +54,7 @@ Routes.putMapping("/api/reports/:reportId/archive",
 
 Routes.putMapping("/api/reports/:reportId/status",
     MainMiddleware.accessAsVolunteerOrOfficer,
-    MainMiddleware.validateReportStatus,
+    ReportMiddleware.validateReportStatus,
     ReportMiddleware.checkAccessDistrict,
     ReportController.updateStatus
 );
@@ -67,4 +70,10 @@ Routes.deleteMapping("/api/reports/:reportId",
     MainMiddleware.accessAsVolunteerOrOfficer,
     ReportMiddleware.checkAccessDistrict,
     ReportController.removeReport
+);
+
+// Frontend
+Routes.getMapping("/reports",
+    AccountController.assignAccountInfo,
+    PageController.sendRenderedPage("reports", "citizen")
 );

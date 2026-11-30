@@ -1,5 +1,5 @@
-<script>
-    let domicileCallback;
+<script type="module">
+    let domicileCallback = null;
 
     document.addEventListener("DOMContentLoaded", async function() {
         const provinces = await fetchProvinces();
@@ -15,10 +15,6 @@
             selectDomicilePopover.open(element);
             navigateDomicileActivityToProvinceList();
         })
-    }
-
-    selectDomicilePopover.onclosed = function() {
-        domicileCallback = null;
     }
 
     cancelSelectDomicileButton.onclick = function() {
@@ -140,4 +136,7 @@
         chevronElement.innerText = "\uef59";
         return chevronElement;
     }
+
+    // Export methods
+    window.selectDomicileAsync = selectDomicileAsync;
 </script>

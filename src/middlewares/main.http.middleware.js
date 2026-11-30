@@ -22,7 +22,7 @@ async function viewAs(allowedRole, req, res, next) {
     if (accountRole === allowedRole)
         return next();
     else
-        return PageController.sendErrorPage(403);
+        return PageController.sendErrorPage(403)(req, res, next);
 }
 
 /**
@@ -80,7 +80,7 @@ async function viewTheirOwn(req, res, next) {
     if (sessionAccountId === requestedAccountId)
         return next();
     else
-        return PageController.sendErrorPage(403);
+        return PageController.sendErrorPage(403)(req, res, next);
 }
 
 
@@ -102,12 +102,20 @@ async function accessAsAdmin(req, res, next) {
     return accessAs(["admin"], req, res, next);
 }
 /** @type {import("express").RequestHandler} */
+async function accessAsAdminOrOfficer(req, res, next) {
+    return accessAs(["admin", "officer"], req, res, next);
+}
+/** @type {import("express").RequestHandler} */
 async function accessAsVolunteerOrOfficer(req, res, next) {
     return accessAs(["volunteer", "officer"], req, res, next);
 }
 /** @type {import("express").RequestHandler} */
 async function accessAsCitizenOrVolunteerOrOfficer(req, res, next) {
     return accessAs(["citizen", "volunteer", "officer"], req, res, next);
+}
+/** @type {import("express").RequestHandler} */
+async function accessAsVolunteerOrOfficerOrAdmin(req, res, next) {
+    return accessAs(["volunteer", "officer", "admin"], req, res, next);
 }
 /** 
  * Manage their own data
@@ -134,6 +142,8 @@ async function accessTheirOwn(req, res, next) {
 module.exports = {
     viewAsCitizen, viewAsVolunteer, viewAsOfficer, viewAsAdmin, viewTheirOwn,
     accessAsCitizen, accessAsVolunteer, accessAsOfficer, accessAsAdmin, accessTheirOwn,
+    accessAsAdminOrOfficer,
     accessAsVolunteerOrOfficer,
-    accessAsCitizenOrVolunteerOrOfficer
+    accessAsCitizenOrVolunteerOrOfficer, 
+    accessAsVolunteerOrOfficerOrAdmin
 }
