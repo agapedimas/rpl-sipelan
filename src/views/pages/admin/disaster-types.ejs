@@ -3,14 +3,51 @@
     data.page.usesSecondaryActivity = true;
 %>
 
-<style>
-</style>
+<section id="disasterTypeListSection">
+    <div class="header">
+        <div class="buttons">
+            <button id="addDisasterTypeButton"><%= language('general.add') %></button>
+        </div>
+        <span class="title"><%= data.page.title %></span>
+        <input id="disasterTypeSearchInput" type="search" placeholder="<%= language('general.search')%>" ad-cancellabel="<%= language('general.cancel')%>"/>
+    </div>
 
-<div class="header">
-    <div class="title"><%= data.page.title %></div>
-</div>
+    <div class="content">
+        <%- 
+            include('/layouts/partials/components/disaster-type-list/body', {
+                component: {
+                    id: "disasterTypeList",
+                    role: "disasterType",
+                    isFilteredByDistrict: false
+                }
+            }) 
+        %>
+    </div>
+</section>
+<section id="disasterTypeViewSection">
+    <%- 
+        include('/layouts/partials/components/disaster-type-view/body', {
+            component: {
+                id: "disasterTypeView",
+                role: "disasterType",
+                allowEditing: true
+            }
+        }) 
+    %>
+</section>
 
-<div class="content">
-</div>
+<script>
+    document.addEventListener("DOMContentLoaded", async function() {
+        disasterTypeList.refreshList();
+        disasterTypeList.setSearchBox(disasterTypeSearchInput);
+        disasterTypeList.setItemClickAction(function(disasterTypeData) {
+            setDisasterTypeView(disasterTypeData);
+        });
+        setSectionAsSecondActivity(disasterTypeViewSection);
+    });
 
-<script></script>
+    addDisasterTypeButton.onclick = async function() {
+        await addDisasterTypeAsync(this);
+        disasterTypeList.refreshList();
+    }
+</script>

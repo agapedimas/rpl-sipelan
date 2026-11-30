@@ -1,0 +1,164 @@
+<script type="module">
+    const component = JSON.parse('<%- JSON.stringify(component) %>');
+    
+    let activeDisasterType = null;
+    let addEditDisasterTypeCallback = null;
+
+    const addEditDisasterTypePopover = document.getElementById("<%= component.type %>DisasterTypePopover");
+    const addEditNameInput = document.getElementById("<%= component.type %>NameInput");
+    const submitAddEditDisasterTypeButton = document.getElementById("submit<%= component.type %>DisasterTypeButton");
+    const cancelAddEditDisasterTypeButton = document.getElementById("cancel<%= component.type %>DisasterTypeButton");
+
+    const addEditDisasterTypeForm = new PopOverForm(
+        [
+            new Field(addEditNameInput)
+        ],
+        submitAddEditDisasterTypeButton,
+        cancelAddEditDisasterTypeButton,
+        addEditDisasterTypePopover
+    );
+
+    let addEditDisasterTypeFormData = new FormData();
+
+    submitAddEditDisasterTypeButton.onaction = function() {
+        return new Promise(async function(resolve) {
+            let isSuccess = false;
+            
+            if (component.type === "add")
+                isSuccess = await submitAddDisasterType();
+            else if (component.type === "edit")
+                isSuccess = await submitEditDisasterType();
+
+            if (isSuccess === false)
+                return resolve(false);
+            
+            addEditDisasterTypeCallback();
+            return resolve(true);
+        })
+    }
+
+    async function submitAddDisasterType() {
+        try {
+            const submitRequest = 
+                await fetch("/api/disaster-type/", {
+                    method: "POST",
+                    body: addEditDisasterTypeFormData
+                });
+
+            const responseBody = await submitRequest.json();
+            const data = responseBody?.data;
+
+            if (submitRequest.ok) {
+                return true;
+            }
+            else {
+                throw new Error(
+                    responseBody.message, { 
+                        cause: { 
+                            details: submitRequest.status 
+                        }
+                    }
+                );
+            }
+        }
+        catch (error) {
+            Components.Notification.Send({ 
+                Id: "add_disaster-type_failed", 
+                Title: "<%= language('profile.errors.title') %>", 
+                Message: error.message || "<%= language('profile.errors.UNKNOWN') %>".format(error.cause.details), 
+                Icon: "\ufe64", 
+                Buttons: [{Text: "<%= language('general.ok') %>"}] 
+            }); 
+
+            return false;
+        }
+    }
+
+    async function submitEditDisasterType() {
+        // No need to do patch request if user doesn't update their profile.
+        const updatedInfo = [...addEditDisasterTypeFormData.entries()];
+        if (updatedInfo.length == 0)
+            return true;
+
+        try {
+            const submitRequest = 
+                await fetch("/api/disaster-type/" + activeDisasterType.id, {
+                    method: "PATCH",
+                    body: addEditDisasterTypeFormData
+                });
+
+            const responseBody = await submitRequest.json();
+            const data = responseBody?.data;
+
+            if (submitRequest.ok) {
+                for (const info of updatedInfo) {
+                    const key = info[0];
+                    const newValue = info[1];
+                    activeDisasterType[key] = newValue;
+                }
+                return true;
+            }
+            else {
+                throw new Error(
+                    responseBody.message, { 
+                        cause: { 
+                            details: submitRequest.status 
+                        }
+                    }
+                );
+            }
+        }
+        catch (error) {
+            Components.Notification.Send({ 
+                Id: "update_disaster-type_failed", 
+                Title: "<%= language('profile.errors.title') %>", 
+                Message: error.message || "<%= language('profile.errors.UNKNOWN') %>".format(error.cause.details), 
+                Icon: "\ufe64", 
+                Buttons: [{Text: "<%= language('general.ok') %>"}] 
+            }); 
+
+            return false;
+        }
+    }
+
+    async function addDisasterTypeAsync(element) {
+        return new Promise(function(resolve) {
+            addEditDisasterTypeCallback = function() {
+                resolve();
+                addEditDisasterTypePopover.close();
+            }
+            addEditNameInput.value = "";
+            
+            addEditDisasterTypeFormData = new FormData();
+            addEditNameInput.oninput = function() {
+                addEditDisasterTypeFormData.set("name", this.value);
+            }
+
+            addEditDisasterTypePopover.open(element);
+        })
+    }
+    async function editDisasterTypeAsync(element, disasterType) {
+        return new Promise(function(resolve) {
+            addEditDisasterTypeCallback = function() {
+                resolve();
+                addEditDisasterTypePopover.close();
+            }
+            activeDisasterType = disasterType;
+            addEditNameInput.value = disasterType.name;
+            
+            addEditDisasterTypeFormData = new FormData();
+            addEditNameInput.oninput = function() {
+                addEditDisasterTypeFormData.set("name", this.value);
+            }
+
+            addEditDisasterTypePopover.open(element);
+        })
+    }
+
+    if (component.type === "add") {
+        window.addDisasterTypeAsync = addDisasterTypeAsync;
+    }
+    else if (component.type === "edit") {
+        window.editDisasterTypeAsync = editDisasterTypeAsync;
+    }
+</script>

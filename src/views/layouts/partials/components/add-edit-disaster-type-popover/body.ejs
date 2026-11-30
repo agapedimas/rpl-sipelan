@@ -1,0 +1,26 @@
+<%- include('./style') %>
+
+<div class="popover" id="<%= component.type %>DisasterTypePopover">
+    <div class="activity">
+        <div class="header cascaded">
+            <span class="title"><%= language('disaster_type.' + component.type + '_dialog.title') %></span>
+            <div class="buttons">
+                <button id="cancel<%= component.type %>DisasterTypeButton"><%= language('general.cancel') %></button>
+                <button id="submit<%= component.type %>DisasterTypeButton">
+                    <div class="progressring"></div>
+                    <span><%= language('general.save') %></span>
+                </button>
+            </div>
+        </div>
+        <div class="content">
+            <div class="list form">
+                <div class="stack">
+                    <span><%= language('disaster_type.name.title') %></span>
+                    <input id="<%= component.type %>NameInput" type="text" class="plain"/>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include('./script') %>

@@ -1,0 +1,54 @@
+<div class="header cascaded">
+    <span class="title hide"></span>
+    <div class="buttons">
+        <% if (component.allowEditing === true) { %> 
+            <button id="editDisasterTypeButton"><%= language('general.edit') %></button>
+        <% } %>
+    </div>
+</div>
+<%- include('./style.ejs', { component }) %>
+<div class="content" id="disasterTypeViewContent">
+    <div class="noSelectionView">
+        <span>
+            <%= language('disaster_type.not_selected') %>
+        </span>
+    </div>
+    <div class="selected">
+        <div class="list">
+            <div class="stack">
+                <span><%= language('disaster_type.name.title') %></span>
+                <span id="disasterTypeNameText"></span>
+            </div>
+        </div>
+        <div class="list">
+            <div class="stack">
+                <span><%= language('disaster_type.active_official_reports_count.title') %></span>
+                <span id="disasterTypeOfficialReportsCount"></span>
+            </div>
+            <div class="stack">
+                <span><%= language('disaster_type.active_report_submissions_count.title') %></span>
+                <span id="disasterTypeOfficialSubmissionsCount"></span>
+            </div>
+        </div>
+        <% if (component.allowEditing == true) { %>
+            <div class="actions">
+                <button id="deleteDisasterTypeButton" class="critical"><%= language('general.delete') %></button>
+            </div>
+        <% } %>
+    </div>
+</div>
+<%- include('./script.ejs', { component }) %>
+<%- 
+    include('/layouts/partials/components/add-edit-disaster-type-popover/body', { 
+        component: {
+            type: "add"
+        }
+    }) 
+%>
+<%- 
+    include('/layouts/partials/components/add-edit-disaster-type-popover/body', { 
+        component: {
+            type: "edit"
+        }
+    }) 
+%>

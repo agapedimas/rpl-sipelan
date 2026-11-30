@@ -1,0 +1,29 @@
+<style>
+    .list.disaster-type {
+        transition: 0.25s opacity;
+        margin: -0.75em 0 0;
+    }
+    .activity.searching .list.disaster-type.loading {
+        opacity: 0.5;
+        pointer-events: none;
+    }
+    .list.disaster-type.loading + .progressring {
+        width: 25px;
+        margin: 0 auto;
+    }
+    .list.disaster-type:not(.loading) + .progressring {
+        display: none;
+    }
+    .list.disaster-type:has(.stack) + .progressring {
+        margin-top: var(--padding);
+    }
+        .list.disaster-type .stack {
+            padding: 0.75em var(--padding) !important;
+        }
+        .list.disaster-type .stack.active {
+            background: var(--background-list-hover);
+        }
+            .list.disaster-type .stack .name {
+                font-weight: 500;
+            }
+</style>

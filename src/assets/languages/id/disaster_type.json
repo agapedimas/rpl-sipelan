@@ -1,4 +1,41 @@
 {
     "title": "Jenis Bencana",
-    "name": "Nama"
+    "name": {
+        "title": "Nama"
+    },
+    "active_official_reports_count": {
+        "title": "Jumlah Laporan Resmi"
+    },
+    "active_report_submissions_count": {
+        "title": "Jumlah Submisi Laporan"
+    },
+
+    "add_dialog": {
+        "title": "Jenis Bencana Baru"
+    },
+    "edit_dialog": {
+        "title": "Edit Jenis Bencana"
+    },
+    "not_selected": "Belum ada jenis bencana yang dipilih",
+    "delete_dialog": {
+        "title": "Hapus Jenis Bencana",
+        "confirmation": {
+            "title": "Apakah Anda yakin ingin menghapus {0}?",
+            "description": "Kategori {0} belum pernah dipakai sehingga tidak berdampak ke submisi laporan dan laporan resmi mana pun."
+        }
+    },
+    "deactivate_dialog": {
+        "title": "Nonaktifkan Jenis Bencana",
+        "confirmation": {
+            "title": "Apakah Anda yakin ingin menonaktifkan {0}?",
+            "description": "Setelahnya, bencana {0} tidak dapat dipakai. Tindakan ini tidak akan berpengaruh ke laporan resmi yang pernah menggunakan jenis bencana ini. Admin bisa mengaktifkan kembali kapan saja."
+        }
+    },
+    "activate_dialog": {
+        "title": "Aktifkan Jenis Bencana",
+        "confirmation": {
+            "title": "Apakah Anda yakin ingin mengaktifkan {0}?",
+            "description": "Kategori {0} dapat digunakan kembali seperti pada umumnya."
+        }
+    }
 }

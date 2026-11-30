@@ -48,8 +48,8 @@
 
     deleteLogCategoryButton.onclick = async function() {
         Components.ActionSheet.Open({
-            Title: "<%= language('logCategory.' + component.role + '.delete_dialog.confirmation.title') %>".format(activeLogCategory.name),
-            Description: "<%= language('logCategory.' + component.role + '.delete_dialog.confirmation.description') %>".format(activeLogCategory.name),
+            Title: "<%= language('log_category.delete_dialog.confirmation.title') %>".format(activeLogCategory.name),
+            Description: "<%= language('log_category.delete_dialog.confirmation.description') %>".format(activeLogCategory.name),
             Actions: [
                 { 
                     Title: "<%= language('general.delete') %>", 

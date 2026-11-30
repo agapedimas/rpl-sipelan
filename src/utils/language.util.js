@@ -21,7 +21,7 @@ function getDictionary(languageId, key) {
     if (indexedDictionary[languageId][key] == null) {
         try {
             if (fs.existsSync(folderPath + fileName + ".json") == false)
-                throw "Dictionary file for '" + fileName + "' does not exist.";
+                throw new Error("Dictionary file for '" + fileName + "' does not exist.");
 
             const contentString = fs.readFileSync(folderPath + fileName + ".json", "utf-8");
             const contentJson = JSON.parse(contentString);

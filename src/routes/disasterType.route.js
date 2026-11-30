@@ -1,4 +1,5 @@
 const Routes = require("../routes");
+const PageController = require("../controllers/page.http.controller");
 const DisasterTypeController = require("../controllers/disasterType.controller");
 const MainMiddleware = require("../middlewares/main.http.middleware");
 
@@ -19,12 +20,16 @@ Routes.postMapping("/api/disaster-type",
     DisasterTypeController.add
 );
 
-Routes.putMapping("/api/disaster-type/:disasterTypeId/deactivate",
-    MainMiddleware.accessAsAdmin,
-    DisasterTypeController.deactivate
-);
+// Harusnya ada patch di sini untuk edit
+// Routes.patchMapping("/api/disaster-type/:disasterTypeId")
 
 Routes.deleteMapping("/api/disaster-type/:disasterTypeId",
     MainMiddleware.accessAsAdmin,
     DisasterTypeController.remove
+);
+
+// Frontend
+Routes.getMapping("/admin/disaster-types",
+    MainMiddleware.viewAsAdmin,
+    PageController.sendRenderedPage("disaster-types", "admin")
 );
