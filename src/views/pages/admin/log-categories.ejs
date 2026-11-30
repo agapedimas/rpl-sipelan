@@ -1,0 +1,53 @@
+<% 
+    data.page.title = language('log_category.title');
+    data.page.usesSecondaryActivity = true;
+%>
+
+<section id="logCategoryListSection">
+    <div class="header">
+        <div class="buttons">
+            <button id="addLogCategoryButton"><%= language('general.add') %></button>
+        </div>
+        <span class="title"><%= data.page.title %></span>
+        <input id="logCategorySearchInput" type="search" placeholder="<%= language('general.search')%>" ad-cancellabel="<%= language('general.cancel')%>"/>
+    </div>
+
+    <div class="content">
+        <%- 
+            include('/layouts/partials/components/log-category-list/body', {
+                component: {
+                    id: "logCategoryList",
+                    role: "logCategory",
+                    isFilteredByDistrict: false
+                }
+            }) 
+        %>
+    </div>
+</section>
+<section id="logCategoryViewSection">
+    <%- 
+        include('/layouts/partials/components/log-category-view/body', {
+            component: {
+                id: "logCategoryView",
+                role: "logCategory",
+                allowEditing: true
+            }
+        }) 
+    %>
+</section>
+
+<script>
+    document.addEventListener("DOMContentLoaded", async function() {
+        logCategoryList.refreshList();
+        logCategoryList.setSearchBox(logCategorySearchInput);
+        logCategoryList.setItemClickAction(function(logCategoryData) {
+            setLogCategoryView(logCategoryData);
+        });
+        setSectionAsSecondActivity(logCategoryViewSection);
+    });
+
+    addLogCategoryButton.onclick = async function() {
+        await addLogCategoryAsync(this);
+        logCategoryList.refreshList();
+    }
+</script>

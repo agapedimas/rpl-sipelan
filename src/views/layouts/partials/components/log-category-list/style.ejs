@@ -1,0 +1,29 @@
+<style>
+    .list.log-category {
+        transition: 0.25s opacity;
+        margin: -0.75em 0 0;
+    }
+    .activity.searching .list.log-category.loading {
+        opacity: 0.5;
+        pointer-events: none;
+    }
+    .list.log-category.loading + .progressring {
+        width: 25px;
+        margin: 0 auto;
+    }
+    .list.log-category:not(.loading) + .progressring {
+        display: none;
+    }
+    .list.log-category:has(.stack) + .progressring {
+        margin-top: var(--padding);
+    }
+        .list.log-category .stack {
+            padding: 0.75em var(--padding) !important;
+        }
+        .list.log-category .stack.active {
+            background: var(--background-list-hover);
+        }
+            .list.log-category .stack .name {
+                font-weight: 500;
+            }
+</style>

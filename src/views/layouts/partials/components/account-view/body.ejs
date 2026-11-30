@@ -52,19 +52,21 @@
     </div>
 </div>
 <%- include('./script.ejs', { component }) %>
-<%- 
-    include('/layouts/partials/components/add-edit-account-popover/body', { 
-        component: {
-            role: component.role,
-            type: "add"
-        }
-    }) 
-%>
-<%- 
-    include('/layouts/partials/components/add-edit-account-popover/body', { 
-        component: {
-            role: component.role,
-            type: "edit"
-        }
-    }) 
-%>
+<% if (component.allowEditing === true) { %> 
+    <%- 
+        include('/layouts/partials/components/add-edit-account-popover/body', { 
+            component: {
+                role: component.role,
+                type: "add"
+            }
+        }) 
+    %>
+    <%- 
+        include('/layouts/partials/components/add-edit-account-popover/body', { 
+            component: {
+                role: component.role,
+                type: "edit"
+            }
+        }) 
+    %>
+<% } %>

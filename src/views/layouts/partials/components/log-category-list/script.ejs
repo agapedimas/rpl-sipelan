@@ -1,0 +1,97 @@
+<script type="module">
+    const component = JSON.parse('<%- JSON.stringify(component) %>');
+    const listElement = document.getElementById(component.id);
+    let searchInputElement = null;
+    let filterByQuery = null;
+    let onitemclick = null;
+
+    async function fetchLogCategories() {
+        let url = new URL(location.origin + "/api/log-category");
+
+        if (filterByQuery !== null)
+            url.searchParams.append("query", filterByQuery);
+        
+        const response = await fetch(url.href);
+        const responseBody = await response.json();
+        const data = responseBody?.data;
+        return data?.logCategories || [];
+    }
+
+    function resetAndAppendItems(listElement, itemsData) {
+        // Reset items
+        listElement.clearItems();
+        // Append items
+        for (const itemData of itemsData || []) {
+            const itemElement = renderItem(itemData);
+            itemElement.onclick = onitemclick.bind(itemElement, itemData);
+            listElement.append(itemElement);
+            // Check if current item is currently showing
+            if (window["matchActiveLogCategoryView"])
+                matchActiveLogCategoryView(itemData);
+        }
+    }
+
+    function renderItem(itemData) {
+        const nameElement = document.createElement("span");
+        nameElement.classList.add("name");
+        nameElement.innerText = itemData.name;
+        addObjectBinding(itemData, "name", function(newValue) {
+            nameElement.innerText = newValue;
+        });
+
+        const itemContainer = document.createElement("div");
+        itemData.isItemActive = false;
+        addObjectBinding(itemData, "isItemActive", function(newValue) {
+            if (newValue)
+                itemContainer.classList.add("active");
+            else
+                itemContainer.classList.remove("active");
+        });
+        itemContainer.classList.add("stack", "clickable");
+        itemContainer.append(nameElement);
+
+        return itemContainer;
+    }
+
+    // Refresh list
+    async function refreshLogCategoryList() {
+        listElement.classList.add("loading");
+        const logCategories = await fetchLogCategories();
+        resetAndAppendItems(listElement, logCategories);
+        listElement.classList.remove("loading");
+    }
+
+    // Assign external search input
+    function setSearchBox(element) {
+        let searchTimeout = null;
+        searchInputElement = element;
+        searchInputElement.addEventListener("input", async function() {
+            const query = this.value.trim();
+            if (query === filterByQuery)
+                return;
+
+            listElement.classList.add("loading");
+            clearTimeout(searchTimeout);
+
+            if (query === "") {
+                filterByQuery = null;
+                return await refreshLogCategoryList();
+            }
+
+            filterByQuery = query;
+            searchTimeout = setTimeout(function() {
+                refreshLogCategoryList();
+            }, 500);
+        });
+    }
+
+    function setItemClickAction(clickAction) {
+        onitemclick = clickAction;
+    }
+
+
+    // Export methods
+    listElement.refreshList = refreshLogCategoryList;
+    listElement.setSearchBox = setSearchBox;
+    listElement.setItemClickAction = setItemClickAction;
+</script>

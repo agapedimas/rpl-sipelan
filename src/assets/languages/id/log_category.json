@@ -1,6 +1,41 @@
 {
     "title": "Kategori Catatan",
-    "name": "Nama",
-    "type": "Tipe",
-    "unit": "Satuan"
+    "name": {
+        "title": "Nama"
+    },
+    "type": {
+        "title": "Tipe Data"
+    },
+    "unit": {
+        "title": "Unit"
+    },
+
+    "add_dialog": {
+        "title": "Kategori Catatan Baru"
+    },
+    "edit_dialog": {
+        "title": "Edit Kategori Catatan"
+    },
+    "not_selected": "Belum ada kategori catatan yang dipilih",
+    "delete_dialog": {
+        "title": "Hapus Kategori Catatan",
+        "confirmation": {
+            "title": "Apakah Anda yakin ingin menghapus {0}?",
+            "description": "Kategori {0} belum pernah dipakai sehingga tidak berdampak ke submisi laporan dan laporan resmi mana pun."
+        }
+    },
+    "deactivate_dialog": {
+        "title": "Nonaktifkan Kategori Catatan",
+        "confirmation": {
+            "title": "Apakah Anda yakin ingin menonaktifkan {0}?",
+            "description": "Setelahnya, kategori {0} tidak dapat dipakai. Tindakan ini tidak akan berpengaruh ke laporan resmi yang pernah menggunakan kategori ini. Admin bisa mengaktifkan kembali kapan saja."
+        }
+    },
+    "activate_dialog": {
+        "title": "Aktifkan Kategori Catatan",
+        "confirmation": {
+            "title": "Apakah Anda yakin ingin mengaktifkan {0}?",
+            "description": "Kategori {0} dapat digunakan kembali seperti pada umumnya."
+        }
+    }
 }

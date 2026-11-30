@@ -3,19 +3,19 @@ const LogCategoryService = require("../services/logCategory.service");
 
 /** @type {import("express").RequestHandler} */
 async function findAll(req, res) {
-    const categories = await LogCategoryService.findAll();
-    return ResponseUtil.sendApiResponse(res, 200, null, { categories });
+    const logCategories = await LogCategoryService.findAll();
+    return ResponseUtil.sendApiResponse(res, 200, null, { logCategories });
 }
 
 /** @type {import("express").RequestHandler} */
 async function findById(req, res) {
-    const categoryId = req.params.id;
-    const category = await LogCategoryService.findById(categoryId);
+    const logCategoryId = req.params.logCategoryId;
+    const logCategory = await LogCategoryService.findById(logCategoryId);
 
-    if (!category)
+    if (!logCategory)
         return ResponseUtil.sendApiResponse(res, 404, "Log category not found.");
 
-    return ResponseUtil.sendApiResponse(res, 200, null, { category });
+    return ResponseUtil.sendApiResponse(res, 200, null, { logCategory });
 }
 
 /** @type {import("express").RequestHandler} */
@@ -23,10 +23,10 @@ async function add(req, res) {
     const { name, type, unit } = req.body;
 
     try {
-        const categoryId = await LogCategoryService.add(name, type, unit);
+        const logCategoryId = await LogCategoryService.add(name, type, unit);
 
-        if (categoryId)
-            return ResponseUtil.sendApiResponse(res, 201, null, { categoryId });
+        if (logCategoryId)
+            return ResponseUtil.sendApiResponse(res, 201, null, { logCategoryId });
         else
             return ResponseUtil.sendApiResponse(res, 500, "Something went wrong.");
     } catch (error) {
@@ -36,11 +36,13 @@ async function add(req, res) {
 
 /** @type {import("express").RequestHandler} */
 async function updateInfo(req, res) {
-    const categoryId = req.params.id;
+    const logCategoryId = req.params.logCategoryId;
     const { name, type, unit } = req.body;
 
+    console.log("nih", logCategoryId, name, type, unit)
+
     try {
-        const isSuccess = await LogCategoryService.updateInfo(categoryId, {
+        const isSuccess = await LogCategoryService.updateInfo(logCategoryId, {
             name,
             type,
             unit
@@ -57,8 +59,8 @@ async function updateInfo(req, res) {
 
 /** @type {import("express").RequestHandler} */
 async function remove(req, res) {
-    const categoryId = req.params.id;
-    const isSuccess = await LogCategoryService.remove(categoryId);
+    const logCategoryId = req.params.logCategoryId;
+    const isSuccess = await LogCategoryService.remove(logCategoryId);
 
     if (isSuccess)
         return ResponseUtil.sendApiResponse(res, 200);

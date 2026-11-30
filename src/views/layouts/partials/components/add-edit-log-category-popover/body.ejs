@@ -1,0 +1,39 @@
+<%- include('./style') %>
+
+<div class="popover" id="<%= component.type %>LogCategoryPopover">
+    <div class="activity">
+        <div class="header cascaded">
+            <span class="title"><%= language('log_category.' + component.type + '_dialog.title') %></span>
+            <div class="buttons">
+                <button id="cancel<%= component.type %>LogCategoryButton"><%= language('general.cancel') %></button>
+                <button id="submit<%= component.type %>LogCategoryButton">
+                    <div class="progressring"></div>
+                    <span><%= language('general.save') %></span>
+                </button>
+            </div>
+        </div>
+        <div class="content">
+            <div class="list form">
+                <div class="stack">
+                    <span><%= language('log_category.name.title') %></span>
+                    <input id="<%= component.type %>NameInput" type="text" class="plain"/>
+                </div>
+                <div class="stack">
+                    <span><%= language('log_category.type.title') %></span>
+                    <select id="<%= component.type %>TypeInput" class="plain">
+                        <option value=""><%= language('general.choose_ellipsis') %></option>
+                        <option value="boolean">Boolean</option>
+                        <option value="number">Number</option>
+                        <option value="string">String</option>
+                    </select>
+                </div>
+                <div class="stack">
+                    <span><%= language('log_category.unit.title') %></span>
+                    <input id="<%= component.type %>UnitInput" type="text" class="plain"/>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include('./script') %>

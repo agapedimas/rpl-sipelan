@@ -1,0 +1,184 @@
+<script type="module">
+    const component = JSON.parse('<%- JSON.stringify(component) %>');
+    
+    let activeLogCategory = null;
+    let addEditLogCategoryCallback = null;
+
+    const addEditLogCategoryPopover = document.getElementById("<%= component.type %>LogCategoryPopover");
+    const addEditNameInput = document.getElementById("<%= component.type %>NameInput");
+    const addEditTypeInput = document.getElementById("<%= component.type %>TypeInput");
+    const addEditUnitInput = document.getElementById("<%= component.type %>UnitInput");
+    const submitAddEditLogCategoryButton = document.getElementById("submit<%= component.type %>LogCategoryButton");
+    const cancelAddEditLogCategoryButton = document.getElementById("cancel<%= component.type %>LogCategoryButton");
+
+    const addEditLogCategoryForm = new PopOverForm(
+        [
+            new Field(addEditNameInput),
+            new Field(addEditTypeInput),
+            new Field(addEditUnitInput)
+        ],
+        submitAddEditLogCategoryButton,
+        cancelAddEditLogCategoryButton,
+        addEditLogCategoryPopover
+    );
+
+    let addEditLogCategoryFormData = new FormData();
+
+    submitAddEditLogCategoryButton.onaction = function() {
+        return new Promise(async function(resolve) {
+            let isSuccess = false;
+            
+            if (component.type === "add")
+                isSuccess = await submitAddLogCategory();
+            else if (component.type === "edit")
+                isSuccess = await submitEditLogCategory();
+
+            if (isSuccess === false)
+                return resolve(false);
+            
+            addEditLogCategoryCallback();
+            return resolve(true);
+        })
+    }
+
+    async function submitAddLogCategory() {
+        try {
+            const submitRequest = 
+                await fetch("/api/log-category/", {
+                    method: "POST",
+                    body: addEditLogCategoryFormData
+                });
+
+            const responseBody = await submitRequest.json();
+            const data = responseBody?.data;
+
+            if (submitRequest.ok) {
+                return true;
+            }
+            else {
+                throw new Error(
+                    responseBody.message, { 
+                        cause: { 
+                            details: submitRequest.status 
+                        }
+                    }
+                );
+            }
+        }
+        catch (error) {
+            Components.Notification.Send({ 
+                Id: "add_log-category_failed", 
+                Title: "<%= language('profile.errors.title') %>", 
+                Message: error.message || "<%= language('profile.errors.UNKNOWN') %>".format(error.cause.details), 
+                Icon: "\ufe64", 
+                Buttons: [{Text: "<%= language('general.ok') %>"}] 
+            }); 
+
+            return false;
+        }
+    }
+
+    async function submitEditLogCategory() {
+        // No need to do patch request if user doesn't update their profile.
+        const updatedInfo = [...addEditLogCategoryFormData.entries()];
+        if (updatedInfo.length == 0)
+            return true;
+
+        try {
+            const submitRequest = 
+                await fetch("/api/log-category/" + activeLogCategory.id, {
+                    method: "PATCH",
+                    body: addEditLogCategoryFormData
+                });
+
+            const responseBody = await submitRequest.json();
+            const data = responseBody?.data;
+
+            if (submitRequest.ok) {
+                for (const info of updatedInfo) {
+                    const key = info[0];
+                    const newValue = info[1];
+                    activeLogCategory[key] = newValue;
+                }
+                return true;
+            }
+            else {
+                throw new Error(
+                    responseBody.message, { 
+                        cause: { 
+                            details: submitRequest.status 
+                        }
+                    }
+                );
+            }
+        }
+        catch (error) {
+            Components.Notification.Send({ 
+                Id: "update_log-category_failed", 
+                Title: "<%= language('profile.errors.title') %>", 
+                Message: error.message || "<%= language('profile.errors.UNKNOWN') %>".format(error.cause.details), 
+                Icon: "\ufe64", 
+                Buttons: [{Text: "<%= language('general.ok') %>"}] 
+            }); 
+
+            return false;
+        }
+    }
+
+    async function addLogCategoryAsync(element) {
+        return new Promise(function(resolve) {
+            addEditLogCategoryCallback = function() {
+                resolve();
+                addEditLogCategoryPopover.close();
+            }
+            addEditNameInput.value = "";
+            addEditTypeInput.value = "";
+            addEditUnitInput.value = "";
+            
+            addEditLogCategoryFormData = new FormData();
+            addEditNameInput.oninput = function() {
+                addEditLogCategoryFormData.set("name", this.value);
+            }
+            addEditTypeInput.onchange = function() {
+                addEditLogCategoryFormData.set("type", this.value);
+            }
+            addEditUnitInput.oninput = function() {
+                addEditLogCategoryFormData.set("unit", this.value);
+            }
+
+            addEditLogCategoryPopover.open(element);
+        })
+    }
+    async function editLogCategoryAsync(element, logCategory) {
+        return new Promise(function(resolve) {
+            addEditLogCategoryCallback = function() {
+                resolve();
+                addEditLogCategoryPopover.close();
+            }
+            activeLogCategory = logCategory;
+            addEditNameInput.value = logCategory.name;
+            addEditTypeInput.value = logCategory.type;
+            addEditUnitInput.value = logCategory.unit;
+            
+            addEditLogCategoryFormData = new FormData();
+            addEditNameInput.oninput = function() {
+                addEditLogCategoryFormData.set("name", this.value);
+            }
+            addEditTypeInput.onchange = function() {
+                addEditLogCategoryFormData.set("type", this.value);
+            }
+            addEditUnitInput.oninput = function() {
+                addEditLogCategoryFormData.set("unit", this.value);
+            }
+
+            addEditLogCategoryPopover.open(element);
+        })
+    }
+
+    if (component.type === "add") {
+        window.addLogCategoryAsync = addLogCategoryAsync;
+    }
+    else if (component.type === "edit") {
+        window.editLogCategoryAsync = editLogCategoryAsync;
+    }
+</script>

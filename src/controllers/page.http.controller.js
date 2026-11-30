@@ -40,8 +40,8 @@ function renderPage(req, res, pageName, pageType, layoutName, httpCode = 200) {
  * @returns { import("express").RequestHandler }
  */
 function sendRenderedPage(pageName, pageType = "main", layoutName = "main") {
-    const alphanumericRegex = /[A-Za-z0-9]/;
-    const alphanumericPathRegex = /^[A-Za-z0-9]+(?:\/[A-Za-z0-9]+)*$/;
+    const alphanumericRegex = /[A-Za-z0-9-]/;
+    const alphanumericPathRegex = /^[A-Za-z0-9-]+(?:\/[A-Za-z0-9-]+)*$/;
 
     if (alphanumericPathRegex.test(pageName) === false)
         throw new Error("Page name should only contain alphanumeric characters or a valid directory path.");
