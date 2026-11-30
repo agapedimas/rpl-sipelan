@@ -31,14 +31,15 @@ async function add(req, res) {
 
 /** @type {import("express").RequestHandler} */
 async function updateInfo(req, res) {
-    let { provinceId, name } = req.body;
+    let { provinceId } = req.params;
+    let { name } = req.body;
 
     // Make sure required fields are providen
     if (ValidatorUtil.areFieldsEmpty([provinceId])) {
         return ResponseUtil.sendApiResponse(res, 422, "Province ID is required.");
     }
 
-    if (ProvinceService.doesProvinceExist(provinceId) == false) {
+    if (await ProvinceService.doesProvinceExist(provinceId) === false) {
         return ResponseUtil.sendApiResponse(res, 404, "Province is not found.");
     }
 
@@ -62,7 +63,7 @@ async function updateInfo(req, res) {
 async function remove(req, res) {
     let { provinceId } = req.params;
 
-    if (ProvinceService.doesProvinceExist(provinceId) == false) {
+    if (await ProvinceService.doesProvinceExist(provinceId) === false) {
         return ResponseUtil.sendApiResponse(res, 404, "Province is not found.");
     }
 

@@ -16,7 +16,7 @@ Routes.postMapping("/api/city",
     CityController.add
 );
 
-Routes.putMapping("/api/city/:cityId",
+Routes.patchMapping("/api/city",
     MainMiddleware.accessAsAdmin,
     CityController.updateInfo
 );

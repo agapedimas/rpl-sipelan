@@ -16,7 +16,7 @@ Routes.postMapping("/api/province",
     ProvinceController.add
 );
 
-Routes.putMapping("/api/province/:provinceId",
+Routes.patchMapping("/api/province/:provinceId",
     MainMiddleware.accessAsAdmin,
     ProvinceController.updateInfo
 );

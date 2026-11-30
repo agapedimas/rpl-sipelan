@@ -22,7 +22,7 @@ async function add(req, res) {
             return ResponseUtil.sendApiResponse(res, 400, "Name is invalid.");
     }
 
-    if (ProvinceService.doesProvinceExist(provinceId)) {
+    if (await ProvinceService.doesProvinceExist(provinceId) === false) {
         return ResponseUtil.sendApiResponse(res, 400, "Province with id '" + provinceId + "' is not found.");
     }
 
@@ -36,7 +36,8 @@ async function add(req, res) {
 
 /** @type {import("express").RequestHandler} */
 async function updateInfo(req, res) {
-    let { cityId, name, provinceId } = req.body;
+    let { cityId } = req.params;
+    let { name, provinceId } = req.body;
 
     // Make sure required fields are providen
     if (ValidatorUtil.areFieldsEmpty([cityId])) {
@@ -52,11 +53,11 @@ async function updateInfo(req, res) {
             return ResponseUtil.sendApiResponse(res, 400, "Name is invalid.");
     }
 
-    if (CityService.doesCityExist(cityId) == false) {
+    if (await CityService.doesCityExist(cityId) === false) {
         return ResponseUtil.sendApiResponse(res, 404, "City is not found.");
     }
 
-    if (ProvinceService.doesProvinceExist(provinceId)) {
+    if (await ProvinceService.doesProvinceExist(provinceId) === false) {
         return ResponseUtil.sendApiResponse(res, 400, "Province with id '" + provinceId + "' is not found.");
     }
 
@@ -69,9 +70,9 @@ async function updateInfo(req, res) {
 
 /** @type {import("express").RequestHandler} */
 async function remove(req, res) {
-    let { cityId } = req.body;
+    let { cityId } = req.params;
 
-    if (CityService.doesCityExist(cityId) == false) {
+    if (await CityService.doesCityExist(cityId) === false) {
         return ResponseUtil.sendApiResponse(res, 404, "City is not found.");
     }
 
@@ -86,13 +87,14 @@ async function remove(req, res) {
 async function find(req, res) {
     const { query, provinceId } = req.query;
     let cities;
+
+    if (ValidatorUtil.areFieldsEmpty([provinceId]) === true)
+        return ResponseUtil.sendApiResponse(res, 400, "Province ID is required.");
     
     if (query)
-        cities = await CityService.findAllByQuery(query);
-    else if (provinceId)
-        cities = await CityService.findAllByProvinceId(provinceId);
+        cities = await CityService.findAllByQueryAndProvinceId(query, provinceId);
     else
-        cities = await CityService.findAll();
+        cities = await CityService.findAllByProvinceId(provinceId);
 
     return ResponseUtil.sendApiResponse(res, 200, null, { cities: cities });
 }

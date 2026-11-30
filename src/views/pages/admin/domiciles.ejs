@@ -3,14 +3,123 @@
     data.page.usesSecondaryActivity = true;
 %>
 
-<style>
-</style>
+<section id="provinceListSection">
+    <div class="header">
+        <div class="buttons">
+            <button></button>
+            <button id="addProvinceButton"><%= language('general.add') %></button>
+        </div>
+        <span class="title"><%= language('domicile.province.title') %></span>
+        <input id="provinceSearchInput" type="search" placeholder="<%= language('general.search')%>" ad-cancellabel="<%= language('general.cancel')%>"/>
+    </div>
 
-<div class="header">
-    <div class="title"><%= data.page.title %></div>
-</div>
+    <div class="content">
+        <%- 
+            include('/layouts/partials/components/province-list/body', {
+                component: {
+                    id: "provinceList"
+                }
+            }) 
+        %>
+    </div>
+</section>
+<section id="cityListSection">
+    <div class="header">
+        <div class="buttons">
+            <button id="addCityButton"><%= language('general.add') %></button>
+        </div>
+        <span class="title"><%= language('domicile.city.title') %></span>
+        <input id="citySearchInput" type="search" placeholder="<%= language('general.search')%>" ad-cancellabel="<%= language('general.cancel')%>"/>
+    </div>
 
-<div class="content">
-</div>
+    <div class="content">
+        <%- 
+            include('/layouts/partials/components/city-list/body', {
+                component: {
+                    id: "cityList"
+                }
+            }) 
+        %>
+    </div>
+</section>
+<section id="districtListSection">
+    <div class="header">
+        <div class="buttons">
+            <button id="addDistrictButton"><%= language('general.add') %></button>
+        </div>
+        <span class="title"><%= language('domicile.district.title') %></span>
+        <input id="districtSearchInput" type="search" placeholder="<%= language('general.search')%>" ad-cancellabel="<%= language('general.cancel')%>"/>
+    </div>
 
-<script></script>
+    <div class="content">
+        <%- 
+            include('/layouts/partials/components/district-list/body', {
+                component: {
+                    id: "districtList"
+                }
+            }) 
+        %>
+    </div>
+</section>
+<section id="domicileViewSection">
+    <%- 
+        include('/layouts/partials/components/district-view/body', {
+            component: {
+                id: "districtView",
+                allowEditing: true
+            }
+        }) 
+    %>
+</section>
+
+<script>
+    document.addEventListener("DOMContentLoaded", async function() {
+        setSectionAsSecondActivity(domicileViewSection);
+
+        provinceList.refreshList();
+        provinceList.setSearchBox(provinceSearchInput);
+        provinceList.setItemClickAction(function(provinceData) {
+            navigateToCity(provinceData);
+        });
+
+        cityList.setSearchBox(citySearchInput);
+        cityList.setItemClickAction(function(cityData) {
+            navigateToDistrict(cityData);
+        });
+
+        districtList.setSearchBox(districtSearchInput);
+        districtList.setItemClickAction(function(districtData) {
+            setDistrictView(districtData);
+        });
+        
+        navigateToProvince();
+    });
+
+    function navigateToProvince() {
+        mainActivity.navigateTo(0);
+        addProvinceButton.onclick = async function() {
+            await addProvinceAsync(this);
+            provinceList.refreshList();
+        }
+    }
+    function navigateToCity(provinceData) {
+        cityList.setProvinceId(provinceData.id);
+        cityList.refreshList();
+        mainActivity.navigateTo(1);
+        mainActivity.sections[1].name = provinceData.name;
+        addCityButton.onclick = async function() {
+            await addCityAsync(provinceData.id, this);
+            cityList.refreshList();
+        }
+    }
+    function navigateToDistrict(cityData) {
+        districtList.setCityId(cityData.id);
+        districtList.refreshList();
+        mainActivity.navigateTo(2);
+        mainActivity.sections[2].name = cityData.name;
+        addDistrictButton.onclick = async function() {
+            await addDistrictAsync(cityData.id, this);
+            districtList.refreshList();
+        }
+    }
+</script>

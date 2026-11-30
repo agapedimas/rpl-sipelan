@@ -1,0 +1,151 @@
+<script type="module">
+    const component = JSON.parse('<%- JSON.stringify(component) %>');
+    let activeDistrict = null;
+
+    function setDistrictView(district) {
+        if (district == null) {
+            if (activeDistrict)
+                activeDistrict.isItemActive = false;
+            activeDistrict = null;
+            districtViewContent.classList.remove("show");
+            districtViewContent.parentElement.classList.remove("grid");
+            return;
+        }
+
+        const districtViewActivity = districtViewContent.parentElement.parentElement;
+
+        if (activeDistrict == district && districtViewActivity == secondaryActivity) {
+            return;
+        }
+
+        if (activeDistrict)
+            activeDistrict.isItemActive = false;
+        activeDistrict = district;
+        activeDistrict.isItemActive = true;
+        assignDistrictInfo(district);
+
+        districtViewContent.classList.add("show");
+        districtViewContent.parentElement.classList.add("grid");
+        districtViewContent.parentElement.scrollTop = 0;
+
+        if (districtViewActivity == mainActivity)
+            mainActivity.navigateTo(1);
+    }
+
+    async function assignDistrictInfo(district) {
+        districtViewContent.parentElement.name = district.name;
+        districtNameText.innerText = district.name;
+        districtPostalCodeText.innerText = district.postalCode;
+
+        districtOfficialReportsCount.innerText = "";
+        districtReportSubmissionsCount.innerText = "";
+        districtOfficersCount.innerText = "";
+        districtVolunteersCount.innerText = "";
+        districtCitizensCount.innerText = "";
+
+        if (district.isDeletable) {
+            deleteDistrictButton.disabled = false;
+        }
+        else {
+            deleteDistrictButton.disabled = true;
+        }
+        
+        if (district.reportsCount == null) {
+            const newDistrictInfo = await fetchFullDomicileInfo(district.id);
+            if (newDistrictInfo)
+                Object.assign(district, newDistrictInfo);
+        }
+
+        districtOfficialReportsCount.innerText = district.reportsCount;
+        districtReportSubmissionsCount.innerText = district.submissionsCount;
+        districtOfficersCount.innerText = district.officersCount;
+        districtVolunteersCount.innerText = district.volunteersCount;
+        districtCitizensCount.innerText = district.citizensCount;
+    }
+
+    async function fetchFullDomicileInfo(districtId) {
+        let url = new URL(location.origin + "/api/domicile/" + districtId);
+        
+        const response = await fetch(url.href);
+        const responseBody = await response.json();
+        const data = responseBody?.data;
+        return data?.domicile;
+    }
+
+    deleteDistrictButton.onclick = async function() {
+        Components.ActionSheet.Open({
+            Title: "<%= language('disaster_type.delete_dialog.confirmation.title') %>".format(activeDistrict.name),
+            Description: "<%= language('disaster_type.delete_dialog.confirmation.description') %>".format(activeDistrict.name),
+            Actions: [
+                { 
+                    Title: "<%= language('general.delete') %>", 
+                    Type: "Options.Critical", 
+                    Action: async function() {
+                        const isSuccess = await deleteDistrict();
+                        if (isSuccess) {
+                            activeDistrict.isActive = false;
+                            assignDistrictInfo(null);
+                        }
+                    }
+                },
+                { 
+                    Title: "<%= language('general.cancel') %>", 
+                    Type: "Footer"
+                }
+            ]
+        });
+    }
+
+    if (window["editDistrictButton"])
+        editDistrictButton.onclick = async function() {
+            await editDistrictAsync(this, activeDistrict);
+            assignDistrictInfo(activeDistrict);
+        }
+
+    // Check if there's updated info from server while District View
+    // is currently showing district info
+    function matchActiveDistrictView(district) {
+        if (activeDistrict && activeDistrict.id == district.id) {
+            activeDistrict = district;
+            activeDistrict.isItemActive = true;
+            assignDistrictInfo(district);
+        }
+    }
+
+    async function deleteDistrict() {
+        try {
+            const url = "/api/district/" + activeDistrict.id;
+            const submitRequest = await fetch(url, { method: "DELETE" });
+
+            const responseBody = await submitRequest.json();
+            const data = responseBody?.data;
+
+            if (submitRequest.ok) {
+                return true;
+            }
+            else {
+                throw new Error(
+                    responseBody.message, { 
+                        cause: { 
+                            details: submitRequest.status 
+                        }
+                    }
+                );
+            }
+        }
+        catch (error) {
+            Components.Notification.Send({ 
+                Id: "delete_log_category_failed", 
+                Title: "<%= language('profile.errors.title') %>", 
+                Message: error.message || "<%= language('profile.errors.UNKNOWN') %>".format(error.cause.details), 
+                Icon: "\ufe64", 
+                Buttons: [{Text: "<%= language('general.ok') %>"}] 
+            }); 
+
+            return false;
+        }
+    }
+
+    window.matchActiveDistrictView = matchActiveDistrictView;
+    window.setDistrictView = setDistrictView;
+</script>

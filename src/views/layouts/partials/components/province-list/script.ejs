@@ -1,0 +1,102 @@
+<script type="module">
+    const component = JSON.parse('<%- JSON.stringify(component) %>');
+    const listElement = document.getElementById(component.id);
+    let searchInputElement = null;
+    let filterByQuery = null;
+    let onitemclick = null;
+
+    async function fetchProvinces() {
+        let url = new URL(location.origin + "/api/province");
+
+        if (filterByQuery !== null)
+            url.searchParams.append("query", filterByQuery);
+        
+        const response = await fetch(url.href);
+        const responseBody = await response.json();
+        const data = responseBody?.data;
+        return data?.provinces || [];
+    }
+
+    function resetAndAppendItems(listElement, itemsData) {
+        // Reset items
+        listElement.clearItems();
+        // Append items
+        for (const itemData of itemsData || []) {
+            const itemElement = renderItem(itemData);
+            itemElement.onclick = onitemclick.bind(itemElement, itemData);
+            listElement.append(itemElement);
+            // Check if current item is currently showing
+            if (window["matchActiveProvinceView"])
+                matchActiveProvinceView(itemData);
+        }
+    }
+
+    function renderItem(itemData) {
+        const nameElement = document.createElement("span");
+        nameElement.classList.add("name");
+        nameElement.innerText = itemData.name;
+        addObjectBinding(itemData, "name", function(newValue) {
+            nameElement.innerText = newValue;
+        });
+
+        const chevronElement = document.createElement("span");
+        chevronElement.classList.add("icon");
+        chevronElement.innerText = "\uef59";
+
+        const itemContainer = document.createElement("div");
+        itemData.isItemActive = false;
+        addObjectBinding(itemData, "isItemActive", function(newValue) {
+            if (newValue)
+                itemContainer.classList.add("active");
+            else
+                itemContainer.classList.remove("active");
+        });
+        itemContainer.classList.add("stack", "clickable");
+        itemContainer.append(nameElement);
+        itemContainer.append(chevronElement);
+
+        return itemContainer;
+    }
+
+    // Refresh list
+    async function refreshProvinceList() {
+        listElement.classList.add("loading");
+        const provinces = await fetchProvinces();
+        resetAndAppendItems(listElement, provinces);
+        listElement.classList.remove("loading");
+    }
+
+    // Assign external search input
+    function setSearchBox(element) {
+        let searchTimeout = null;
+        searchInputElement = element;
+        searchInputElement.addEventListener("input", async function() {
+            const query = this.value.trim();
+            if (query === filterByQuery)
+                return;
+
+            listElement.classList.add("loading");
+            clearTimeout(searchTimeout);
+
+            if (query === "") {
+                filterByQuery = null;
+                return await refreshProvinceList();
+            }
+
+            filterByQuery = query;
+            searchTimeout = setTimeout(function() {
+                refreshProvinceList();
+            }, 500);
+        });
+    }
+
+    function setItemClickAction(clickAction) {
+        onitemclick = clickAction;
+    }
+
+
+    // Export methods
+    listElement.refreshList = refreshProvinceList;
+    listElement.setSearchBox = setSearchBox;
+    listElement.setItemClickAction = setItemClickAction;
+</script>

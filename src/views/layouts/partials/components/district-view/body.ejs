@@ -1,0 +1,100 @@
+<div class="header cascaded">
+    <span class="title hide"></span>
+    <div class="buttons">
+        <% if (component.allowEditing === true) { %> 
+            <button id="editDistrictButton"><%= language('general.edit') %></button>
+        <% } %>
+    </div>
+</div>
+<%- include('./style.ejs', { component }) %>
+<div class="content" id="districtViewContent">
+    <div class="noSelectionView">
+        <span>
+            <%= language('domicile.not_selected') %>
+        </span>
+    </div>
+    <div class="selected">
+        <div class="list">
+            <div class="stack">
+                <span><%= language('domicile.name.title') %></span>
+                <span id="districtNameText"></span>
+            </div>
+            <div class="stack">
+                <span><%= language('domicile.postal_code.title') %></span>
+                <span id="districtPostalCodeText"></span>
+            </div>
+        </div>
+        <div class="list">
+            <div class="stack">
+                <span><%= language('domicile.active_official_reports_count.title') %></span>
+                <span id="districtOfficialReportsCount"></span>
+            </div>
+            <div class="stack">
+                <span><%= language('domicile.active_report_submissions_count.title') %></span>
+                <span id="districtReportSubmissionsCount"></span>
+            </div>
+        </div>
+        <div class="list">
+            <div class="stack">
+                <span><%= language('domicile.active_officers_count.title') %></span>
+                <span id="districtOfficersCount"></span>
+            </div>
+            <div class="stack">
+                <span><%= language('domicile.active_volunteers_count.title') %></span>
+                <span id="districtVolunteersCount"></span>
+            </div>
+            <div class="stack">
+                <span><%= language('domicile.active_citizens_count.title') %></span>
+                <span id="districtCitizensCount"></span>
+            </div>
+        </div>
+        <% if (component.allowEditing == true) { %>
+            <div class="actions">
+                <button id="deleteDistrictButton" class="critical"><%= language('general.delete') %></button>
+            </div>
+        <% } %>
+    </div>
+</div>
+<%- include('./script.ejs', { component }) %>
+<%- 
+    include('/layouts/partials/components/add-edit-province-popover/body', { 
+        component: {
+            type: "add"
+        }
+    }) 
+%>
+<%- 
+    include('/layouts/partials/components/add-edit-province-popover/body', { 
+        component: {
+            type: "edit"
+        }
+    }) 
+%>
+<%- 
+    include('/layouts/partials/components/add-edit-city-popover/body', { 
+        component: {
+            type: "add"
+        }
+    }) 
+%>
+<%- 
+    include('/layouts/partials/components/add-edit-city-popover/body', { 
+        component: {
+            type: "edit"
+        }
+    }) 
+%>
+<%- 
+    include('/layouts/partials/components/add-edit-district-popover/body', { 
+        component: {
+            type: "add"
+        }
+    }) 
+%>
+<%- 
+    include('/layouts/partials/components/add-edit-district-popover/body', { 
+        component: {
+            type: "edit"
+        }
+    }) 
+%>

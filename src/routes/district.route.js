@@ -1,6 +1,7 @@
 const Routes = require("../routes");
 
 const DistrictController = require("../controllers/district.controller");
+const DistrictMiddleware = require("../middlewares/district.middleware");
 const MainMiddleware = require("../middlewares/main.http.middleware");
 
 Routes.getMapping("/api/district",
@@ -8,20 +9,27 @@ Routes.getMapping("/api/district",
 );
 
 Routes.getMapping("/api/district/:districtId",
+    DistrictMiddleware.checkExistence,
     DistrictController.findByDistrictId
 );
 
 Routes.postMapping("/api/district",
     MainMiddleware.accessAsAdmin,
+    DistrictMiddleware.checkRequiredFields,
+    DistrictMiddleware.checkValidity,
+    DistrictMiddleware.checkExistence,
     DistrictController.add
 );
 
-Routes.putMapping("/api/district/:districtId",
+Routes.patchMapping("/api/district/:districtId",
     MainMiddleware.accessAsAdmin,
+    DistrictMiddleware.checkValidity,
+    DistrictMiddleware.checkExistence,
     DistrictController.updateInfo
 );
 
 Routes.deleteMapping("/api/district/:districtId",
     MainMiddleware.accessAsAdmin,
+    DistrictMiddleware.checkExistence,
     DistrictController.remove
 );

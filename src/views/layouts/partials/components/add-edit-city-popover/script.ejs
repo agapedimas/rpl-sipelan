@@ -1,0 +1,163 @@
+<script type="module">
+    const component = JSON.parse('<%- JSON.stringify(component) %>');
+    
+    let activeCity = null;
+    let addEditCityCallback = null;
+
+    const addEditCityPopover = document.getElementById("<%= component.type %>CityPopover");
+    const addEditNameInput = document.getElementById("<%= component.type %>CityNameInput");
+    const submitAddEditCityButton = document.getElementById("submit<%= component.type %>CityButton");
+    const cancelAddEditCityButton = document.getElementById("cancel<%= component.type %>CityButton");
+
+    const addEditCityForm = new PopOverForm(
+        [
+            new Field(addEditNameInput)
+        ],
+        submitAddEditCityButton,
+        cancelAddEditCityButton,
+        addEditCityPopover
+    );
+
+    let addEditCityFormData = new FormData();
+
+    submitAddEditCityButton.onaction = function() {
+        return new Promise(async function(resolve) {
+            let isSuccess = false;
+            
+            if (component.type === "add")
+                isSuccess = await submitAddCity();
+            else if (component.type === "edit")
+                isSuccess = await submitEditCity();
+
+            if (isSuccess === false)
+                return resolve(false);
+            
+            addEditCityCallback();
+            return resolve(true);
+        })
+    }
+
+    async function submitAddCity() {
+        try {
+            const submitRequest = 
+                await fetch("/api/city/", {
+                    method: "POST",
+                    body: addEditCityFormData
+                });
+
+            const responseBody = await submitRequest.json();
+            const data = responseBody?.data;
+
+            if (submitRequest.ok) {
+                return true;
+            }
+            else {
+                throw new Error(
+                    responseBody.message, { 
+                        cause: { 
+                            details: submitRequest.status 
+                        }
+                    }
+                );
+            }
+        }
+        catch (error) {
+            Components.Notification.Send({ 
+                Id: "add_city_failed", 
+                Title: "<%= language('profile.errors.title') %>", 
+                Message: error.message || "<%= language('profile.errors.UNKNOWN') %>".format(error.cause.details), 
+                Icon: "\ufe64", 
+                Buttons: [{Text: "<%= language('general.ok') %>"}] 
+            }); 
+
+            return false;
+        }
+    }
+
+    async function submitEditCity() {
+        // No need to do patch request if user doesn't update their profile.
+        const updatedInfo = [...addEditCityFormData.entries()];
+        if (updatedInfo.length == 0)
+            return true;
+
+        try {
+            const submitRequest = 
+                await fetch("/api/city/" + activeCity.id, {
+                    method: "PATCH",
+                    body: addEditCityFormData
+                });
+
+            const responseBody = await submitRequest.json();
+            const data = responseBody?.data;
+
+            if (submitRequest.ok) {
+                for (const info of updatedInfo) {
+                    const key = info[0];
+                    const newValue = info[1];
+                    activeCity[key] = newValue;
+                }
+                return true;
+            }
+            else {
+                throw new Error(
+                    responseBody.message, { 
+                        cause: { 
+                            details: submitRequest.status 
+                        }
+                    }
+                );
+            }
+        }
+        catch (error) {
+            Components.Notification.Send({ 
+                Id: "update_city_failed", 
+                Title: "<%= language('profile.errors.title') %>", 
+                Message: error.message || "<%= language('profile.errors.UNKNOWN') %>".format(error.cause.details), 
+                Icon: "\ufe64", 
+                Buttons: [{Text: "<%= language('general.ok') %>"}] 
+            }); 
+
+            return false;
+        }
+    }
+
+    async function addCityAsync(provinceId, element) {
+        return new Promise(function(resolve) {
+            addEditCityCallback = function() {
+                resolve();
+                addEditCityPopover.close();
+            }
+            addEditNameInput.value = "";
+            
+            addEditCityFormData = new FormData();
+            addEditCityFormData.set("provinceId", provinceId);
+            addEditNameInput.oninput = function() {
+                addEditCityFormData.set("name", this.value);
+            }
+
+            addEditCityPopover.open(element);
+        })
+    }
+    async function editCityAsync(element, city) {
+        return new Promise(function(resolve) {
+            addEditCityCallback = function() {
+                resolve();
+                addEditCityPopover.close();
+            }
+            activeCity = city;
+            addEditNameInput.value = city.name;
+            
+            addEditCityFormData = new FormData();
+            addEditNameInput.oninput = function() {
+                addEditCityFormData.set("name", this.value);
+            }
+
+            addEditCityPopover.open(element);
+        })
+    }
+
+    if (component.type === "add")
+        window.addCityAsync = addCityAsync;
+    else if (component.type === "edit")
+        window.editCityAsync = editCityAsync;
+</script>

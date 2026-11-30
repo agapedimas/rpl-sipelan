@@ -5,26 +5,15 @@ const City = require("../models/city.model");
 const District = require("../models/district.model");
 
 /**
- * @returns { Promise<Array<District>> }
- */
-async function findAll() {
-    const queryResult = 
-        await Database.doQuery(
-            "SELECT * FROM District"
-        );
-    const dataResults = SqlUtil.convertRowToClass(queryResult.rows, District);
-    return dataResults || [];
-}
-
-/**
  * @param { string } query
+ * @param { typeof City.prototype.id } cityId
  * @returns { Promise<Array<District>> }
  */
-async function findAllByQuery(query) {
+async function findAllByQueryAndCityId(query, cityId) {
     const queryResult = 
         await Database.doQuery(
-            "SELECT * FROM District WHERE name LIKE ?", 
-            "%" + query + "%"
+            "SELECT * FROM District WHERE LOWER(name) LIKE LOWER(?) AND cityId = ?", 
+            ["%" + query + "%", cityId]
         );
     const dataResults = SqlUtil.convertRowToClass(queryResult.rows, District);
     return dataResults || [];
@@ -129,7 +118,7 @@ async function remove(districtId) {
 }
 
 module.exports = {
-    findAll, findAllByQuery, findAllByCityId, findByDistrictId, findByPostalCode,
+    findAllByQueryAndCityId, findAllByCityId, findByDistrictId, findByPostalCode,
     add, 
     updateInfo,
     remove

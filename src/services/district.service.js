@@ -46,24 +46,17 @@ async function remove(districtId) {
 }
 
 /**
- * @returns { Promise<Array<District>> }
- */
-async function findAll() {
-    const districts = await DistrictRepository.findAll();
-    return districts;
-}
-
-/**
  * @param { string } query 
+ * @param { typeof City.prototype.id } cityId
  * @returns { Promise<Array<District>> }
  */
-async function findAllByQuery(query) {
+async function findAllByQueryAndCityId(query, cityId) {
     // Prevent SQL execution if query is empty
     if (!query)
         return [];
     query = query.trim();
 
-    const districts = await DistrictRepository.findAllByQuery(query);
+    const districts = await DistrictRepository.findAllByQueryAndCityId(query, cityId);
     return districts;
 }
 
@@ -119,7 +112,7 @@ async function getCity(districtId) {
 
 module.exports = {
     add, updateInfo, remove,
-    findAll, findAllByQuery, findAllByCityId, findByPostalCode, findByDistrictId,
+    findAllByQueryAndCityId, findAllByCityId, findByPostalCode, findByDistrictId,
     getCity,
     doesDistrictExist
 }
