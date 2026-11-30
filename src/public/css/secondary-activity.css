@@ -7,8 +7,11 @@
     .root .main {
         grid-auto-columns: 400px auto;
     }
-    .root .main > .activity:nth-child(1) > section {
+    .root .main > #mainActivity > section {
         background: var(--gray-7);
         box-shadow: inset -10px 0 5px -10px var(--border-sidebar);
+    }
+    .root .main > #secondaryActivity .header > .buttons > .back {
+        visibility: hidden;
     }
 }
