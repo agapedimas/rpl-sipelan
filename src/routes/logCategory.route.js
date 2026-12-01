@@ -4,7 +4,6 @@ const MainMiddleware = require("../middlewares/main.http.middleware");
 
 const PageController = require("../controllers/page.http.controller");
 const LogCategoryController = require("../controllers/logCategory.controller");
-const DisasterTypeController = require("../controllers/disasterType.controller");
 
 // Get track record types
 Routes.getMapping("/api/log-category",
@@ -29,7 +28,7 @@ Routes.patchMapping("/api/log-category/:logCategoryId",
 // Delete track record types
 Routes.deleteMapping("/api/log-category/:logCategoryId",
     MainMiddleware.accessAsAdmin,
-    DisasterTypeController.remove
+    LogCategoryController.remove
 );
 
 
