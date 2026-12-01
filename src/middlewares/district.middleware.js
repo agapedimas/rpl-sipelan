@@ -29,7 +29,6 @@ async function checkValidity(req, res, next) {
     let { name, postalCode, cityId } = req.body;
 
     if (name != null) {
-        console.log(name, "tuh");
         const nameValidationResult = ValidatorUtil.checkEntityNameValidity(name);
         if (nameValidationResult !== "OK")
             return ResponseUtil.sendApiResponse(res, 400,
@@ -40,7 +39,7 @@ async function checkValidity(req, res, next) {
 }
 
 /** 
- * Make sure given City ID exist
+ * Make sure given City ID and District ID exist
  * @type {import("express").RequestHandler} 
  */
 async function checkExistence(req, res, next) {

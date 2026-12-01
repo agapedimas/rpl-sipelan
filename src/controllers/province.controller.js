@@ -7,20 +7,6 @@ const ProvinceService = require("../services/province.service");
 async function add(req, res) {
     let { name } = req.body;
 
-    // Make sure required fields are providen
-    if (ValidatorUtil.areFieldsEmpty([name])) {
-        return ResponseUtil.sendApiResponse(res, 422, "Name is required.");
-    }
-
-    switch (ValidatorUtil.checkEntityNameValidity(name)) {
-        case "TOO_LONG": 
-            return ResponseUtil.sendApiResponse(res, 400, "Name is too long.");
-        case "TOO_SHORT": 
-            return ResponseUtil.sendApiResponse(res, 400, "Name is too short.");
-        case "INVALID": 
-            return ResponseUtil.sendApiResponse(res, 400, "Name is invalid.");
-    }
-
     const provinceId = await ProvinceService.add(name);
 
     if (provinceId != null)
@@ -34,24 +20,6 @@ async function updateInfo(req, res) {
     let { provinceId } = req.params;
     let { name } = req.body;
 
-    // Make sure required fields are providen
-    if (ValidatorUtil.areFieldsEmpty([provinceId])) {
-        return ResponseUtil.sendApiResponse(res, 422, "Province ID is required.");
-    }
-
-    if (await ProvinceService.doesProvinceExist(provinceId) === false) {
-        return ResponseUtil.sendApiResponse(res, 404, "Province is not found.");
-    }
-
-    switch (ValidatorUtil.checkEntityNameValidity(name)) {
-        case "TOO_LONG": 
-            return ResponseUtil.sendApiResponse(res, 400, "Name is too long.");
-        case "TOO_SHORT": 
-            return ResponseUtil.sendApiResponse(res, 400, "Name is too short.");
-        case "INVALID": 
-            return ResponseUtil.sendApiResponse(res, 400, "Name is invalid.");
-    }
-
     const isSuccess = await ProvinceService.updateInfo(provinceId, { name: name });
     if (isSuccess)
         return ResponseUtil.sendApiResponse(res, 200);
@@ -62,10 +30,6 @@ async function updateInfo(req, res) {
 /** @type {import("express").RequestHandler} */
 async function remove(req, res) {
     let { provinceId } = req.params;
-
-    if (await ProvinceService.doesProvinceExist(provinceId) === false) {
-        return ResponseUtil.sendApiResponse(res, 404, "Province is not found.");
-    }
 
     const isSuccess = await ProvinceService.remove(provinceId);
     if (isSuccess)

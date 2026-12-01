@@ -8,24 +8,6 @@ const CityService = require("../services/city.service");
 async function add(req, res) {
     let { name, provinceId } = req.body;
 
-    // Make sure required fields are providen
-    if (ValidatorUtil.areFieldsEmpty([name, provinceId])) {
-        return ResponseUtil.sendApiResponse(res, 422, "Name and Province ID are required.");
-    }
-
-    switch (ValidatorUtil.checkEntityNameValidity(name)) {
-        case "TOO_LONG": 
-            return ResponseUtil.sendApiResponse(res, 400, "Name is too long.");
-        case "TOO_SHORT": 
-            return ResponseUtil.sendApiResponse(res, 400, "Name is too short.");
-        case "INVALID": 
-            return ResponseUtil.sendApiResponse(res, 400, "Name is invalid.");
-    }
-
-    if (await ProvinceService.doesProvinceExist(provinceId) === false) {
-        return ResponseUtil.sendApiResponse(res, 400, "Province with id '" + provinceId + "' is not found.");
-    }
-
     const cityId = await CityService.add(name, provinceId);
 
     if (cityId != null)
@@ -39,28 +21,6 @@ async function updateInfo(req, res) {
     let { cityId } = req.params;
     let { name, provinceId } = req.body;
 
-    // Make sure required fields are providen
-    if (ValidatorUtil.areFieldsEmpty([cityId])) {
-        return ResponseUtil.sendApiResponse(res, 422, "City ID is required.");
-    }
-
-    switch (ValidatorUtil.checkEntityNameValidity(name)) {
-        case "TOO_LONG": 
-            return ResponseUtil.sendApiResponse(res, 400, "Name is too long.");
-        case "TOO_SHORT": 
-            return ResponseUtil.sendApiResponse(res, 400, "Name is too short.");
-        case "INVALID": 
-            return ResponseUtil.sendApiResponse(res, 400, "Name is invalid.");
-    }
-
-    if (await CityService.doesCityExist(cityId) === false) {
-        return ResponseUtil.sendApiResponse(res, 404, "City is not found.");
-    }
-
-    if (await ProvinceService.doesProvinceExist(provinceId) === false) {
-        return ResponseUtil.sendApiResponse(res, 400, "Province with id '" + provinceId + "' is not found.");
-    }
-
     const isSuccess = await CityService.updateInfo(cityId, { name: name, provinceId: provinceId });
     if (isSuccess)
         return ResponseUtil.sendApiResponse(res, 200);
@@ -71,10 +31,6 @@ async function updateInfo(req, res) {
 /** @type {import("express").RequestHandler} */
 async function remove(req, res) {
     let { cityId } = req.params;
-
-    if (await CityService.doesCityExist(cityId) === false) {
-        return ResponseUtil.sendApiResponse(res, 404, "City is not found.");
-    }
 
     const isSuccess = await CityService.remove(cityId);
     if (isSuccess)
