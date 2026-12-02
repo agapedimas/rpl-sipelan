@@ -18,7 +18,7 @@ async function findAllByCitizenId(req, res) {
 
 /** @type {import("express").RequestHandler} */
 async function findAllByDistrictId(req, res) {
-    const { districtId } = req.params;
+    const { districtId } = req.query;
 
     const submissions = await SubmissionService.findAllByDistrictId(districtId);
 

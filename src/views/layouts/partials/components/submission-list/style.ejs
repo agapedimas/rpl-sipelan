@@ -1,0 +1,132 @@
+<style>
+    .notice:has(+ .list.submission) {
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: max-content auto max-content;
+        background-color: var(--overlay-7);
+        border-radius: 13px;
+        padding: 0.9em 1.2em;
+        margin-bottom: var(--padding);
+        align-items: center;
+        gap: 1em;
+    }
+        .notice:has(+ .list.submission) .icon {
+            color: var(--foreground-description);
+        }
+        .notice:has(+ .list.submission) button {
+            font-size: 0.75em;
+            border-radius: 100px;
+            text-transform: uppercase;
+            font-weight: 500;
+            letter-spacing: 0.075em;
+        }
+
+    .list.submission {
+        transition: 0.25s opacity;
+        margin: -0.75em 0 0;
+    }
+    .activity.searching .list.submission.loading,
+    section.searching .list.submission.loading {
+        opacity: 0.5;
+        pointer-events: none;
+    }
+    .list.submission.loading + .progressring {
+        width: 25px;
+        margin: 0 auto;
+    }
+    .list.submission:not(.loading) + .progressring {
+        display: none;
+    }
+    .list.submission:has(.stack) + .progressring {
+        margin-top: var(--padding);
+    }
+        .list.submission .stack {
+            grid-auto-flow: row;
+            padding: 0.75em var(--padding) !important;
+            gap: 0.5em;
+        }
+        .list.submission .stack.active {
+            background: var(--background-list-hover);
+        }
+            .list.submission .stack .header {
+                display: grid;
+                grid-template-areas: 
+                    "verification archive"
+                    "name archive";
+                grid-auto-columns: auto max-content;
+            }
+                .list.submission .stack .header .archive-status {
+                    grid-area: archive;
+                    font-size: 0.75rem;
+                    color: var(--foreground-description);
+                    padding: 0.25em 0.65em;
+                    border-radius: 6px;
+                    font-weight: 600;
+                    text-transform: uppercase;
+                    letter-spacing: 0.025em;
+                }
+                .list.submission .stack .header .verification-status {
+                    grid-area: verification;
+                    display: grid;
+                    grid-auto-columns: max-content auto;
+                    grid-auto-flow: column;
+                    gap: 0.5ch;
+                    font-size: 0.75rem;
+                    font-weight: 600;
+                    text-transform: uppercase;
+                    letter-spacing: 0.025em;
+                }
+                    .list.submission .stack .header .verification-status::before {
+                        font-family: var(--font-icon);
+                        font-weight: 400;
+                    }
+                .list.submission .stack .header .verification-status.waiting {
+                    color: var(--border-important);
+                }
+                    .list.submission .stack .header .verification-status.waiting::before {
+                        content: "\efc7"
+                    }
+                .list.submission .stack .header .verification-status.rejected {
+                    color: var(--border-warning);
+                }
+                    .list.submission .stack .header .verification-status.rejected::before {
+                        content: "\fe60"
+                    }
+                .list.submission .stack .header .verification-status.verified {
+                    color: var(--border-ok);
+                }
+                    .list.submission .stack .header .verification-status.verified::before {
+                        content: "\ef1c"
+                    }
+                .list.submission .stack .header .disaster-type {
+                    grid-area: name;
+                    font-weight: 800;
+                    font-size: 1.15rem;
+                }
+            .list.submission .stack .description {
+                display: -webkit-box;
+                max-height: calc(3 * 1.2em);
+                overflow: hidden;
+                text-overflow: ellipsis;
+                -webkit-box-orient: vertical;
+                -webkit-line-clamp: 3;
+                line-clamp: 3;
+            }
+            .list.submission .stack .footer {
+                font-size: 0.75rem;
+                letter-spacing: 0.025em;
+            }
+                .list.submission .stack .author {
+                    display: grid;
+                    grid-auto-flow: column;
+                }
+                .list.submission .stack .time {
+                    color: var(--foreground-description);
+                    letter-spacing: 0.025em;
+                    font-weight: 600;
+                    text-transform: uppercase;
+                }
+            .list.submission .stack .profilePicture {
+                width: 100%;
+            }
+</style>

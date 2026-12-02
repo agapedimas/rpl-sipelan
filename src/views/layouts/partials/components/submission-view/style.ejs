@@ -1,0 +1,62 @@
+<style>
+    .activity:has(section > #submissionViewContent.show) {
+        background: var(--background-activity-grid);
+    }
+
+    section:has(> #submissionViewContent:not(.show)) 
+    > .header > .buttons {
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    section:has(> #submissionViewContent:not(.show)) {
+        display: grid;
+        grid-auto-rows: 0 auto;
+
+        .content {
+            display: grid;
+            text-align: center;
+            align-items: center;
+            justify-content: center;
+            grid-auto-rows: auto;
+        }
+        
+        .content > .noSelectionView {
+            display: block;
+        }
+            .content > .noSelectionView > span{
+                font-size: 1.5em;
+                color: var(--foreground-description);
+            }
+        .content > .selected {
+            display: none;
+        }
+    }
+
+    section:has(> #submissionViewContent.show) {
+        background: inherit;
+
+        .content > .noSelectionView {
+            display: none;
+        }
+        .content > .selected {
+            display: block;
+
+            .list .stack > span:last-child {
+                color: var(--foreground-description);
+            }
+        }
+
+        #submissionPicture {
+            width: 100%;
+            max-width: 800px;
+            aspect-ratio: 16/9;
+        }
+
+        #submissionDescription {
+            margin: var(--padding) 0;
+            font-size: 1.15em;
+        }
+    }
+    
+</style>

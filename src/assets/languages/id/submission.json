@@ -1,7 +1,18 @@
 {
     "title": "Submisi Laporan",
-    "description": "Deskripsi",
-    "time": "Waktu",
-    "picture": "Foto",
-    "reporter": "Pelapor"
+    
+    "description": {
+        "title": "Deskripsi"
+    },
+    "time": {
+        "title": "Waktu"
+    },
+    "picture": {
+        "title": "Foto"
+    },
+    "reporter": {
+        "title": "Pelapor"
+    },
+
+    "not_selected": "Belum ada submisi laporan yang dipilih"
 }

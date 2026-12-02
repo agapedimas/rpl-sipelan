@@ -33,3 +33,22 @@ CREATE TABLE IF NOT EXISTS Submission (
 ENGINE=InnoDB
 DEFAULT CHARSET=utf8mb4
 COLLATE=utf8mb4_bin;
+
+CREATE OR REPLACE VIEW SubmissionListItem AS
+SELECT
+    Submission.id AS id,
+    Submission.description AS description,
+    Submission.time AS time,
+    Submission.isArchived AS isArchived,
+    Submission.districtId AS districtId,
+    (SELECT name FROM District WHERE id = Submission.districtId) AS districtName,
+    Submission.citizenId AS citizenId,
+    (SELECT name FROM Account WHERE id = Submission.citizenId) AS citizenName,
+    Submission.disasterTypeId AS disasterTypeId,
+    (SELECT name FROM DisasterType WHERE id = Submission.disasterTypeId) AS disasterTypeName,
+    COALESCE(
+        (SELECT status FROM Verification WHERE submissionId = Submission.id),
+        "waiting"
+    ) AS verificationStatus
+FROM
+    Submission

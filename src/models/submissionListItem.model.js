@@ -1,0 +1,85 @@
+const Model = require("./model");
+
+class Submission extends Model {
+    /** @type {number} */
+    #id;
+    /** @type {string} */
+    #description;
+    /** @type {number} Unix timestamp in milliseconds */
+    #time;
+    /** @type {boolean} */
+    #isArchived;
+    /** @type {number} */
+    #districtId;
+    /** @type {string | null} */
+    #districtName;
+    /** @type {number} */
+    #citizenId;
+    /** @type {string | null} */
+    #citizenName;
+    /** @type {number} */
+    #disasterTypeId;
+    /** @type {string | null} */
+    #disasterTypeName;
+    /** @type {"verified" | "rejected" | "waiting"} */
+    #verificationStatus;
+
+    /**
+     * @param {number} submissionId
+     * @param {string} description
+     * @param {number} time Unix timestamp in milliseconds
+     * @param {boolean} isArchived
+     * @param {number} districtId
+     * @param {string | null} districtName
+     * @param {number} citizenId
+     * @param {string | null} citizenName
+     * @param {number} disasterTypeId
+     * @param {string | null} disasterTypeName
+     * @param {"verified" | "rejected" | "waiting"} verificationstatus
+     */
+    constructor(
+        id,
+        description,
+        time,
+        isArchived,
+        districtId,
+        districtName,
+        citizenId,
+        citizenName,
+        disasterTypeId,
+        disasterTypeName,
+        verificationStatus
+    ) {
+        super();
+
+        this.#id = id;
+        this.#description = description;
+        this.#time = time;
+        this.#isArchived = isArchived === true || isArchived === 1;
+        this.#districtId = districtId;
+        this.#districtName = districtName;
+        this.#citizenId = citizenId;
+        this.#citizenName = citizenName;
+        this.#disasterTypeId = disasterTypeId;
+        this.#disasterTypeName = disasterTypeName;
+        this.#verificationStatus = verificationStatus;
+    }
+
+    get id() { return this.#id; }
+    get description() { return this.#description; }
+    get time() { return this.#time; }
+    get isArchived() { return this.#isArchived; }
+
+    get districtId() { return this.#districtId; }
+    get districtName() { return this.#districtName; }
+
+    get citizenId() { return this.#citizenId; }
+    get citizenName() { return this.#citizenName; }
+
+    get disasterTypeId() { return this.#disasterTypeId; }
+    get disasterTypeName() { return this.#disasterTypeName; }
+
+    get verificationStatus() { return this.#verificationStatus; }
+}
+
+module.exports = Submission;

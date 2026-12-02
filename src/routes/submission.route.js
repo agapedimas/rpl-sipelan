@@ -8,16 +8,17 @@ const SubmissionController = require("../controllers/submission.controller");
 const PageController = require("../controllers/page.http.controller");
 
 // Get Submission data
+Routes.getMapping("/api/submission/",
+    MainMiddleware.accessAsVolunteerOrOfficer,
+    SubmissionMiddleware.checkDistrictAccess,
+    SubmissionController.findAllByDistrictId
+);
+
 Routes.getMapping("/api/submission/my",
     MainMiddleware.accessAsCitizen,
     SubmissionController.findAllByCitizenId
 );
 
-Routes.getMapping("/api/submission/district/:districtId",
-    MainMiddleware.accessAsVolunteerOrOfficer,
-    SubmissionMiddleware.checkDistrictAccess,
-    SubmissionController.findAllByDistrictId
-);
 
 Routes.getMapping("/api/submission/:submissionId/picture",
     MainMiddleware.accessAsCitizenOrVolunteerOrOfficer,

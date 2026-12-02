@@ -1,0 +1,51 @@
+<div class="header">
+    <span class="title"></span>
+    <div class="buttons">
+        <% if (component.allowEditing === true) { %> 
+            <button id="editAccountButton"><%= language('general.edit') %></button>
+        <% } %>
+    </div>
+</div>
+<%- include('./style.ejs', { component }) %>
+<div class="content" id="submissionViewContent">
+    <div class="noSelectionView">
+        <span>
+            <%= language('submission.not_selected') %>
+        </span>
+    </div>
+    <div class="selected">
+        <img id="submissionPicture"/>
+        <div id="submissionDescription"></div>
+        <div class="list">
+            <div class="stack">
+                <span><%= language('submission.phone.title') %></span>
+                <span id="submissionPhoneText"></span>
+            </div>
+            <div class="stack">
+                <span><%= language('submission.nik.title') %></span>
+                <span id="submissionNikText"></span>
+            </div>
+            <div class="stack">
+                <span><%= language('domicile.title') %></span>
+                <span id="submissionDomicileText"></span>
+            </div>
+        </div>
+    </div>
+</div>
+<%- include('./script.ejs', { component }) %>
+<% if (component.allowEditing === true) { %> 
+    <%- 
+        // include('/layouts/partials/components/add-edit-submission-popover/body', { 
+        //     component: {
+        //         type: "add"
+        //     }
+        // }) 
+    %>
+    <%- 
+        // include('/layouts/partials/components/add-edit-submission-popover/body', { 
+        //     component: {
+        //         type: "edit"
+        //     }
+        // }) 
+    %>
+<% } %>

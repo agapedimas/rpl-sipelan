@@ -1,19 +1,20 @@
 const Database = require("../database");
 const Submission = require("../models/submission.model");
+const SubmissionListItem = require("../models/submissionListItem.model");
 const SqlUtil = require("../utils/sql.util");
 
 /**
  * @param { typeof Submission.prototype.citizenId } citizenId
- * @returns { Promise<Array<Submission>> }
+ * @returns { Promise<Array<SubmissionListItem>> }
  */
 async function findAllByCitizenId(citizenId) {
     const queryResult = await Database.doQuery(
-        "SELECT * FROM Submission WHERE citizenId = ? ORDER BY time DESC",
+        "SELECT * FROM SubmissionListItem WHERE citizenId = ? ORDER BY time DESC",
         citizenId);
 
     const dataResults = SqlUtil.convertRowToClass(
         queryResult.rows,
-        Submission
+        SubmissionListItem
     );
 
     return dataResults || [];
@@ -21,16 +22,16 @@ async function findAllByCitizenId(citizenId) {
 
 /**
  * @param { typeof Submission.prototype.districtId } districtId
- * @returns { Promise<Array<Submission>> }
+ * @returns { Promise<Array<SubmissionListItem>> }
  */
 async function findAllByDistrictId(districtId) {
     const queryResult = await Database.doQuery(
-        "SELECT * FROM Submission WHERE districtId = ? ORDER BY time DESC",
+        "SELECT * FROM SubmissionListItem WHERE districtId = ? ORDER BY time DESC",
         districtId);
 
     const dataResults = SqlUtil.convertRowToClass(
         queryResult.rows,
-        Submission
+        SubmissionListItem
     );
 
     return dataResults || [];

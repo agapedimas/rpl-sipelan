@@ -1,13 +1,17 @@
 :root {
-    --background-important: #2B1E00;
+    --background-important: #FFFBF2;
     --border-important: #FFB50D;
     --background-warning: #FFF1F4;
     --border-warning: #E30000;
+    --background-ok: #F5FFF6;
+    --border-ok: #00800B;
 }
 [theme=dark]
 :root{
-    --background-important: #FFFBF2;
+    --background-important: #2B1E00;
     --border-important: #9E6700;
     --background-warning: #330000;
     --border-warning: #FF3037;
+    --background-ok: #002B04;
+    --border-ok: #05A10D;
 }

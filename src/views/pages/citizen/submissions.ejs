@@ -15,25 +15,24 @@
 
     <div class="content">
         <%- 
-            // include('/layouts/partials/components/account-list/body', {
-            //     component: {
-            //         id: "submissionList",
-            //         role: "submission",
-            //         isFilteredByDistrict: false
-            //     }
-            // }) 
+            include('/layouts/partials/components/submission-list/body', {
+                component: {
+                    id: "submissionList",
+                    type: "self" // | "district"
+                }
+            }) 
         %>
     </div>
 </section>
 <section id="submissionViewSection">
     <%- 
-        // include('/layouts/partials/components/account-view/body', {
-        //     component: {
-        //         id: "submissionView",
-        //         role: "submission",
-        //         allowEditing: true
-        //     }
-        // }) 
+        include('/layouts/partials/components/submission-view/body', {
+            component: {
+                id: "submissionView",
+                type: "self", // | "district"
+                allowEditing: true
+            }
+        }) 
     %>
 </section>
 
@@ -42,7 +41,7 @@
         submissionList.refreshList();
         submissionList.setSearchBox(submissionSearchInput);
         submissionList.setItemClickAction(function(submissionData) {
-            setAccountView(submissionData);
+            setSubmissionView(submissionData);
         });
         setSectionAsSecondActivity(submissionViewSection);
     });

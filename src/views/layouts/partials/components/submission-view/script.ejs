@@ -1,0 +1,58 @@
+<script type="module">
+    const component = JSON.parse('<%- JSON.stringify(component) %>');
+    let activeSubmission = null;
+
+    function setSubmissionView(submission) {
+        if (submission == null) {
+            if (activeSubmission)
+                activeSubmission.isItemActive = false;
+            activeSubmission = null;
+            submissionViewContent.classList.remove("show");
+            submissionViewContent.parentElement.classList.remove("grid");
+            return;
+        }
+
+        const submissionViewActivity = submissionViewContent.parentElement.parentElement;
+
+        if (activeSubmission == submission && submissionViewActivity == secondaryActivity) {
+            return;
+        }
+
+        if (activeSubmission)
+            activeSubmission.isItemActive = false;
+        activeSubmission = submission;
+        activeSubmission.isItemActive = true;
+        assignSubmissionInfo(submission);
+
+        submissionViewContent.classList.add("show");
+        submissionViewContent.parentElement.classList.add("grid");
+        submissionViewContent.parentElement.scrollTop = 0;
+
+        if (submissionViewActivity == mainActivity)
+            mainActivity.navigateTo(1);
+    }
+
+    function assignSubmissionInfo(submission) {
+        submissionViewSection.name = submission.disasterTypeName;
+        submissionDescription.innerText = submission.description;
+    }
+
+    if (window["editSubmissionButton"])
+        editSubmissionButton.onclick = async function() {
+            await editSubmissionAsync(this, activeSubmission);
+            assignSubmissionInfo(activeSubmission);
+        }
+
+    // Check if there's updated info from server while Submission View
+    // is currently showing submission info
+    function matchActiveSubmissionView(submission) {
+        if (activeSubmission && activeSubmission.id == submission.id) {
+            activeSubmission = submission;
+            activeSubmission.isItemActive = true;
+            assignSubmissionInfo(submission);
+        }
+    }
+
+    window.matchActiveSubmissionView = matchActiveSubmissionView;
+    window.setSubmissionView = setSubmissionView;
+</script>

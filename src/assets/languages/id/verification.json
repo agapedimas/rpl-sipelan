@@ -1,7 +1,18 @@
 {
     "title": "Verifikasi",
-    "status": "Status",
-    "time": "Waktu",
-    "reason": "Alasan",
-    "verifier": "Verifikator"
+    "status": {
+        "title": "Status",
+        "verified": "Terverifikasi",
+        "rejected": "Ditolak",
+        "waiting": "Menunggu Verifikasi"
+    },
+    "time": {
+        "title": "Waktu"
+    },
+    "reason": {
+        "title": "Alasan"
+    },
+    "verifier": {
+        "title": "Verifikator"
+    }
 }
