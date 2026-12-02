@@ -37,7 +37,18 @@ Routes.postMapping("/api/account/officer",
     AccountController.add
 );
 Routes.postMapping("/api/account/volunteer", 
-    MainMiddleware.accessAsAdminOrOfficer,
+    MainMiddleware.accessAsAdmin,
+    AccountMiddleware.setRoleToVolunteer,
+    AccountMiddleware.checkRequiredFields,
+    AccountMiddleware.checkValidity,
+    AccountMiddleware.checkExistence,
+    AccountMiddleware.checkDuplicates,
+    AccountController.add
+);
+// Allows officer to add volunteer on their District only
+Routes.postMapping("/api/account/volunteer/district", 
+    MainMiddleware.accessAsOfficer,
+    AccountMiddleware.setDistrictIdSameAsOfficer,
     AccountMiddleware.setRoleToVolunteer,
     AccountMiddleware.checkRequiredFields,
     AccountMiddleware.checkValidity,
@@ -64,7 +75,17 @@ Routes.patchMapping("/api/account/officer/:accountId",
     AccountController.updateInfo
 );
 Routes.patchMapping("/api/account/volunteer/:accountId", 
-    MainMiddleware.accessAsAdminOrOfficer,
+    MainMiddleware.accessAsAdmin,
+    AccountMiddleware.checkValidity,
+    AccountMiddleware.checkExistence,
+    AccountMiddleware.checkDuplicates,
+    AccountController.updateInfo
+);
+// Allows officer to add volunteer on their District only
+Routes.patchMapping("/api/account/volunteer/district/:accountId", 
+    MainMiddleware.accessAsOfficer,
+    AccountMiddleware.checkIfSameDistrictIdForOfficer,
+    AccountMiddleware.setDistrictIdSameAsOfficer,
     AccountMiddleware.checkValidity,
     AccountMiddleware.checkExistence,
     AccountMiddleware.checkDuplicates,
@@ -81,11 +102,22 @@ Routes.patchMapping("/api/account/officer/:accountId/activate",
     AccountController.activate
 );
 Routes.patchMapping("/api/account/volunteer/:accountId/deactivate", 
-    MainMiddleware.accessAsAdminOrOfficer,
+    MainMiddleware.accessAsAdmin,
     AccountController.deactivate
 );
 Routes.patchMapping("/api/account/volunteer/:accountId/activate", 
-    MainMiddleware.accessAsAdminOrOfficer,
+    MainMiddleware.accessAsAdmin,
+    AccountController.activate
+);
+// Allows officer to activate/deactivate volunteer on their District only
+Routes.patchMapping("/api/account/volunteer/district/:accountId/deactivate", 
+    MainMiddleware.accessAsOfficer,
+    AccountMiddleware.checkIfSameDistrictIdForOfficer,
+    AccountController.deactivate
+);
+Routes.patchMapping("/api/account/volunteer/district/:accountId/activate", 
+    MainMiddleware.accessAsOfficer,
+    AccountMiddleware.checkIfSameDistrictIdForOfficer,
     AccountController.activate
 );
 
@@ -108,3 +140,13 @@ Routes.getMapping("/admin/volunteers",
     MainMiddleware.viewAsAdmin,
     AccountMiddleware.assignAccountInfo,
     PageController.sendRenderedPage("volunteers", "admin"));
+
+// Officer
+Routes.getMapping("/officer/profile",
+    MainMiddleware.viewAsOfficer,
+    AccountMiddleware.assignAccountInfo,
+    PageController.sendRenderedPage("profile", "officer"));
+Routes.getMapping("/officer/volunteers",
+    MainMiddleware.viewAsOfficer,
+    AccountMiddleware.assignAccountInfo,
+    PageController.sendRenderedPage("volunteers", "officer"));

@@ -132,6 +132,24 @@ async function checkDuplicates(req, res, next) {
 }
 
 /** @type {import("express").RequestHandler} */
+async function checkIfSameDistrictIdForOfficer(req, res, next) {
+    const officerAccountId = req.session.accountId;
+    const otherAccountId = req.params.accountId;
+    const role = await AccountService.getRole(officerAccountId);
+    
+    if (role === "officer") {
+        const officerDistrictId = await AccountService.getDistrictId(officerAccountId);
+        const otherDistrictId = await AccountService.getDistrictId(otherAccountId);
+
+        if (officerDistrictId !== otherDistrictId) {
+            return ResponseUtil.sendApiResponse(res, 403, "Officers are only allowed to modify volunteers account on their district.");
+        }
+    }
+
+    return next();
+}
+
+/** @type {import("express").RequestHandler} */
 async function setRoleToCitizen(req, res, next) {
     req.body.role = "citizen";
     return next();
@@ -146,6 +164,13 @@ async function setRoleToVolunteer(req, res, next) {
 /** @type {import("express").RequestHandler} */
 async function setRoleToOfficer(req, res, next) {
     req.body.role = "officer";
+    return next();
+}
+
+async function setDistrictIdSameAsOfficer(req, res, next) {
+    const accountId = req.session.accountId;
+    const districtId = await AccountService.getDistrictId(accountId);
+    req.body.districtId = districtId;
     return next();
 }
 
@@ -167,8 +192,8 @@ module.exports = {
     checkValidity,
     checkExistence,
     checkDuplicates,
-    setRoleToCitizen,
-    setRoleToVolunteer,
-    setRoleToOfficer,
+    checkIfSameDistrictIdForOfficer,
+    setRoleToCitizen, setRoleToVolunteer, setRoleToOfficer,
+    setDistrictIdSameAsOfficer,
     assignAccountInfo
 }

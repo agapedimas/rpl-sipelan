@@ -1,0 +1,56 @@
+<% 
+    data.page.title = language('account.volunteer.title');
+    data.page.usesSecondaryActivity = true;
+%>
+
+<section id="volunteerListSection">
+    <div class="header">
+        <div class="buttons">
+            <button id="addVolunteerButton"><%= language('general.add') %></button>
+        </div>
+        <span class="title"><%= data.page.title %></span>
+        <input id="volunteerSearchInput" type="search" placeholder="<%= language('general.search')%>" ad-cancellabel="<%= language('general.cancel')%>"/>
+    </div>
+
+    <div class="content">
+        <%- 
+            include('/layouts/partials/components/account-list/body', {
+                component: {
+                    id: "volunteerList",
+                    role: "volunteer",
+                    isFilteredByDistrict: true
+                }
+            }) 
+        %>
+    </div>
+</section>
+<section id="volunteerViewSection">
+    <%- 
+        include('/layouts/partials/components/account-view/body', {
+            component: {
+                id: "volunteerView",
+                role: "volunteer",
+                allowEditing: true,
+                isFilteredByDistrict: true
+            }
+        }) 
+    %>
+</section>
+
+<script>
+    document.addEventListener("DOMContentLoaded", async function() {
+        volunteerList.refreshList();
+        volunteerList.setSearchBox(volunteerSearchInput);
+        volunteerList.setItemClickAction(function(volunteerData) {
+            setAccountView(volunteerData);
+        });
+        setSectionAsSecondActivity(volunteerViewSection);
+    });
+
+    addVolunteerButton.onclick = async function() {
+        await addAccountAsync(this);
+        volunteerList.refreshList();
+    }
+</script>
+
+<%- include('/layouts/partials/components/select-domicile-popover/body'); %>

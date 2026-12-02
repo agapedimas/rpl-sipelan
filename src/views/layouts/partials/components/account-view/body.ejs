@@ -57,7 +57,8 @@
         include('/layouts/partials/components/add-edit-account-popover/body', { 
             component: {
                 role: component.role,
-                type: "add"
+                type: "add",
+                isFilteredByDistrict: component.isFilteredByDistrict
             }
         }) 
     %>
@@ -65,7 +66,8 @@
         include('/layouts/partials/components/add-edit-account-popover/body', { 
             component: {
                 role: component.role,
-                type: "edit"
+                type: "edit",
+                isFilteredByDistrict: component.isFilteredByDistrict
             }
         }) 
     %>

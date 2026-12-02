@@ -88,7 +88,8 @@
         const textGroupElement = document.createElement("div");
         textGroupElement.classList.add("textGroup");
         textGroupElement.append(headerElement);
-        textGroupElement.append(domicileElement);
+        if (!component.isFilteredByDistrict)
+            textGroupElement.append(domicileElement);
 
         const itemContainer = document.createElement("div");
         itemContainer.classList.add("stack", "clickable", "iconed");

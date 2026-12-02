@@ -26,11 +26,13 @@
                     <span><%= language('account.nik.short.title') %></span>
                     <input id="<%= component.type %>NikInput" type="text" ad-type="nik" class="plain"/>
                 </div>
-                <div id="<%= component.type %>SelectDomicileButton" class="stack clickable">
-                    <span><%= language('domicile.title') %></span>
-                    <span id="<%= component.type %>DomicileText"></span>
-                    <span class="icon">&#xef59;</span>
-                </div>
+                <% if (!component.isFilteredByDistrict) { %>
+                    <div id="<%= component.type %>SelectDomicileButton" class="stack clickable">
+                        <span><%= language('domicile.title') %></span>
+                        <span id="<%= component.type %>DomicileText"></span>
+                        <span class="icon">&#xef59;</span>
+                    </div>
+                <% } %>
             </div>
         </div>
     </div>

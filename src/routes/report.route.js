@@ -77,3 +77,9 @@ Routes.getMapping("/reports",
     AccountMiddleware.assignAccountInfo,
     PageController.sendRenderedPage("reports", "citizen")
 );
+// Frontend
+Routes.getMapping("/officer/reports",
+    MainMiddleware.viewAsOfficer,
+    AccountMiddleware.assignAccountInfo,
+    PageController.sendRenderedPage("reports", "officer")
+);
