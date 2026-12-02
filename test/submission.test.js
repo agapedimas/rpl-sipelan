@@ -7,6 +7,7 @@ const {
     getRequest,
     postRequest,
     putRequest,
+    patchRequest,
     deleteRequest
 } = require("./main.test");
 
@@ -109,12 +110,47 @@ test("Submission API", async function(t) {
         }, async function() {});
     }
 
+    // Menguji pengambilan data referensi Province, City, District,
+    // dan Disaster Type aktif untuk kebutuhan pembuatan Submission.
     await t.test("GET reference data for submission", async function(t) {
-        const districtResponse = await getRequest("/api/district");
+
+        // Mengambil daftar Province
+        const provinceResponse = await getRequest("/api/province");
+        assert.equal(provinceResponse.status, 200);
+
+        const provinceResult = await provinceResponse.json();
+        assert.ok(Array.isArray(provinceResult.data.provinces));
+
+        if (provinceResult.data.provinces.length === 0) {
+            return t.skip("Belum ada data Province.");
+        }
+
+        const provinceId = provinceResult.data.provinces[0].id;
+
+        // Mengambil City berdasarkan Province
+        const cityResponse = await getRequest(
+            `/api/city?provinceId=${provinceId}`
+        );
+        assert.equal(cityResponse.status, 200);
+
+        const cityResult = await cityResponse.json();
+        assert.ok(Array.isArray(cityResult.data.cities));
+
+        if (cityResult.data.cities.length === 0) {
+            return t.skip("Belum ada data City.");
+        }
+
+        const cityId = cityResult.data.cities[0].id;
+
+        // Mengambil District berdasarkan City
+        const districtResponse = await getRequest(
+            `/api/district?cityId=${cityId}`
+        );
         assert.equal(districtResponse.status, 200);
 
         const districtResult = await districtResponse.json();
 
+        // Mengambil Disaster Type yang aktif
         const typeResponse = await getRequest(
             "/api/disaster-type/active"
         );
@@ -129,8 +165,7 @@ test("Submission API", async function(t) {
             return t.skip("Belum ada data District.");
         }
 
-        // Hindari memilih tipe bencana sementara yang dibuat oleh
-        // disasterType.test.js karena kedua file test dapat berjalan paralel.
+        // Menghindari penggunaan data sementara dari test Disaster Type.
         const stableDisasterTypes = typeResult.data.disasterTypes.filter(
             item => ![
                 "Bencana Testing Otomatis",
@@ -147,7 +182,7 @@ test("Submission API", async function(t) {
 
         assert.ok(selectedDistrictId != null);
         assert.ok(selectedDisasterTypeId != null);
-        assert.ok(stableDisasterTypes[0].isActive === true);
+        assert.equal(stableDisasterTypes[0].isActive, true);
     });
 
     if (citizenOptions == null) {
@@ -387,9 +422,13 @@ test("Submission API", async function(t) {
                 inactiveDisasterTypeId = addTypeResult.data.disasterTypeId;
                 assert.ok(inactiveDisasterTypeId);
 
-                const deactivateResponse = await putRequest(
-                    `/api/disaster-type/${inactiveDisasterTypeId}/deactivate`,
-                    adminOptions
+                // Menonaktifkan Disaster Type menggunakan PATCH
+                const deactivateResponse = await patchRequest(
+                    `/api/disaster-type/${inactiveDisasterTypeId}`,
+                    {
+                        ...adminOptions,
+                        body: { isActive: false }
+                    }
                 );
                 assert.equal(deactivateResponse.status, 200);
 

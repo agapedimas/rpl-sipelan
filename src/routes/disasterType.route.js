@@ -19,7 +19,7 @@ Routes.postMapping("/api/disaster-type",
     DisasterTypeController.add
 );
 
-Routes.putMapping("/api/disaster-type/:disasterTypeId/deactivate",
+Routes.patchMapping("/api/disaster-type/:disasterTypeId",
     MainMiddleware.accessAsAdmin,
     DisasterTypeController.deactivate
 );
