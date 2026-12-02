@@ -23,9 +23,9 @@ async function findById(logCategoryId) {
     const queryResult =
         await Database.doQuery(
             "SELECT * FROM LogCategory WHERE id = ?",
-            logCategoryId
+            [logCategoryId]
         );
-    const dataResults = SqlUtil.convertRowToClass(queryResult, LogCategory);
+    const dataResults = SqlUtil.convertRowToClass(queryResult.rows, LogCategory);
     return dataResults?.at(0) || null;
 }
 
