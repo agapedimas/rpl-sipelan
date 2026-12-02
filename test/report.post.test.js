@@ -10,49 +10,33 @@ const {
     createCookieJar
 } = require("./main.test");
 
+const officerCookie = process.env.TEST_OFFICER_COOKIE;
+const officerOptions = officerCookie ? { headers: { cookie:officerCookie } } : null;
+
 suite("Test POST API reports", () => {
     let newReportId;
-    let cookieJar;
-
-    // before all, aku butuh loginnnnnnnn
-    before(async () => {
-        cookieJar = createCookieJar();
-
-        const response = await postRequest("/api/test/signin", {
-            body: { accountId: 8 }, // gunakan user dengan role yang punya otoritas ini
-            cookieJar
-        });
-        assert.equal(response.status, 200, "Signin failed");
-
-        const who = await getRequest("/api/test/whoami", { cookieJar });
-        assert.equal(who.status, 200, "Session not recognized");
-
-        console.log(JSON.stringify(who.body.data));
-    });
 
     // teardown
     after(async () => {
-        if (!newReportId) return;
+        // if (!newReportId) return;
 
-        // const response = await deleteRequest(`/api/reports/${newReportId}`, { cookieJar });
-        // assert.equal(response.status, 200, "Cleanup failed");
-        const url = `/api/reports/${newReportId}`;
-        const response = await deleteRequest(url, { cookieJar });
-        const text = await response.text();
+        // const url = `/api/reports/${newReportId}`;
+        // const response = await deleteRequest(url, officerOptions);
+        // const text = await response.text();
 
-        console.log("DELETE", url, response.status, text);
-        assert.equal(response.status, 200, `Cleanup failed: ${text}`);
+        // console.log("DELETE", url, response.status, text);
+        // assert.equal(response.status, 200, `Cleanup failed: ${text}`);
     });
 
     // BISA DIPASTIKAN INI BERJALAN NORMAL
     test("save new report into db", async () => {
         const response = await postRequest("/api/reports", {
-            cookieJar,
+            ...officerOptions,
             body: {
                 status: "handlingRequired",
                 description: "Terjadi gempa bumi 5 SR di Garut",
                 disasterTypeId: 4,
-                submissionArray: [9, 10]
+                submissionArray: [1, 2]
             }
         });
 

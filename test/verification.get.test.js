@@ -10,66 +10,46 @@ const {
     deleteRequest
 } = require("./main.test");
 
+const officerCookie = process.env.TEST_OFFICER_COOKIE;
+const officerOptions = officerCookie ? { headers: { cookie:officerCookie } } : null;
 
 suite("GET api verification", () => {
-    let cookieJar;
-
-    before(async () => {
-        cookieJar = createCookieJar();
-
-        const response = await postRequest("/api/test/signin", {
-            body: { accountId: 8 },
-            cookieJar
-        });
-
-        console.log("Signin", response.status);
-        console.log("Set-Cookie", response.headers.getSetCookie());
-
-        assert.equal(response.status, 200);
-        console.log("Cookie to send:", cookieJar.getHeader());
-
-        const who = await getRequest("/api/test/whoami", { cookieJar });
-        assert.equal(who.status, 200, "Session not recognized");
-
-        console.log(await who.json());
-    })
-
     suite("Should be accepted", () => {
         test("list all verification that verifed by this verifier", async() => {
-            const response = await getRequest("/api/verification", { cookieJar });
+            const response = await getRequest("/api/verification", officerOptions);
             assert.equal(response.status, 200);
         })
         
         test("list all verification filtered by status verified", async() => {
-            const response = await getRequest("/api/verification?status=verified", { cookieJar });
+            const response = await getRequest("/api/verification?status=verified", officerOptions);
             assert.equal(response.status, 200);
         })
 
         test("list all verification filtered by status rejected", async() => {
-            const response = await getRequest("/api/verification?status=rejected", { cookieJar });
+            const response = await getRequest("/api/verification?status=rejected", officerOptions);
             assert.equal(response.status, 200);
         })
         
         test("list all verification by submission id", async() => {
-            const response = await getRequest("/api/verification/submission/9", { cookieJar });
+            const response = await getRequest("/api/verification/submission/9", officerOptions);
             assert.equal(response.status, 200);
         })
         
         test("find verification by verification id", async() => {
-            const response = await getRequest("/api/verification/9", { cookieJar });
+            const response = await getRequest("/api/verification/9", officerOptions);
             assert.equal(response.status, 200);
         })
     })
 
     suite("Should be rejected", () => {
         test("reject filter status that is not compatible", async() => {
-            const response = await getRequest("/api/verification?status=asdfasdfasdf", { cookieJar });
+            const response = await getRequest("/api/verification?status=asdfasdfasdf", officerOptions);
             console.log(await response.json());
             assert.ok([400, 401, 402, 403, 404].includes(response.status));
         })
         
         test("reject verification by submission id that is not compatible", async() => {
-            const response = await getRequest("/api/verification/submission/123123123123", { cookieJar });
+            const response = await getRequest("/api/verification/submission/123123123123", officerOptions);
             const body = await response.json();
 
             console.log(body);
@@ -79,7 +59,7 @@ suite("GET api verification", () => {
         })
         
         test("reject verification by verification id that is not present in db", async() => {
-            const response = await getRequest("/api/verification/999999999999", { cookieJar });
+            const response = await getRequest("/api/verification/999999999999", officerOptions);
             const body = await response.json();
 
             console.log(body);

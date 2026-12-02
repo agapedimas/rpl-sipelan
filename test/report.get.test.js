@@ -8,67 +8,52 @@ const {
     createCookieJar
 } = require("./main.test");
 
+const officerCookie = process.env.TEST_OFFICER_COOKIE;
+const officerOptions = officerCookie ? { headers: { cookie:officerCookie } } : null;
+
 suite("Test GET API reports", async(t) => {
-    let cookieJar;
-    before(async() => {
-        cookieJar = createCookieJar();
-
-        const response = await postRequest("/api/test/signin", {
-            body: { accountId: 8 }, // gunakan user dengan role yang punya otoritas ini
-            cookieJar
-        });
-
-        console.log("Signin:", response.status);
-        console.log("Set-Cookie:", response.headers.getSetCookie());
-
-        assert.equal(response.status, 200);
-        console.log("Cookie to send:", cookieJar.getHeader());
-
-        const who = await getRequest("/api/test/whoami", { cookieJar });
-        console.log("Who am I:", await who.text());
-    })
 
     suite("should be accepted", () => {
         test("list report", async() => {
-            const response = await getRequest("/api/reports", { cookieJar });
+            const response = await getRequest("/api/reports", officerOptions);
             assert.equal(response.status, 200);
         })
 
         test("list reports with status closed", async() => {
-            const response = await getRequest("/api/reports?status=closed", { cookieJar });
+            const response = await getRequest("/api/reports?status=closed", officerOptions);
             assert.equal(response.status, 200);
         })
 
         test("list reports with status handlingRequired", async() => {
-            const response = await getRequest("/api/reports?status=handlingRequired", { cookieJar });
+            const response = await getRequest("/api/reports?status=handlingRequired", officerOptions);
             assert.equal(response.status, 200);
         })
     
         test("list report by disaster type id", async() => {
             const disasterTypeId = 5;
-            const response = await getRequest(`/api/reports/disaster/${disasterTypeId}`, { cookieJar });
+            const response = await getRequest(`/api/reports/disaster/${disasterTypeId}`, officerOptions);
             assert.equal(response.status, 200);
         })
     
         test("list report by isArchived status false", async() => {
-            const response = await getRequest("/api/reports/archive?status=false", { cookieJar });
+            const response = await getRequest("/api/reports/archive?status=false", officerOptions);
             assert.equal(response.status, 200);
         })
     
         test("list report by archived status true", async() => {
-            const response = await getRequest("/api/reports/archive?status=true", { cookieJar });
+            const response = await getRequest("/api/reports/archive?status=true", officerOptions);
             assert.equal(response.status, 200);
         })
     
         test("list report by time in milis", async() => {
             const ms = 1795100000;
-            const response = await getRequest(`/api/reports/time?milis=${ms}`, { cookieJar });
+            const response = await getRequest(`/api/reports/time?milis=${ms}`, officerOptions);
             assert.equal(response.status, 200);
         })
     
         test("get report by report id", async() => {
             const reportId = 1; // sesuaikan report id dan district id yang ada di reportVIew
-            const response = await getRequest(`/api/reports/${reportId}`, { cookieJar });
+            const response = await getRequest(`/api/reports/${reportId}`, officerOptions);
             assert.equal(response.status, 200);
         })
     })
@@ -77,7 +62,7 @@ suite("Test GET API reports", async(t) => {
         test("list reports by time in milis should be ok, if the data is not in the db", async () => {
             const ms = 1123;
 
-            const response = await getRequest(`/api/reports/time?milis=${ms}`,{ cookieJar });
+            const response = await getRequest(`/api/reports/time?milis=${ms}`,officerOptions);
             const body = await response.json();
 
             console.log("Status:", response.status);
@@ -90,7 +75,7 @@ suite("Test GET API reports", async(t) => {
         
         test("get report by report id, but the id is not in the database or id missmatch", async() => {
             const reportId = 1000000000;
-            const response = await getRequest(`/api/reports/${reportId}`, { cookieJar });
+            const response = await getRequest(`/api/reports/${reportId}`, officerOptions);
             
             const body = await response.json();
             
@@ -101,7 +86,7 @@ suite("Test GET API reports", async(t) => {
 
     suite("should be rejected", async() => {
         test("list reports should be rejected if archive status is blank", async () => {
-            const response = await getRequest("/api/reports/archive", { cookieJar });
+            const response = await getRequest("/api/reports/archive", officerOptions);
 
             console.log("Status:", response.status);
             console.log("Location:", response.headers.get("location"));
@@ -113,7 +98,7 @@ suite("Test GET API reports", async(t) => {
         });
     
         test("list reports should be rejecet if the isArhchive status is not compatible", async() => {
-            const response = await getRequest("/api/reports/archive?status=12341243234asdfasdf", { cookieJar });
+            const response = await getRequest("/api/reports/archive?status=12341243234asdfasdf", officerOptions);
 
             console.log("Status:", response.status);
             console.log("Location:", response.headers.get("location"));
