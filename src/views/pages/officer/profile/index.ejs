@@ -5,9 +5,6 @@
 
 <div class="header">
     <div class="title"><%= data.page.title %></div>
-    <div class="buttons">
-        <button id="editProfileButton"><%= language('general.edit') %></button>
-    </div>
 </div>
 
 <div class="content">
@@ -21,7 +18,7 @@
             <button id="signOutButton" class="critical plain"><%= language('auth.signout.title') %></button>
         </div>
     </div> 
-    <div class="list">
+    <div class="list" ad-footer="<%= language('profile.ask_admin') %>">
         <div class="stack">
             <span><%= language('account.phone.title') %></span>
             <span><%= data.account?.phone %></span>
@@ -30,12 +27,11 @@
             <span><%= language('account.nik.title') %></span>
             <span><%= data.account?.nik ?? "-" %></span>
         </div>
-        <div class="stack"
+        <div class="stack">
             <span><%= language('domicile.title') %></span>
             <span><%= data.account?.domicile %></span>
         </div>
     </div>
 </div>
 
-<%- include('/layouts/partials/components/edit-profile-popover/body') %>
 <%- include('./script') %>

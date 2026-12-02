@@ -26,6 +26,9 @@
         }
     },
 
+    "ask_admin": "Hubungi admin jika ingin mengubah informasi Anda.",
+    "ask_officer": "Hubungi petugas di kecamatan Anda jika ingin mengubah informasi Anda.",
+
     "errors": {
         "title": "Gagal Mengubah Profil",
         "UNKNOWN": "Terjadi kesalahan. Silakan coba lagi nanti. ({0})"

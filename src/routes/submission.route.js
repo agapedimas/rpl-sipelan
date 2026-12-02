@@ -8,7 +8,7 @@ const SubmissionController = require("../controllers/submission.controller");
 const PageController = require("../controllers/page.http.controller");
 
 // Get Submission data
-Routes.getMapping("/api/submission",
+Routes.getMapping("/api/submission/my",
     MainMiddleware.accessAsCitizen,
     SubmissionController.findAllByCitizenId
 );
@@ -69,5 +69,5 @@ Routes.deleteMapping("/api/submission/:submissionId/picture",
 Routes.getMapping("/submissions",
     MainMiddleware.viewAsCitizen,
     AccountMiddleware.assignAccountInfo,
-    PageController.sendRenderedPage("submission", "citizen")
+    PageController.sendRenderedPage("submissions", "citizen")
 );

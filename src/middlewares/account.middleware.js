@@ -8,6 +8,22 @@ const DistrictService = require("../services/district.service");
 const OtpService = require("../services/otp.service");
 
 /** 
+ * Only Citizens and Admins can update their account info.
+ * @type {import("express").RequestHandler} 
+ */
+async function checkIfAllowedToUpdateTheirOwn(req, res, next) {
+    const accountId = req.session.accountId;
+    const role = await AccountService.getRole(accountId);
+
+    if (role === "citizen" || role === "admin") {
+        return next();
+    }
+    else {
+        return ResponseUtil.sendApiResponse(res, 403, "Account with role '" + role + "' is not allowed to update their account info.");
+    }
+}
+
+/** 
  * If user ask to change their Phone Number, then give them an OTP verification.
  * @type {import("express").RequestHandler} 
  */
@@ -167,10 +183,27 @@ async function setRoleToOfficer(req, res, next) {
     return next();
 }
 
-async function setDistrictIdSameAsOfficer(req, res, next) {
+async function setDistrictIdBodySameAsOfficer(req, res, next) {
     const accountId = req.session.accountId;
-    const districtId = await AccountService.getDistrictId(accountId);
-    req.body.districtId = districtId;
+    const accountRole = await AccountService.getRole(accountId);
+
+    if (accountRole === "officer") {
+        const districtId = await AccountService.getDistrictId(accountId);
+        req.body.districtId = districtId;
+    }
+
+    return next();
+}
+
+async function setDistrictIdQuerySameAsOfficer(req, res, next) {
+    const accountId = req.session.accountId;
+    const accountRole = await AccountService.getRole(accountId);
+
+    if (accountRole === "officer") {
+        const districtId = await AccountService.getDistrictId(accountId);
+        req.query.districtId = districtId;
+    }
+    
     return next();
 }
 
@@ -187,6 +220,7 @@ async function assignAccountInfo(req, res, next) {
 }
 
 module.exports = {
+    checkIfAllowedToUpdateTheirOwn,
     checkIfPhoneNumberChanged,
     checkRequiredFields,
     checkValidity,
@@ -194,6 +228,6 @@ module.exports = {
     checkDuplicates,
     checkIfSameDistrictIdForOfficer,
     setRoleToCitizen, setRoleToVolunteer, setRoleToOfficer,
-    setDistrictIdSameAsOfficer,
+    setDistrictIdBodySameAsOfficer, setDistrictIdQuerySameAsOfficer,
     assignAccountInfo
 }
