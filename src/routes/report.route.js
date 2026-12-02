@@ -1,9 +1,9 @@
 const Routes = require("../routes");
 
 const MainMiddleware = require("../middlewares/main.http.middleware");
+const AccountMiddleware = require("../middlewares/account.middleware");
 const ReportMiddleware = require("../middlewares/report.middleware");
 
-const AccountController = require("../controllers/account.controller");
 const PageController = require("../controllers/page.http.controller");
 const ReportController = require("../controllers/report.controller");
 
@@ -74,6 +74,6 @@ Routes.deleteMapping("/api/reports/:reportId",
 
 // Frontend
 Routes.getMapping("/reports",
-    AccountController.assignAccountInfo,
+    AccountMiddleware.assignAccountInfo,
     PageController.sendRenderedPage("reports", "citizen")
 );

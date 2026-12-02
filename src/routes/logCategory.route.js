@@ -1,6 +1,7 @@
 const Routes = require("../routes");
 
 const MainMiddleware = require("../middlewares/main.http.middleware");
+const AccountMiddleware = require("../middlewares/account.middleware");
 
 const PageController = require("../controllers/page.http.controller");
 const LogCategoryController = require("../controllers/logCategory.controller");
@@ -36,5 +37,6 @@ Routes.deleteMapping("/api/log-category/:logCategoryId",
 // Frontend
 Routes.getMapping("/admin/log-categories",
     MainMiddleware.viewAsAdmin,
+    AccountMiddleware.assignAccountInfo,
     PageController.sendRenderedPage("log-categories", "admin")
 )

@@ -92,19 +92,19 @@ Routes.patchMapping("/api/account/volunteer/:accountId/activate",
 // Front-end
 Routes.getMapping("/profile",
     MainMiddleware.viewAsCitizen,
-    AccountController.assignAccountInfo,
+    AccountMiddleware.assignAccountInfo,
     PageController.sendRenderedPage("profile", "citizen"));
 
 // Admin
 Routes.getMapping("/admin/profile",
     MainMiddleware.viewAsAdmin,
-    AccountController.assignAccountInfo,
+    AccountMiddleware.assignAccountInfo,
     PageController.sendRenderedPage("profile", "admin"));
 Routes.getMapping("/admin/officers",
     MainMiddleware.viewAsAdmin,
-    AccountController.assignAccountInfo,
+    AccountMiddleware.assignAccountInfo,
     PageController.sendRenderedPage("officers", "admin"));
 Routes.getMapping("/admin/volunteers",
     MainMiddleware.viewAsAdmin,
-    AccountController.assignAccountInfo,
+    AccountMiddleware.assignAccountInfo,
     PageController.sendRenderedPage("volunteers", "admin"));

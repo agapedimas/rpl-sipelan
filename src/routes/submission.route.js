@@ -1,10 +1,10 @@
 const Routes = require("../routes");
 
 const MainMiddleware = require("../middlewares/main.http.middleware");
+const AccountMiddleware = require("../middlewares/account.middleware");
 const SubmissionMiddleware = require("../middlewares/submission.middleware");
 
 const SubmissionController = require("../controllers/submission.controller");
-const AccountController = require("../controllers/account.controller");
 const PageController = require("../controllers/page.http.controller");
 
 // Get Submission data
@@ -68,6 +68,6 @@ Routes.deleteMapping("/api/submission/:submissionId/picture",
 // Frontend
 Routes.getMapping("/submissions",
     MainMiddleware.viewAsCitizen,
-    AccountController.assignAccountInfo,
+    AccountMiddleware.assignAccountInfo,
     PageController.sendRenderedPage("submission", "citizen")
 );

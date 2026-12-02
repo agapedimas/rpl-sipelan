@@ -149,6 +149,18 @@ async function setRoleToOfficer(req, res, next) {
     return next();
 }
 
+/** @type {import("express").RequestHandler} */
+async function assignAccountInfo(req, res, next) {
+    const accountId = req.session.accountId;
+
+    if (accountId) {
+        const account = await AccountService.findByAccountId(accountId);
+        res.locals.account = account;
+    }
+
+    return next();
+}
+
 module.exports = {
     checkIfPhoneNumberChanged,
     checkRequiredFields,
@@ -157,5 +169,6 @@ module.exports = {
     checkDuplicates,
     setRoleToCitizen,
     setRoleToVolunteer,
-    setRoleToOfficer
+    setRoleToOfficer,
+    assignAccountInfo
 }
