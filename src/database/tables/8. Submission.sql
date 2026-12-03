@@ -34,6 +34,7 @@ ENGINE=InnoDB
 DEFAULT CHARSET=utf8mb4
 COLLATE=utf8mb4_bin;
 
+-- For submission list, not showing picture
 CREATE OR REPLACE VIEW SubmissionListItem AS
 SELECT
     Submission.id AS id,
@@ -42,6 +43,7 @@ SELECT
     Submission.isArchived AS isArchived,
     Submission.districtId AS districtId,
     (SELECT name FROM District WHERE id = Submission.districtId) AS districtName,
+    (SELECT displayName FROM Domicile WHERE Domicile.districtId = Submission.districtId) AS domicile,
     Submission.citizenId AS citizenId,
     (SELECT name FROM Account WHERE id = Submission.citizenId) AS citizenName,
     Submission.disasterTypeId AS disasterTypeId,

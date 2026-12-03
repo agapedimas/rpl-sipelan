@@ -1,5 +1,6 @@
 <script type="module">
     const component = JSON.parse('<%- JSON.stringify(component) %>');
+    const editSubmissionButton = window['editSubmissionButton'] ?? document.createElement("button");
     let activeSubmission = null;
 
     function setSubmissionView(submission) {
@@ -32,9 +33,68 @@
             mainActivity.navigateTo(1);
     }
 
-    function assignSubmissionInfo(submission) {
+    async function assignSubmissionInfo(submission) {
+        submissionPicture.classList.add("hidden");
+        submissionPicture.src = "/api/submission/" + submission.id + "/picture";
         submissionViewSection.name = submission.disasterTypeName;
         submissionDescription.innerText = submission.description;
+        submissionAuthorPicture.src = "/pp/" + submission.citizenId;
+        submissionAuthorName.innerText = submission.citizenName;
+        submissionDateText.innerText = Formatter.Date(submission.time);
+        submissionDomicileText.innerText = submission.domicile;
+
+        if (submission.verificationStatus == "waiting") {
+            editSubmissionButton.disabled = false;
+            verificationStatusText.innerText = "<%= language('verification.status.waiting') %>";
+        }
+        if (submission.verificationStatus == "rejected") {
+            editSubmissionButton.disabled = true;
+            verificationStatusText.innerText = "<%= language('verification.status.rejected') %>";
+        }
+        if (submission.verificationStatus == "verified") {
+            editSubmissionButton.disabled = true;
+            verificationStatusText.innerText = "<%= language('verification.status.verified') %>";
+        }
+
+        assignVerificationInfo(null);
+        const verification = await fetchVerificationInfo(submission.id);
+        assignVerificationInfo(verification);
+    }
+
+    async function fetchVerificationInfo(submissionId) {
+        let url = new URL(location.origin + "/api/verification/" + submissionId);
+        
+        const response = await fetch(url.href);
+        const responseBody = await response.json();
+        const data = responseBody?.data;
+        return data?.verification;
+    }
+
+    function assignVerificationInfo(verification) {
+        const timeContainer = verificationTimeText.parentElement;
+        const verifierContainer = verificationVerifierText.parentElement;
+        const reasonContainer = verificationReasonText.parentElement;
+
+        if (verification?.status == "verified") {
+            timeContainer.classList.remove("hidden");
+            verificationTimeText.innerText = Formatter.DateTime(verification.time);
+            verifierContainer.classList.remove("hidden");
+            verificationVerifierText.innerText = verification.verifierName;
+            reasonContainer.classList.add("hidden");
+        }
+        else if (verification?.status == "rejected") {
+            timeContainer.classList.remove("hidden");
+            verificationTimeText.innerText = Formatter.DateTime(verification.time);
+            verifierContainer.classList.remove("hidden");
+            verificationVerifierText.innerText = verification.verifierName;
+            reasonContainer.classList.remove("hidden");
+            verificationReasonText.innerText = verification.reason;
+        }
+        else {
+            timeContainer.classList.add("hidden");
+            verifierContainer.classList.add("hidden");
+            reasonContainer.classList.add("hidden");
+        }
     }
 
     if (window["editSubmissionButton"])
@@ -42,6 +102,10 @@
             await editSubmissionAsync(this, activeSubmission);
             assignSubmissionInfo(activeSubmission);
         }
+
+    submissionPicture.addEventListener("load", function() {
+        this.classList.remove("hidden");
+    })
 
     // Check if there's updated info from server while Submission View
     // is currently showing submission info

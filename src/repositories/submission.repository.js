@@ -43,7 +43,7 @@ async function findAllByDistrictId(districtId) {
  */
 async function findBySubmissionId(submissionId) {
     const queryResult = await Database.doQuery(
-        "SELECT * FROM Submission WHERE id = ? LIMIT 1",
+        "SELECT * FROM SubmissionListItem WHERE id = ? LIMIT 1",
         submissionId);
 
     const dataResults = SqlUtil.convertRowToClass(

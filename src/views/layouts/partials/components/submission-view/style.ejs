@@ -28,7 +28,7 @@
                 font-size: 1.5em;
                 color: var(--foreground-description);
             }
-        .content > .selected {
+        .content > .noSelectionView ~ * {
             display: none;
         }
     }
@@ -39,24 +39,67 @@
         .content > .noSelectionView {
             display: none;
         }
-        .content > .selected {
-            display: block;
+        .content {
+            #submissionDetailsSection .list .stack {
+                display: grid;
+                grid-auto-flow: row;
+                grid-auto-rows: max-content;
+                gap: 0.5em;
+                padding: 1.25em;
 
+                .row {
+                    display: grid;
+                    grid-auto-flow: column;
+                    grid-auto-columns: max-content auto;
+                    gap: 1em;
+
+                    .icon {
+                        color: var(--accent);
+                    }
+                }
+            }
             .list .stack > span:last-child {
                 color: var(--foreground-description);
             }
         }
 
-        #submissionPicture {
-            width: 100%;
-            max-width: 800px;
-            aspect-ratio: 16/9;
+        section[ad-header] {
+            margin-bottom: var(--padding);
         }
 
-        #submissionDescription {
-            margin: var(--padding) 0;
-            font-size: 1.15em;
+        #submissionBriefSection {
+            display: grid;
+            gap: var(--padding);
+            margin-bottom: var(--padding);
+
+            #submissionPicture {
+                width: 100%;
+                max-width: 800px;
+                aspect-ratio: 16/9;
+            }
+    
+            #submissionDescription {
+                font-size: 1.15em;
+            }
+    
+            #submissionAuthor {
+                display: grid;
+                grid-auto-flow: column;
+                grid-auto-columns: max-content auto;
+                gap: 0.5em;
+                align-items: center;
+            }
+                #submissionAuthor #submissionAuthorPicture {
+                    border-radius: 100%;
+                    overflow: hidden;
+                    width: 1.5em;
+                    aspect-ratio: 1;
+                }
+                #submissionAuthor #submissionAuthorName {
+                    font-weight: 500;
+                }
         }
+
     }
     
 </style>

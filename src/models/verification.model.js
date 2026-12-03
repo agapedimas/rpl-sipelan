@@ -13,6 +13,8 @@ class Verification extends Model {
     #submissionId;
     /** @type {number} */
     #verifierId;
+    /** @type {string} */
+    #verifierName;
 
     /**
      * @param {number} id
@@ -21,8 +23,9 @@ class Verification extends Model {
      * @param {string | null} reason
      * @param {number} submissionId
      * @param {number} verifierId
+     * @param {string} verifierName
      */
-    constructor(id, status, time, reason, submissionId, verifierId) {
+    constructor(id, status, time, reason, submissionId, verifierId, verifierName) {
         super();
         this.#id = id;
         this.#status = status;
@@ -30,6 +33,7 @@ class Verification extends Model {
         this.#reason = reason;
         this.#submissionId = submissionId;
         this.#verifierId = verifierId;
+        this.#verifierName = verifierName;
     }
 
     get id() { return this.#id; }
@@ -38,6 +42,7 @@ class Verification extends Model {
     get reason() { return this.#reason; }
     get submissionId() { return this.#submissionId; }
     get verifierId() { return this.#verifierId; }
+    get verifierName() { return this.#verifierName; }
 }
 
 module.exports = Verification;

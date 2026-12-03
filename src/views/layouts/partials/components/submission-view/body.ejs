@@ -1,8 +1,8 @@
 <div class="header">
     <span class="title"></span>
     <div class="buttons">
-        <% if (component.allowEditing === true) { %> 
-            <button id="editAccountButton"><%= language('general.edit') %></button>
+        <% if (component.role === "citizen") { %> 
+            <button id="editSubmissionButton"><%= language('general.edit') %></button>
         <% } %>
     </div>
 </div>
@@ -13,27 +13,56 @@
             <%= language('submission.not_selected') %>
         </span>
     </div>
-    <div class="selected">
-        <img id="submissionPicture"/>
+    <section id="submissionBriefSection">
+        <img id="submissionPicture" class="hidden"/>
         <div id="submissionDescription"></div>
+        <div id="submissionAuthor">
+            <img id="submissionAuthorPicture"/>
+            <span id="submissionAuthorName"></span>
+        </div>
+    </section>
+    <section id="submissionDetailsSection" ad-header="<%= language('submission.details.title') %>">
         <div class="list">
             <div class="stack">
-                <span><%= language('submission.phone.title') %></span>
-                <span id="submissionPhoneText"></span>
-            </div>
-            <div class="stack">
-                <span><%= language('submission.nik.title') %></span>
-                <span id="submissionNikText"></span>
-            </div>
-            <div class="stack">
-                <span><%= language('domicile.title') %></span>
-                <span id="submissionDomicileText"></span>
+                <div class="row">
+                    <span class="icon">&#xedf4;</span>
+                    <span id="submissionDateText"></span>
+                </div>
+                <div class="row">
+                    <span class="icon">&#xf67a;</span>
+                    <span id="submissionDomicileText"></span>
+                </div>
             </div>
         </div>
-    </div>
+    </section>
+    <section ad-header="<%= language('verification.title') %>">
+        <div class="list">
+            <div class="stack">
+                <span><%= language('verification.status.title') %></span>
+                <span id="verificationStatusText"></span>
+            </div>
+            <div class="stack">
+                <span><%= language('verification.verifier.title') %></span>
+                <span id="verificationVerifierText"></span>
+            </div>
+            <div class="stack">
+                <span><%= language('verification.time.title') %></span>
+                <span id="verificationTimeText"></span>
+            </div>
+            <div class="stack vertical">
+                <span><%= language('verification.reason.title') %></span>
+                <span id="verificationReasonText"></span>
+            </div>
+        </div>
+    </section>
+    <section id="submissionOfficialReportSection" ad-header="<%= language('report.title') %>">
+        <div class="list">
+            <div class="stack clickable"></div>
+        </div>
+    </section>
 </div>
 <%- include('./script.ejs', { component }) %>
-<% if (component.allowEditing === true) { %> 
+<% if (component.role === "citizen") { %> 
     <%- 
         // include('/layouts/partials/components/add-edit-submission-popover/body', { 
         //     component: {

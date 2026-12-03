@@ -13,6 +13,8 @@ class Submission extends Model {
     #districtId;
     /** @type {string | null} */
     #districtName;
+    /** @type {string} */
+    #domicile;
     /** @type {number} */
     #citizenId;
     /** @type {string | null} */
@@ -31,6 +33,7 @@ class Submission extends Model {
      * @param {boolean} isArchived
      * @param {number} districtId
      * @param {string | null} districtName
+     * @param {string} domicile
      * @param {number} citizenId
      * @param {string | null} citizenName
      * @param {number} disasterTypeId
@@ -44,6 +47,7 @@ class Submission extends Model {
         isArchived,
         districtId,
         districtName,
+        domicile,
         citizenId,
         citizenName,
         disasterTypeId,
@@ -58,6 +62,7 @@ class Submission extends Model {
         this.#isArchived = isArchived === true || isArchived === 1;
         this.#districtId = districtId;
         this.#districtName = districtName;
+        this.#domicile = domicile;
         this.#citizenId = citizenId;
         this.#citizenName = citizenName;
         this.#disasterTypeId = disasterTypeId;
@@ -75,6 +80,7 @@ class Submission extends Model {
 
     get citizenId() { return this.#citizenId; }
     get citizenName() { return this.#citizenName; }
+    get domicile() { return this.#domicile; }
 
     get disasterTypeId() { return this.#disasterTypeId; }
     get disasterTypeName() { return this.#disasterTypeName; }

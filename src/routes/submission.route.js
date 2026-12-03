@@ -72,3 +72,8 @@ Routes.getMapping("/submissions",
     AccountMiddleware.assignAccountInfo,
     PageController.sendRenderedPage("submissions", "citizen")
 );
+Routes.getMapping("/officer/submissions",
+    MainMiddleware.viewAsOfficer,
+    AccountMiddleware.assignAccountInfo,
+    PageController.sendRenderedPage("submissions", "officer")
+);

@@ -37,10 +37,10 @@ async function findAllByStatus(status) {
 /**
  * Get all of the verification records that matched with the given submission id
  * @param { typeof Verification.prototype.submissionId } submissionId 
- * @returns { Promise<typeof Array<Verification>> }
+ * @returns { Promise<Verification?> }
  */
-async function findAllBySubmissionId(submissionId) {
-    const verifications = await VerificationRepository.findAllBySubmissionId(submissionId);
+async function findBySubmissionId(submissionId) {
+    const verifications = await VerificationRepository.findBySubmissionId(submissionId);
     return verifications;
 }
 
@@ -54,18 +54,7 @@ async function findAllByVerifierId(verifierId) {
     return verifications;
 }
 
-/**
- * Get a single verification record that matched with the given verification id
- * @param { typeof Verification.prototype.id } verificationId 
- * @returns { Promise<typeof Verification?> }
- */
-async function findByVerificationId(verificationId) {
-    const verifications = await VerificationRepository.findByVerificationId(verificationId);
-    return verifications;
-}
-
 module.exports = {
-    findAll, findAllByStatus, findAllBySubmissionId, findAllByVerifierId,
-    findByVerificationId,
+    findAll, findAllByStatus, findBySubmissionId, findAllByVerifierId,
     add
 };

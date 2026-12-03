@@ -39,45 +39,45 @@ suite("Test GET API reports", async(t) => {
 
     suite("should be accepted", () => {
         test("list report", async() => {
-            const response = await getRequest("/api/reports", { cookieJar });
+            const response = await getRequest("/api/report", { cookieJar });
             assert.equal(response.status, 200);
         })
 
         test("list reports with status closed", async() => {
-            const response = await getRequest("/api/reports?status=closed", { cookieJar });
+            const response = await getRequest("/api/report?status=closed", { cookieJar });
             assert.equal(response.status, 200);
         })
 
         test("list reports with status handlingRequired", async() => {
-            const response = await getRequest("/api/reports?status=handlingRequired", { cookieJar });
+            const response = await getRequest("/api/report?status=handlingRequired", { cookieJar });
             assert.equal(response.status, 200);
         })
     
         test("list report by disaster type id", async() => {
             const disasterTypeId = 5;
-            const response = await getRequest(`/api/reports/disaster/${disasterTypeId}`, { cookieJar });
+            const response = await getRequest(`/api/report/disaster/${disasterTypeId}`, { cookieJar });
             assert.equal(response.status, 200);
         })
     
         test("list report by isArchived status false", async() => {
-            const response = await getRequest("/api/reports/archive?status=false", { cookieJar });
+            const response = await getRequest("/api/report/archive?status=false", { cookieJar });
             assert.equal(response.status, 200);
         })
     
         test("list report by archived status true", async() => {
-            const response = await getRequest("/api/reports/archive?status=true", { cookieJar });
+            const response = await getRequest("/api/report/archive?status=true", { cookieJar });
             assert.equal(response.status, 200);
         })
     
         test("list report by time in milis", async() => {
             const ms = 1795100000;
-            const response = await getRequest(`/api/reports/time?milis=${ms}`, { cookieJar });
+            const response = await getRequest(`/api/report/time?milis=${ms}`, { cookieJar });
             assert.equal(response.status, 200);
         })
     
         test("get report by report id", async() => {
             const reportId = 3;
-            const response = await getRequest(`/api/reports/${reportId}`, { cookieJar });
+            const response = await getRequest(`/api/report/${reportId}`, { cookieJar });
             assert.equal(response.status, 200);
         })
     })
@@ -86,7 +86,7 @@ suite("Test GET API reports", async(t) => {
         test("list reports by time in milis should be ok, if the data is not in the db", async () => {
             const ms = 1123;
 
-            const response = await getRequest(`/api/reports/time?milis=${ms}`,{ cookieJar });
+            const response = await getRequest(`/api/report/time?milis=${ms}`,{ cookieJar });
             const body = await response.json();
 
             console.log("Status:", response.status);
@@ -100,7 +100,7 @@ suite("Test GET API reports", async(t) => {
 
         test("get report by report id, but the id is not in the database or id mismatch", async() => {
             const reportId = 1000000000;
-            const response = await getRequest(`/api/reports/${reportId}`, { cookieJar });
+            const response = await getRequest(`/api/report/${reportId}`, { cookieJar });
             
             const body = await response.json();
             
@@ -111,7 +111,7 @@ suite("Test GET API reports", async(t) => {
 
     suite("should be rejected", async() => {
         test("list reports should be rejected if archive status is blank", async () => {
-            const response = await getRequest("/api/reports/archive", { cookieJar });
+            const response = await getRequest("/api/report/archive", { cookieJar });
 
             console.log("Status:", response.status);
             console.log("Location:", response.headers.get("location"));
@@ -123,7 +123,7 @@ suite("Test GET API reports", async(t) => {
         });
     
         test("list reports should be rejecet if the isArhchive status is not compatible", async() => {
-            const response = await getRequest("/api/reports/archive?status=12341243234asdfasdf", { cookieJar });
+            const response = await getRequest("/api/report/archive?status=12341243234asdfasdf", { cookieJar });
 
             console.log("Status:", response.status);
             console.log("Location:", response.headers.get("location"));
@@ -160,7 +160,7 @@ suite("Test POST API reports", async(t) => {
     })
 
     test("save new report into db", async() => {
-        const response = await postRequest("/api/reports", 
+        const response = await postRequest("/api/report", 
             {   
                 cookieJar,
                 body: {
@@ -201,7 +201,7 @@ suite("Test PUT API reports", async() => {
         assert.equal(loginRes.status, 200);
 
         // simpan state databse sebelum di update
-        const response = await getRequest(`/api/reports/${reportId}`, {
+        const response = await getRequest(`/api/report/${reportId}`, {
             cookieJar
         });
 
@@ -214,7 +214,7 @@ suite("Test PUT API reports", async() => {
     afterEach(async () => {
         if (!originalReport) return;
 
-        const response = await getRequest(`/api/reports/${reportId}`, {
+        const response = await getRequest(`/api/report/${reportId}`, {
             cookieJar
         });
 
@@ -225,7 +225,7 @@ suite("Test PUT API reports", async() => {
 
         // Restore archive status
         if (currentReport.isArchived !== originalReport.isArchived) {
-            const restoreResponse = await putRequest(`/api/reports/${reportId}/archive`,
+            const restoreResponse = await putRequest(`/api/report/${reportId}/archive`,
                 {
                     cookieJar,
                     body: {
@@ -239,7 +239,7 @@ suite("Test PUT API reports", async() => {
 
         // Restore report status
         if (currentReport.status !== originalReport.status) {
-            const restoreResponse = await putRequest(`/api/reports/${reportId}/status`,
+            const restoreResponse = await putRequest(`/api/report/${reportId}/status`,
                 {
                     cookieJar,
                     body: {
@@ -253,7 +253,7 @@ suite("Test PUT API reports", async() => {
 
         // Restore description
         if (currentReport.description !== originalReport.description) {
-            const restoreResponse = await putRequest(`/api/reports/${reportId}/description`,
+            const restoreResponse = await putRequest(`/api/report/${reportId}/description`,
                 {
                     cookieJar,
                     body: {
@@ -268,7 +268,7 @@ suite("Test PUT API reports", async() => {
 
     suite("Should be accepted", () => {
         test("update report archived status", async () => {
-            const response = await putRequest(`/api/reports/${reportId}/archive`,
+            const response = await putRequest(`/api/report/${reportId}/archive`,
                 {
                     cookieJar,
                     body: {
@@ -281,7 +281,7 @@ suite("Test PUT API reports", async() => {
         });
 
         test("update report status", async () => {
-            const response = await putRequest(`/api/reports/${reportId}/status`,
+            const response = await putRequest(`/api/report/${reportId}/status`,
                 {
                     cookieJar,
                     body: {
@@ -294,7 +294,7 @@ suite("Test PUT API reports", async() => {
         });
 
         test("update report description", async () => {
-            const response = await putRequest(`/api/reports/${reportId}/description`,
+            const response = await putRequest(`/api/report/${reportId}/description`,
                 {
                     cookieJar,
                     body: {
@@ -309,7 +309,7 @@ suite("Test PUT API reports", async() => {
 
     suite("Should be rejected", () => {
         test("reject invalid archive status", async () => {
-            const response = await putRequest("/api/reports/6/archive",
+            const response = await putRequest("/api/report/6/archive",
                 {
                     cookieJar,
                     body: {
@@ -322,7 +322,7 @@ suite("Test PUT API reports", async() => {
         });
 
         test("reject missing archive status", async () => {
-            const response = await putRequest("/api/reports/6/archive",
+            const response = await putRequest("/api/report/6/archive",
                 {
                     cookieJar,
                     body: {}
@@ -333,7 +333,7 @@ suite("Test PUT API reports", async() => {
         });
 
         test("reject archive update if report does not exist", async () => {
-            const response = await putRequest("/api/reports/1000000000/archive",
+            const response = await putRequest("/api/report/1000000000/archive",
                 {
                     cookieJar,
                     body: {
@@ -346,7 +346,7 @@ suite("Test PUT API reports", async() => {
         });
 
         test("reject empty description", async () => {
-            const response = await putRequest("/api/reports/6/description",
+            const response = await putRequest("/api/report/6/description",
                 {
                     cookieJar,
                     body: {
@@ -359,7 +359,7 @@ suite("Test PUT API reports", async() => {
         });
 
         test("reject non-string description", async () => {
-            const response = await putRequest("/api/reports/6/description",
+            const response = await putRequest("/api/report/6/description",
                 {
                     cookieJar,
                     body: {
@@ -372,7 +372,7 @@ suite("Test PUT API reports", async() => {
         });
 
         test("reject update if report does not exist", async () => {
-            const response = await putRequest("/api/reports/1000000000/status",
+            const response = await putRequest("/api/report/1000000000/status",
                 {
                     cookieJar,
                     body: {
@@ -408,7 +408,7 @@ suite("Test DELETE API reports", async() => {
     test("delete report from database", async () => {
         const reportId = 7;
 
-        const response = await deleteRequest(`/api/reports/${reportId}`, { cookieJar });
+        const response = await deleteRequest(`/api/report/${reportId}`, { cookieJar });
 
         assert.equal(response.status, 200);
     });
@@ -416,7 +416,7 @@ suite("Test DELETE API reports", async() => {
     test("reject deletion if report does not exist", async () => {
         const reportId = 1000000000;
 
-        const response = await deleteRequest(`/api/reports/${reportId}`, { cookieJar });
+        const response = await deleteRequest(`/api/report/${reportId}`, { cookieJar });
 
         assert.equal(response.status, 404);
     });

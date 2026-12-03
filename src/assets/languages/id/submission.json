@@ -14,5 +14,8 @@
         "title": "Pelapor"
     },
 
-    "not_selected": "Belum ada submisi laporan yang dipilih"
+    "not_selected": "Belum ada submisi laporan yang dipilih",
+    "details": {
+        "title": "Detail"
+    }
 }
