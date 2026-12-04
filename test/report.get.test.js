@@ -1,17 +1,17 @@
 const {
     test,
     suite,
-    before,
     assert,
-    getRequest,
-    postRequest,
-    createCookieJar
+    getRequest
 } = require("./main.test");
 
 const officerCookie = process.env.TEST_OFFICER_COOKIE;
-const officerOptions = officerCookie ? { headers: { cookie:officerCookie } } : null;
+const officerOptions = officerCookie ? { headers: { cookie: officerCookie } } : {};
 
-suite("Test GET API reports", async(t) => {
+// Lewati API report yang terlindungi jika sesi petugas tidak tersedia.
+suite("Test GET API reports", {
+    skip: officerCookie ? false : "TEST_OFFICER_COOKIE is required."
+}, () => {
 
     suite("should be accepted", () => {
         test("list report", async() => {
@@ -51,8 +51,18 @@ suite("Test GET API reports", async(t) => {
             assert.equal(response.status, 200);
         })
     
-        test("get report by report id", async() => {
-            const reportId = 1; // sesuaikan report id dan district id yang ada di reportVIew
+        test("get report by report id", async(t) => {
+            // Ambil ID dari district petugas, bukan mengasumsikan ID tertentu.
+            const listResponse = await getRequest("/api/reports", officerOptions);
+            assert.equal(listResponse.status, 200);
+
+            const listBody = await listResponse.json();
+            const report = listBody.data?.data?.[0];
+            if (!report) {
+                return t.skip("No report is available in the officer's district.");
+            }
+
+            const reportId = report.id;
             const response = await getRequest(`/api/reports/${reportId}`, officerOptions);
             assert.equal(response.status, 200);
         })
@@ -64,10 +74,6 @@ suite("Test GET API reports", async(t) => {
 
             const response = await getRequest(`/api/reports/time?milis=${ms}`,officerOptions);
             const body = await response.json();
-
-            console.log("Status:", response.status);
-            console.log("Location:", response.headers.get("location"));
-            console.log("Body:", body);
 
             assert.equal(response.status, 200);
             assert.equal(body.message, "No reports found");
@@ -88,23 +94,11 @@ suite("Test GET API reports", async(t) => {
         test("list reports should be rejected if archive status is blank", async () => {
             const response = await getRequest("/api/reports/archive", officerOptions);
 
-            console.log("Status:", response.status);
-            console.log("Location:", response.headers.get("location"));
-            console.log("URL:", response.url);
-            console.log("Content-Type:", response.headers.get("content-type"));
-            console.log("Body:", await response.text());
-
             assert.equal(response.status, 400);
         });
     
         test("list reports should be rejecet if the isArhchive status is not compatible", async() => {
             const response = await getRequest("/api/reports/archive?status=12341243234asdfasdf", officerOptions);
-
-            console.log("Status:", response.status);
-            console.log("Location:", response.headers.get("location"));
-            console.log("URL:", response.url);
-            console.log("Content-Type:", response.headers.get("content-type"));
-            console.log("Body:", await response.text());
 
             assert.equal(response.status, 400);
         })

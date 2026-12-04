@@ -42,6 +42,8 @@ Routes.getMapping("/api/reports/:reportId",
 Routes.postMapping("/api/reports",
     MainMiddleware.accessAsVolunteerOrOfficer,
     ReportMiddleware.checkAccessDistrict,
+    // Validasi sebelum controller membuat report dan relasi submission.
+    ReportMiddleware.validateReportStatus,
     ReportController.add
 );
 

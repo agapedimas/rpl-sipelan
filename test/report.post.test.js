@@ -1,48 +1,67 @@
 const {
     suite,
     test,
-    before,
     after,
     assert,
     getRequest,
     postRequest,
-    deleteRequest,
-    createCookieJar
+    deleteRequest
 } = require("./main.test");
 
 const officerCookie = process.env.TEST_OFFICER_COOKIE;
-const officerOptions = officerCookie ? { headers: { cookie:officerCookie } } : null;
+const officerOptions = officerCookie ? { headers: { cookie: officerCookie } } : {};
+// Gunakan submission khusus yang belum dipakai agar test tidak mengubah data lain.
+const submissionIds = (process.env.TEST_REPORT_SUBMISSION_IDS || "")
+    .split(",")
+    .map(value => value.trim())
+    .filter(Boolean)
+    .map(Number);
+const validSubmissionIds = submissionIds.length > 0 &&
+    submissionIds.every(id => Number.isSafeInteger(id) && id > 0);
 
-suite("Test POST API reports", () => {
+// POST membuat record baru, jadi jalankan hanya dengan cookie dan data khusus.
+suite("Test POST API reports", {
+    skip: !officerCookie
+        ? "TEST_OFFICER_COOKIE is required."
+        : !validSubmissionIds
+            ? "Set TEST_REPORT_SUBMISSION_IDS to unused submission IDs."
+            : false
+}, () => {
     let newReportId;
 
-    // teardown
     after(async () => {
-        // if (!newReportId) return;
+        // Hapus report yang dibuat test agar tidak meninggalkan data.
+        if (!newReportId) return;
 
-        // const url = `/api/reports/${newReportId}`;
-        // const response = await deleteRequest(url, officerOptions);
-        // const text = await response.text();
-
-        // console.log("DELETE", url, response.status, text);
-        // assert.equal(response.status, 200, `Cleanup failed: ${text}`);
+        const response = await deleteRequest(
+            `/api/reports/${newReportId}`,
+            officerOptions
+        );
+        assert.equal(response.status, 200, "Failed to clean up test report.");
     });
 
-    // BISA DIPASTIKAN INI BERJALAN NORMAL
-    test("save new report into db", async () => {
+    test("save new report into db", async t => {
+        const disasterTypesResponse = await getRequest("/api/disaster-type/active");
+        assert.equal(disasterTypesResponse.status, 200);
+
+        const disasterTypesBody = await disasterTypesResponse.json();
+        const disasterTypeId = disasterTypesBody.data?.disasterTypes?.[0]?.id;
+        if (disasterTypeId == null) {
+            return t.skip("No active disaster type is available.");
+        }
+
         const response = await postRequest("/api/reports", {
             ...officerOptions,
             body: {
                 status: "handlingRequired",
                 description: "Terjadi gempa bumi 5 SR di Garut",
-                disasterTypeId: 4,
-                submissionArray: [1, 2]
+                disasterTypeId,
+                submissionArray: submissionIds
             }
         });
 
         const body = await response.json();
-        console.log(body);
-        newReportId = body.data?.reportId; // simpan dulu supaya bisa di-cleanup
+        newReportId = body.data?.reportId;
 
         assert.equal(response.status, 200, JSON.stringify(body));
         assert.ok(newReportId, "reportId missing from response");

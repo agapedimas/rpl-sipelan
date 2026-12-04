@@ -23,6 +23,11 @@ async function add(req, res) {
     // get the reportId that is added
     const reportId = await ReportService.add(status, description, disasterTypeId, submissionArray);
 
+    // Jangan kirim respons sukses jika report atau relasi submission gagal disimpan.
+    if (reportId == null) {
+        return ResponseUtil.sendApiResponse(res, 500, "Could not save report.");
+    }
+
     return ResponseUtil.sendApiResponse(res, 200, "Saved to database", { reportId: reportId });
 }
 

@@ -8,6 +8,8 @@ const MainMiddleware = require("../middlewares/main.http.middleware");
 // post form verification
 Routes.postMapping("/api/verification",
     MainMiddleware.accessAsVolunteerOrOfficer,
+    // Periksa input sebelum middleware memeriksa district dan duplikasi.
+    VerificationMiddleware.validateVerificationInput,
     VerificationMiddleware.checkDistrictAccess,
     VerificationMiddleware.checkIsVerifiedBefore,
     VerificationController.add

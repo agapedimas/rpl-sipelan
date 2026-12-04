@@ -138,7 +138,20 @@ async function add(status, description, time, disasterTypeId, submissionArray) {
 
     if(!reportId) return null; 
 
-    await addPartOfReport(reportId, submissionArray);
+    const isSuccess = await addPartOfReport(reportId, submissionArray);
+
+    if (!isSuccess) {
+        // Hapus report parsial agar kegagalan relasi tidak meninggalkan data.
+        await Database.doQuery(
+            "DELETE FROM PartOfReport WHERE reportId = ?",
+            reportId
+        );
+        await Database.doQuery(
+            "DELETE FROM Report WHERE id = ?",
+            reportId
+        );
+        return null;
+    }
     
     return reportId;
 }
@@ -147,19 +160,21 @@ async function add(status, description, time, disasterTypeId, submissionArray) {
  * 
  * @param {typeof Report.prototype.id} reportId 
  * @param {typeof Array<Submission>} submissionArray 
+ * @returns {Promise<boolean>}
  */
 async function addPartOfReport(reportId, submissionArray) {
-    // populate partOfReport
     for(const submissionId of submissionArray){
-        console.log("submss: " + submissionId);
-        
         const qs = await Database.doQuery(`
-            INSERT INTO partOfReport(reportId, submissionId)
+            INSERT INTO PartOfReport(reportId, submissionId)
             VALUES(?, ?)    
         `, [reportId, submissionId]);
 
-        console.log("inserted id " + qs.insertId);
+        if (!qs?.isSuccess) {
+            return false;
+        }
     }
+
+    return true;
 }
 
 // ===================== UPDATE QUERIES ============================
@@ -251,8 +266,6 @@ async function updateDescription(id, description, districtId) {
  */
 async function removeReport(id, disctrictId) {
     const existing = await findByReportId(id, disctrictId);
-
-    console.log("ini existing: " + JSON.stringify(existing));
     
     if (!existing) {
         return false;
@@ -277,7 +290,7 @@ async function removeReport(id, disctrictId) {
  */
 async function deletePartOfReport(id) {
     const queryResult = await Database.doQuery(`
-        DELETE FROM partOfReport 
+        DELETE FROM PartOfReport
         WHERE reportId = ?    
         `, id);
     

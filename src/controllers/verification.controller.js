@@ -24,6 +24,15 @@ async function add(req, res){
         return ResponseUtil.sendApiResponse(res, 400, "Description must be a string.");
     }
 
+    // Pastikan alasan bermakna dan status sesuai enum sebelum menyimpan verifikasi.
+    if (reason.trim().length === 0) {
+        return ResponseUtil.sendApiResponse(res, 400, "Reason cannot be empty.");
+    }
+
+    if (!["verified", "rejected"].includes(status)) {
+        return ResponseUtil.sendApiResponse(res, 400, "Invalid verification status.");
+    }
+
     // periksa apakah submission id ada atau tidak
     const submission = await SubmissionService.findBySubmissionId(submissionId);
 

@@ -5,28 +5,32 @@ const {
     afterEach,
     assert,
     getRequest,
-    postRequest,
-    putRequest,
-    createofficerOptions
+    putRequest
 } = require("./main.test");
 
 const officerCookie = process.env.TEST_OFFICER_COOKIE;
-const officerOptions = officerCookie ? { headers: { cookie:officerCookie } } : null;
+const officerOptions = officerCookie ? { headers: { cookie: officerCookie } } : {};
+// Target harus ditentukan eksplisit agar test tidak mengubah report sembarang.
+const reportId = process.env.TEST_REPORT_ID;
+const validReportId = /^\d+$/.test(reportId || "") && Number(reportId) > 0;
 
-suite("Test PUT API reports", () => {
-    const reportId = 1;
+// PUT memerlukan target eksplisit agar tidak mengubah report produksi/sebarang.
+suite("Test PUT API reports", {
+    skip: !officerCookie
+        ? "TEST_OFFICER_COOKIE is required."
+        : !validReportId
+            ? "Set TEST_REPORT_ID to a report in the officer's district."
+            : false
+}, () => {
     let originalReport;
 
     before(async () => {
-        // simpan state databse sebelum di update
         const res = await getRequest(`/api/reports/${reportId}`, officerOptions);
-
         const result = await res.json();
-        console.log("before ", result);
-
         assert.equal(res.status, 200);
 
-        originalReport = result.data;
+        originalReport = result.data?.report;
+        assert.ok(originalReport, "Report missing from response.");
     });
 
     afterEach(async () => {
@@ -37,9 +41,8 @@ suite("Test PUT API reports", () => {
         assert.equal(response.status, 200);
 
         const result = await response.json();
-        console.log("after ", result);
-        
-        const currentReport = result.data;
+        const currentReport = result.data?.report;
+        assert.ok(currentReport, "Report missing from response.");
 
         // Restore archive status
         if (currentReport.isArchived !== originalReport.isArchived) {
@@ -47,7 +50,8 @@ suite("Test PUT API reports", () => {
                 {
                     ...officerOptions,
                     body: {
-                        isArchived: originalReport.isArchived
+                        // API menerima 0/1, sedangkan nilai dari model berupa Boolean.
+                        isArchived: Number(originalReport.isArchived)
                     }
                 }
             );
@@ -90,20 +94,20 @@ suite("Test PUT API reports", () => {
                 {
                     ...officerOptions,
                     body: {
-                        isArchived: 1
+                        isArchived: originalReport.isArchived ? 0 : 1
                     }
                 }
             );
-            console.log(JSON.stringify(response.body));
             assert.equal(response.status, 200);
         });
 
         test("update report status", async () => {
+            // Uji nilai enum yang sebelumnya belum diterima middleware.
             const response = await putRequest(`/api/reports/${reportId}/status`,
                 {
                     ...officerOptions,
                     body: {
-                        status: "closed"
+                        status: "noHandlingRequired"
                     }
                 }
             );

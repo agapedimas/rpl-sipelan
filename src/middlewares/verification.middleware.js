@@ -1,7 +1,33 @@
 const ResponseUtil = require("../utils/response.util");
+const ValidatorUtil = require("../utils/validator.util");
 const VerificationService = require("../services/verification.service");
 const AccountService = require("../services/account.service");
 const SubmissionService = require("../services/submission.service");
+
+/**
+ * Validate verification fields before district and duplicate checks query the database.
+ * @type {import("express").RequestHandler}
+ */
+function validateVerificationInput(req, res, next) {
+    const { status, reason, submissionId } = req.body;
+
+    // Validasi lebih awal agar request tidak valid tidak memicu query lanjutan.
+    if (ValidatorUtil.areFieldsEmpty([status, reason, submissionId])) {
+        return ResponseUtil.sendApiResponse(
+            res, 422, "Status, reason, and submissionId are required."
+        );
+    }
+
+    if (!["verified", "rejected"].includes(status)) {
+        return ResponseUtil.sendApiResponse(res, 400, "Invalid verification status.");
+    }
+
+    if (typeof reason !== "string") {
+        return ResponseUtil.sendApiResponse(res, 400, "Reason must be a string.");
+    }
+
+    return next();
+}
 /**
  * check akses ke lokasi district
  * @type {import("express").RequestHandler}
@@ -19,9 +45,6 @@ async function checkDistrictAccess(req, res, next) {
     if (account == null || submission == null) // jika account null atau undifiend
         return ResponseUtil.sendApiResponse(res, 403, "Account or Submission is not found.");
     
-    console.log("verifier districtId", account.districtId);
-    console.log("districtId dari submission", submission.districtId);
-
     if (String(account.districtId) !== String(submission.districtId))
         return ResponseUtil.sendApiResponse(res, 403, "You do not have access to this district.");
     
@@ -46,5 +69,6 @@ async function checkIsVerifiedBefore(req, res, next) {
 }
 
 module.exports = {
+    validateVerificationInput,
     checkDistrictAccess, checkIsVerifiedBefore
 };

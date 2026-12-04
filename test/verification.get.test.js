@@ -1,19 +1,29 @@
 const {
     test,
     suite,
-    assert,
-    getRequest,
-    postRequest,
-    createCookieJar,
     before,
-    after,
-    deleteRequest
+    assert,
+    getRequest
 } = require("./main.test");
 
 const officerCookie = process.env.TEST_OFFICER_COOKIE;
-const officerOptions = officerCookie ? { headers: { cookie:officerCookie } } : null;
+const officerOptions = officerCookie ? { headers: { cookie: officerCookie } } : {};
 
-suite("GET api verification", () => {
+// Endpoint verification hanya bisa diuji dengan sesi petugas yang valid.
+suite("GET api verification", {
+    skip: officerCookie ? false : "TEST_OFFICER_COOKIE is required."
+}, () => {
+    let knownVerification;
+
+    before(async () => {
+        // Pakai verification yang benar-benar dimiliki sesi petugas ini.
+        const response = await getRequest("/api/verification", officerOptions);
+        assert.equal(response.status, 200);
+
+        const body = await response.json();
+        knownVerification = body.data?.verifications?.[0];
+    });
+
     suite("Should be accepted", () => {
         test("list all verification that verifed by this verifier", async() => {
             const response = await getRequest("/api/verification", officerOptions);
@@ -25,18 +35,39 @@ suite("GET api verification", () => {
             assert.equal(response.status, 200);
         })
 
-        test("list all verification filtered by status rejected", async() => {
+        test("list all verification filtered by status rejected", async(t) => {
             const response = await getRequest("/api/verification?status=rejected", officerOptions);
+            if (response.status === 404) {
+                // API memakai 404 untuk filter tanpa hasil; itu bukan kegagalan test.
+                const body = await response.json();
+                assert.equal(body.message, "Couldnt load the data");
+                return t.skip("No rejected verifications are available.");
+            }
+
             assert.equal(response.status, 200);
         })
         
-        test("list all verification by submission id", async() => {
-            const response = await getRequest("/api/verification/submission/9", officerOptions);
+        test("list all verification by submission id", async(t) => {
+            if (!knownVerification) {
+                return t.skip("No verification is available for this officer.");
+            }
+
+            const response = await getRequest(
+                `/api/verification/submission/${knownVerification.submissionId}`,
+                officerOptions
+            );
             assert.equal(response.status, 200);
         })
         
-        test("find verification by verification id", async() => {
-            const response = await getRequest("/api/verification/9", officerOptions);
+        test("find verification by verification id", async(t) => {
+            if (!knownVerification) {
+                return t.skip("No verification is available for this officer.");
+            }
+
+            const response = await getRequest(
+                `/api/verification/${knownVerification.id}`,
+                officerOptions
+            );
             assert.equal(response.status, 200);
         })
     })
@@ -44,15 +75,12 @@ suite("GET api verification", () => {
     suite("Should be rejected", () => {
         test("reject filter status that is not compatible", async() => {
             const response = await getRequest("/api/verification?status=asdfasdfasdf", officerOptions);
-            console.log(await response.json());
-            assert.ok([400, 401, 402, 403, 404].includes(response.status));
+            assert.equal(response.status, 400);
         })
         
         test("reject verification by submission id that is not compatible", async() => {
             const response = await getRequest("/api/verification/submission/123123123123", officerOptions);
             const body = await response.json();
-
-            console.log(body);
 
             assert.equal(response.status, 404);
             assert.equal(body.message, "Couldnt load the data");
@@ -61,8 +89,6 @@ suite("GET api verification", () => {
         test("reject verification by verification id that is not present in db", async() => {
             const response = await getRequest("/api/verification/999999999999", officerOptions);
             const body = await response.json();
-
-            console.log(body);
 
             assert.equal(response.status, 404);
             assert.equal(body.message, "Couldnt load the data");
