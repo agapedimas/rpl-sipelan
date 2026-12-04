@@ -95,14 +95,32 @@ async function findAllByTime(time, districtId){
  * @param { typeof Report.prototype.id } id 
  * @returns { Promise<Report?> }
  */
-async function findByReportId(id, districtId) {
+async function findByReportId(id) {
     const queryResult = 
         await Database.doQuery(`
             SELECT * FROM ReportView 
             WHERE 
-                id = ? AND districtId = ?
+                id = ?
             LIMIT 1
-        `, [id, districtId]);
+        `, id);
+
+    const dataResults = SqlUtil.convertRowToClass(queryResult.rows, Report);
+    return dataResults?.at(0) || null;
+}
+
+/**
+ * Show a single report record in the database that matched with the given submission id
+ * @param { typeof Report.prototype.id } id 
+ * @returns { Promise<Report?> }
+ */
+async function findBySubmissionId(submissionId) {
+    const queryResult = 
+        await Database.doQuery(`
+            SELECT * FROM ReportView r 
+            LEFT JOIN PartOfReport p ON p.reportId = r.id 
+            WHERE p.submissionId = ?
+            LIMIT 1
+        `, [submissionId]);
 
     const dataResults = SqlUtil.convertRowToClass(queryResult.rows, Report);
     return dataResults?.at(0) || null;
@@ -114,17 +132,18 @@ async function findByReportId(id, districtId) {
  * Insert a brand new Report record
  * @param { typeof Report.prototype.isArchived } isArchived 
  * @param { typeof Report.prototype.status } status 
+ * @param { typeof Report.prototype.title } title 
  * @param { typeof Report.prototype.description } description 
  * @param { typeof Report.prototype.time } time 
  * @param { typeof Report.prototype.disasterTypeId } disasterTypeId 
  * @returns { Promise<typeof Report.prototype.id> }
  */
-async function add(isArchived, status, description, time, disasterTypeId) {
+async function add(isArchived, status, title, description, time, disasterTypeId) {
     const queryResult = 
         await Database.doQuery(`
-            INSERT INTO Report(isArchived, status, description, time, disasterType)
-            VALUES(?, ?, ?, ?, ?)
-        `, [isArchived, status, description, time, disasterTypeId]);
+            INSERT INTO Report(isArchived, status, title, description, time, disasterType)
+            VALUES(?, ?, ?, ?, ?, ?)
+        `, [isArchived, status, title, description, time, disasterTypeId]);
 
     return queryResult.insertId;
 }
@@ -136,7 +155,7 @@ async function add(isArchived, status, description, time, disasterTypeId) {
  * @param { typeof Report.prototype.isArchived } isArchived 
  * @returns { Promise<Boolean> }
  */
-async function updateIsArhived(id, isArchived) {
+async function updateIsArchived(id, isArchived) {
     const queryResult = 
         await Database.doQuery(`
             UPDATE Report
@@ -171,18 +190,20 @@ async function updateStatus(id, status) {
 /**
  * Update description by report id
  * @param { typeof Report.prototype.id } id 
+ * @param { typeof Report.prototype.title } title 
  * @param { typeof Report.prototype.description } description 
  * @returns { Promise<Boolean> }
  */
-async function updateDescription(id, description) {
+async function updateTitleAndDescription(id, title, description) {
     const queryResult = 
         await Database.doQuery(`
             UPDATE Report
             SET
-                description = ?
+                title = COALESCE(?, title),
+                description = COALESCE(?, description)
             WHERE
                 id = ?
-        `, [description, id]);
+        `, [title, description, id]);
 
     return queryResult.isSuccess;
 }
@@ -207,10 +228,10 @@ async function removeReport(id) {
 
 module.exports = {
     findAll, findAllByIsArchivedStatus, findAllByStatus, findAllByTime, findAllByDisasterTypeId, 
-    findByReportId,
+    findByReportId, findBySubmissionId,
     add,
-    updateIsArhived,
+    updateIsArchived,
     updateStatus,
-    updateDescription,
+    updateTitleAndDescription,
     removeReport
 };

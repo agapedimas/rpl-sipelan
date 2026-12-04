@@ -9,26 +9,11 @@ const ReportController = require("../controllers/report.controller");
 
 // GET
 Routes.getMapping("/api/report",
-    MainMiddleware.accessAsVolunteerOrOfficer,
-    ReportMiddleware.checkAccessDistrict,
+    MainMiddleware.accessAsCitizenOrVolunteerOrOfficer,
     ReportController.findAll
 );
-
-Routes.getMapping("/api/report/archive",
-    MainMiddleware.accessAsVolunteerOrOfficer,
-    ReportMiddleware.checkAccessDistrict,
-    ReportController.findAllByIsArchivedStatus
-);
-
-Routes.getMapping("/api/report/time",
-    MainMiddleware.accessAsVolunteerOrOfficer,
-    ReportMiddleware.checkAccessDistrict,
-    ReportController.findAllByTime
-);
-
 Routes.getMapping("/api/report/:reportId",
-    MainMiddleware.accessAsVolunteerOrOfficer,
-    ReportMiddleware.checkAccessDistrict,
+    MainMiddleware.accessAsCitizenOrVolunteerOrOfficer,
     ReportController.findByReportId
 );
 
