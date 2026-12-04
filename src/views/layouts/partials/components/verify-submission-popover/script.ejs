@@ -1,0 +1,110 @@
+<script type="module">
+    const component = JSON.parse('<%- JSON.stringify(component) %>');
+    
+    let activeSubmission = null;
+    let verifySubmissionCallback = null;
+
+    const verifySubmissionForm = new PopOverForm(
+        [
+            new Field(verifyReasonInput)
+        ],
+        submitVerifySubmissionButton,
+        cancelVerifySubmissionButton,
+        verifySubmissionPopover
+    );
+
+    let verifySubmissionFormData = new FormData();
+
+    submitVerifySubmissionButton.onaction = function() {
+        return new Promise(async function(resolve) {
+            let isSuccess = await submitVerifySubmission();
+            
+            if (isSuccess === false)
+                return resolve(false);
+            
+            verifySubmissionCallback();
+            return resolve(true);
+        })
+    }
+
+    async function submitVerifySubmission() {
+        try {
+            let path = "/api/verification/" + activeSubmission.id;
+            const submitRequest = 
+                await fetch(path, {
+                    method: "POST",
+                    body: verifySubmissionFormData
+                });
+
+            const responseBody = await submitRequest.json();
+            const data = responseBody?.data;
+
+            if (submitRequest.ok) {
+                activeSubmission.verificationStatus = verifySubmissionFormData.get("status");
+                return true;
+            }
+            else {
+                throw new Error(
+                    responseBody.message, { 
+                        cause: { 
+                            details: submitRequest.status 
+                        }
+                    }
+                );
+            }
+        }
+        catch (error) {
+            Components.Notification.Send({ 
+                Id: "add_submission_failed", 
+                Title: "<%= language('profile.errors.title') %>", 
+                Message: error.message || "<%= language('profile.errors.UNKNOWN') %>".format(error.cause.details), 
+                Icon: "\ufe64", 
+                Buttons: [{Text: "<%= language('general.ok') %>"}] 
+            }); 
+
+            return false;
+        }
+    }
+
+    async function acceptSubmissionAsync(element, submission) {
+        return new Promise(function(resolve) {
+            verifySubmissionCallback = function() {
+                resolve();
+                verifySubmissionPopover.close();
+            }
+
+            activeSubmission = submission;
+            verifySubmissionFormData = new FormData();
+            verifyStatusText.innerText = "<%= language('verification.status.verified') %>";
+            verifyReasonInput.value = "";
+            verifySubmissionFormData.set("status", "verified");
+            verifyReasonInput.oninput = function() {
+                verifySubmissionFormData.set("reason", this.value);
+            }
+
+            verifySubmissionPopover.open(element);
+        })
+    }
+    async function rejectSubmissionAsync(element, submission) {
+        return new Promise(function(resolve) {
+            verifySubmissionCallback = function() {
+                resolve();
+                verifySubmissionPopover.close();
+            }
+
+            activeSubmission = submission;
+            verifySubmissionFormData = new FormData();
+            verifyStatusText.innerText = "<%= language('verification.status.rejected') %>";
+            verifyReasonInput.value = "";
+            verifySubmissionFormData.set("status", "rejected");
+            verifyReasonInput.oninput = function() {
+                verifySubmissionFormData.set("reason", this.value);
+            }
+            
+            verifySubmissionPopover.open(element);
+        })
+    }
+
+    window.acceptSubmissionAsync = acceptSubmissionAsync;
+    window.rejectSubmissionAsync = rejectSubmissionAsync;
+</script>

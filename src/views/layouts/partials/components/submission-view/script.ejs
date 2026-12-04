@@ -1,6 +1,10 @@
 <script type="module">
     const component = JSON.parse('<%- JSON.stringify(component) %>');
     const editSubmissionButton = window['editSubmissionButton'] ?? document.createElement("button");
+    const acceptSubmissionButton = window['acceptSubmissionButton'] ?? document.createElement("button");
+    const rejectSubmissionButton = window['rejectSubmissionButton'] ?? document.createElement("button");
+    const verifySubmissionButtonContainer = acceptSubmissionButton.parentElement ?? document.createElement("div");
+
     let activeSubmission = null;
 
     function setSubmissionView(submission) {
@@ -40,7 +44,7 @@
 
     async function assignSubmissionInfo(submission) {
         submissionPicture.classList.add("hidden");
-        submissionPicture.src = null;
+        submissionPicture.src = "";
         submissionPicture.src = "/api/submission/" + submission.id + "/picture";
         submissionViewSection.name = submission.disasterTypeName;
         submissionDescription.innerText = submission.description;
@@ -53,14 +57,17 @@
 
         if (submission.verificationStatus == "waiting") {
             editSubmissionButton.disabled = false;
+            verifySubmissionButtonContainer.classList.remove("hidden");
             verificationStatusText.innerText = "<%= language('verification.status.waiting') %>";
         }
         if (submission.verificationStatus == "rejected") {
             editSubmissionButton.disabled = true;
+            verifySubmissionButtonContainer.classList.add("hidden");
             verificationStatusText.innerText = "<%= language('verification.status.rejected') %>";
         }
         if (submission.verificationStatus == "verified") {
             editSubmissionButton.disabled = true;
+            verifySubmissionButtonContainer.classList.add("hidden");
             verificationStatusText.innerText = "<%= language('verification.status.verified') %>";
         }
     }
@@ -124,12 +131,21 @@
             submissionOfficialReportTimeText.innerText = Formatter.Date(report.time);
         }
     }
+    editSubmissionButton.onclick = async function() {
+        await editSubmissionAsync(this, activeSubmission);
+        assignSubmissionInfo(activeSubmission);
+    }
 
-    if (window["editSubmissionButton"])
-        editSubmissionButton.onclick = async function() {
-            await editSubmissionAsync(this, activeSubmission);
-            assignSubmissionInfo(activeSubmission);
-        }
+    acceptSubmissionButton.onclick = async function() {
+        await acceptSubmissionAsync(this, activeSubmission);
+        assignSubmissionInfo(activeSubmission);
+        fetchVerificationInfo(activeSubmission.id).then(assignVerificationInfo);
+    }
+    rejectSubmissionButton.onclick = async function() {
+        await rejectSubmissionAsync(this, activeSubmission);
+        assignSubmissionInfo(activeSubmission);
+        fetchVerificationInfo(activeSubmission.id).then(assignVerificationInfo);
+    }
 
     submissionPicture.addEventListener("load", function() {
         this.classList.remove("hidden");

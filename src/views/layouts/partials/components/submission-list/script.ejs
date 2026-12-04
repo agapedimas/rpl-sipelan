@@ -59,6 +59,16 @@
         if (itemData.verificationStatus == "verified")
             verificationStatusElement.innerText = "<%= language('verification.status.verified') %>";
 
+        addObjectBinding(itemData, "verificationStatus", function(newValue) {
+        verificationStatusElement.classList.replace("waiting", newValue);
+            if (newValue == "waiting")
+                verificationStatusElement.innerText = "<%= language('verification.status.waiting') %>";
+            if (newValue == "rejected")
+                verificationStatusElement.innerText = "<%= language('verification.status.rejected') %>";
+            if (newValue == "verified")
+                verificationStatusElement.innerText = "<%= language('verification.status.verified') %>";
+        })
+
         const archiveStatusElement = document.createElement("span");
         archiveStatusElement.classList.add("archive-status");
         archiveStatusElement.innerText = "<%= language('general.archived') %>";

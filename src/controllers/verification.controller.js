@@ -12,7 +12,8 @@ async function add(req, res){
     // waktu verifikasi dalam ms (unix time stamp)
     const time = Date.now();
     // ketiga hal ini akan diberikan lewat input box dari form
-    const { status, reason, submissionId } = req.body;
+    const { submissionId } = req.params;
+    const { status, reason } = req.body;
 
     // check whether the required fields is empty or not
     if(ValidatorUtil.areFieldsEmpty([status, time, reason, submissionId, verifierId])){

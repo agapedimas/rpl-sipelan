@@ -1,4 +1,5 @@
 const ResponseUtil = require("../utils/response.util");
+const ValidatorUtil = require("../utils/validator.util");
 const VerificationService = require("../services/verification.service");
 const AccountService = require("../services/account.service");
 const SubmissionService = require("../services/submission.service");
@@ -8,7 +9,8 @@ const SubmissionService = require("../services/submission.service");
  * @type {import("express").RequestHandler}
  */
 function validateVerificationInput(req, res, next) {
-    const { status, reason, submissionId } = req.body;
+    const { submissionId } = req.params;
+    const { status, reason } = req.body;
 
     // Validasi lebih awal agar request tidak valid tidak memicu query lanjutan.
     if (ValidatorUtil.areFieldsEmpty([status, reason, submissionId])) {

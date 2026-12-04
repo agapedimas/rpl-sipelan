@@ -30,5 +30,10 @@
     },
     "edit_dialog": {
         "title": "Edit Submisi Laporan"
+    },
+
+    "verify": {
+        "accept": "Setujui",
+        "reject": "Tolak"
     }
 }
