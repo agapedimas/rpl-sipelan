@@ -139,25 +139,37 @@ async function findBySubmissionId(submissionId) {
  * Insert a brand new Report record
  * @param { typeof Report.prototype.isArchived } isArchived 
  * @param { typeof Report.prototype.status } status 
- * @param { typeof Report.prototype.title } title 
+ * @param { typeof Report.prototype.title } title
  * @param { typeof Report.prototype.description } description 
  * @param { typeof Report.prototype.time } time 
  * @param { typeof Report.prototype.disasterTypeId } disasterTypeId 
  * @param { typeof Array<Submission> } submissionArray 
  * @returns { Promise<typeof Report.prototype.id> }
  */
-async function add(isArchived, status, title, description, time, disasterTypeId) {
+async function add(status, title, description, time, disasterTypeId, submissionArray) {
     const queryResult = 
         await Database.doQuery(`
-            INSERT INTO Report(isArchived, status, title, description, time, disasterType)
-            VALUES(?, ?, ?, ?, ?, ?)
-        `, [isArchived, status, title, description, time, disasterTypeId]);
-
+            INSERT INTO Report(isArchived, status, title, description, time, disasterTypeId)
+            VALUES(FALSE, ?, ?, ?, ?, ?)
+            `, [status, title, description, time, disasterTypeId]);
     
     const reportId = queryResult.insertId;
     if(!reportId) return null; 
 
-    await addPartOfReport(reportId, submissionArray);
+    const isSuccess = await addPartOfReport(reportId, submissionArray);
+
+    if (!isSuccess) {
+        // Hapus report parsial agar kegagalan relasi tidak meninggalkan data.
+        await Database.doQuery(
+            "DELETE FROM PartOfReport WHERE reportId = ?",
+            reportId
+        );
+        await Database.doQuery(
+            "DELETE FROM Report WHERE id = ?",
+            reportId
+        );
+        return null;
+    }
     
     return reportId;
 }
@@ -166,19 +178,21 @@ async function add(isArchived, status, title, description, time, disasterTypeId)
  * 
  * @param {typeof Report.prototype.id} reportId 
  * @param {typeof Array<Submission>} submissionArray 
+ * @returns {Promise<boolean>}
  */
 async function addPartOfReport(reportId, submissionArray) {
-    // populate partOfReport
     for(const submissionId of submissionArray){
-        console.log("submss: " + submissionId);
-        
         const qs = await Database.doQuery(`
-            INSERT INTO partOfReport(reportId, submissionId)
+            INSERT INTO PartOfReport(reportId, submissionId)
             VALUES(?, ?)    
         `, [reportId, submissionId]);
 
-        console.log("inserted id " + qs.insertId);
+        if (!qs?.isSuccess) {
+            return false;
+        }
     }
+
+    return true;
 }
 
 // ===================== UPDATE QUERIES ============================
@@ -260,8 +274,6 @@ async function updateTitleAndDescription(id, title, description) {
  */
 async function removeReport(id, disctrictId) {
     const existing = await findByReportId(id, disctrictId);
-
-    console.log("ini existing: " + JSON.stringify(existing));
     
     if (!existing) {
         return false;
@@ -286,7 +298,7 @@ async function removeReport(id, disctrictId) {
  */
 async function deletePartOfReport(id) {
     const queryResult = await Database.doQuery(`
-        DELETE FROM partOfReport 
+        DELETE FROM PartOfReport
         WHERE reportId = ?    
         `, id);
     

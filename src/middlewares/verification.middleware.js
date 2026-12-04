@@ -1,8 +1,32 @@
 const ResponseUtil = require("../utils/response.util");
-
 const VerificationService = require("../services/verification.service");
 const AccountService = require("../services/account.service");
 const SubmissionService = require("../services/submission.service");
+
+/**
+ * Validate verification fields before district and duplicate checks query the database.
+ * @type {import("express").RequestHandler}
+ */
+function validateVerificationInput(req, res, next) {
+    const { status, reason, submissionId } = req.body;
+
+    // Validasi lebih awal agar request tidak valid tidak memicu query lanjutan.
+    if (ValidatorUtil.areFieldsEmpty([status, reason, submissionId])) {
+        return ResponseUtil.sendApiResponse(
+            res, 422, "Status, reason, and submissionId are required."
+        );
+    }
+
+    if (!["verified", "rejected"].includes(status)) {
+        return ResponseUtil.sendApiResponse(res, 400, "Invalid verification status.");
+    }
+
+    if (typeof reason !== "string") {
+        return ResponseUtil.sendApiResponse(res, 400, "Reason must be a string.");
+    }
+
+    return next();
+}
 /**
  * check akses ke lokasi district
  * @type {import("express").RequestHandler}

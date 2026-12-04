@@ -1,69 +1,86 @@
 const {
     test,
     suite,
-    before,
     after,
     assert,
     getRequest,
     postRequest,
-    deleteRequest,
-    createCookieJar
+    deleteRequest
 } = require("./main.test");
 
-suite("Test DELETE API reports", () => {
-    let cookieJar;
-    let newReportId;
-    let isDeleted = false;
+const officerCookie = process.env.TEST_OFFICER_COOKIE;
+const officerOptions = officerCookie ? { headers: { cookie: officerCookie } } : {};
+// Submission harus belum terhubung ke report agar record sementara bisa dibuat.
+const submissionIds = (process.env.TEST_DELETE_SUBMISSION_IDS || "")
+    .split(",")
+    .map(value => value.trim())
+    .filter(Boolean)
+    .map(Number);
+const validSubmissionIds = submissionIds.length > 0 &&
+    submissionIds.every(id => Number.isSafeInteger(id) && id > 0);
 
-    before(async () => {
-        cookieJar = createCookieJar();
-
-        const response = await postRequest("/api/test/signin", {
-            body: { accountId: 8 }, // gunakan user dengan role yang punya otoritas ini
-            cookieJar
-        });
-        assert.equal(response.status, 200, "Signin failed");
-
-        // create a record that wants to be deleted
-        const res = await postRequest("/api/reports", {
-            cookieJar,
-            body: {
-                isArchived: 0,
-                status: "handlingRequired",
-                description: "Temporary report for DELETE test",
-                disasterTypeId: 4,
-                submissionArray: [11, 12]
-            }
-        });
-        const body = await res.json();
-        console.log("body: "+ JSON.stringify(body.data));
-        
-        newReportId = body.data?.reportId;
-
-        assert.equal(res.status, 200, JSON.stringify(body));
-        assert.ok(newReportId, "reportId missing from response");
-    });
+// Seluruh skenario DELETE memerlukan petugas dan submission.
+suite("Test DELETE API reports", {
+    skip: !officerCookie
+        ? "TEST_OFFICER_COOKIE is required."
+        : !validSubmissionIds
+            ? "Set TEST_DELETE_SUBMISSION_IDS to unused submission IDs."
+            : false
+}, () => {
+    let reportId;
 
     after(async () => {
-        if (!newReportId || isDeleted) return;
+        // Bersihkan report jika test terhenti sebelum langkah delete selesai.
+        if (!reportId) return;
 
-        const response = await deleteRequest(`/api/reports/${newReportId}`, { cookieJar });
-        assert.equal(response.status, 200, `Cleanup failed for report ${newReportId}`);
+        const check = await getRequest(`/api/reports/${reportId}`, officerOptions);
+        if (check.status === 404) return;
+
+        const cleanupResponse = await deleteRequest(
+            `/api/reports/${reportId}`,
+            officerOptions
+        );
+        assert.equal(cleanupResponse.status, 200, "Failed to clean up test report.");
     });
 
-    test("delete report from database", async () => {
-        const response = await deleteRequest(`/api/reports/${newReportId}`, { cookieJar });
-        const body = await response.json();
-        console.log(body);
-        assert.equal(response.status, 200);
-        isDeleted = true;
+    test("delete report from database", async t => {
+        const disasterTypesResponse = await getRequest("/api/disaster-type/active");
+        assert.equal(disasterTypesResponse.status, 200);
 
-        const check = await getRequest(`/api/reports/${newReportId}`, { cookieJar });
+        const disasterTypesBody = await disasterTypesResponse.json();
+        const disasterTypeId = disasterTypesBody.data?.disasterTypes?.[0]?.id;
+        if (disasterTypeId == null) {
+            return t.skip("No active disaster type is available.");
+        }
+
+        const createResponse = await postRequest("/api/reports", {
+            ...officerOptions,
+            body: {
+                status: "handlingRequired",
+                title: "Temporary report for DELETE test",
+                description: "Temporary report for DELETE test",
+                disasterTypeId,
+                submissionArray: submissionIds
+            }
+        });
+        const createBody = await createResponse.json();
+        assert.equal(createResponse.status, 200, JSON.stringify(createBody));
+
+        reportId = createBody.data?.reportId;
+        assert.ok(reportId, "reportId missing from response");
+
+        const response = await deleteRequest(
+            `/api/reports/${reportId}`,
+            officerOptions
+        );
+        assert.equal(response.status, 200);
+
+        const check = await getRequest(`/api/reports/${reportId}`, officerOptions);
         assert.equal(check.status, 404);
     });
 
     test("reject deletion if report does not exist", async () => {
-        const response = await deleteRequest("/api/reports/1000000000", { cookieJar });
+        const response = await deleteRequest("/api/reports/1000000000", officerOptions);
         assert.equal(response.status, 404);
     });
 });

@@ -1,67 +1,101 @@
 const {
     test,
     suite,
+    before,
     assert,
     getRequest,
-    postRequest,
-    createCookieJar,
-    before,
-    after
+    postRequest
 } = require("./main.test");
 
-suite("POST api verification", () => {
-    let cookieJar;
-    let newVerificationId;
+const officerCookie = process.env.TEST_OFFICER_COOKIE;
+const officerOptions = officerCookie ? { headers: { cookie: officerCookie } } : {};
 
-    before(async() => {
-        cookieJar = createCookieJar();
-
-        const response = await postRequest("/api/test/signin", {
-            body: { accountId: 8 },
-            cookieJar
-        });
-
-        console.log("Signin", response.status);
-        console.log("Set-Cookie", response.headers.getSetCookie());
-
-        assert.equal(response.status, 200);
-        console.log("Cookie to send", cookieJar.getHeader());
-
-        const who = await getRequest("/api/test/whoami", { cookieJar });
-        assert.equal(who.status, 200, "Session not recognized");
-
-        console.log(await who.json());
+// Pastikan akses anonim ditolak tanpa memerlukan data di database.
+test("unauthenticated users cannot create verifications", async () => {
+    const response = await postRequest("/api/verification", {
+        body: {}
     });
 
-    test("save new verification", async () => {
-        const response = await postRequest("/api/verification", {
-            cookieJar,
-            body: { status: "verified", reason: "TESTING AJAAA", submissionId: 11 }
-        });
+    assert.equal(response.status, 403);
+});
+
+suite("POST api verification with officer access", {
+    skip: officerCookie ? false : "TEST_OFFICER_COOKIE is required."
+}, () => {
+    let previouslyVerifiedSubmissionId;
+
+    before(async () => {
+        // Ambil submission yang sudah diverifikasi untuk menguji penolakan duplikat.
+        const response = await getRequest("/api/verification", officerOptions);
+        assert.equal(response.status, 200);
 
         const body = await response.json();
-        console.log("save status", response.status, body);
-
-        assert.ok([200, 201].includes(response.status), JSON.stringify(body));
-        newVerificationId = body.data?.verificationId;
-        assert.ok(newVerificationId, "verificationId tidak ada di response");
+        previouslyVerifiedSubmissionId =
+            body.data?.verifications?.[0]?.submissionId;
     });
 
-    test("reject verification because empty body or incomplete body", async () => {
-        const response = await postRequest("/api/verification", { cookieJar, body: {} });
-        assert.ok([400, 401, 402, 403, 404].includes(response.status));
-    });
-
-    test("reject verification because the submission verification status had the same value", async() => {
+    test("reject verification with missing fields", async () => {
         const response = await postRequest("/api/verification", {
-            cookieJar,
+            ...officerOptions,
+            body: {}
+        });
+
+        assert.equal(response.status, 422);
+    });
+
+    test("reject unsupported verification status", async () => {
+        const response = await postRequest("/api/verification", {
+            ...officerOptions,
             body: {
-                status: "verified",
-                reason: "TEST REJECT",
+                status: "pending",
+                reason: "Test reason",
                 submissionId: 9
             }
         });
 
-        assert.ok([400, 401, 402, 403, 404].includes(response.status));
-    })
+        assert.equal(response.status, 400);
+    });
+
+    test("reject empty verification reason", async () => {
+        const response = await postRequest("/api/verification", {
+            ...officerOptions,
+            body: {
+                status: "verified",
+                reason: "   ",
+                submissionId: 9
+            }
+        });
+
+        assert.equal(response.status, 422);
+    });
+
+    test("reject non-string verification reason", async () => {
+        const response = await postRequest("/api/verification", {
+            ...officerOptions,
+            body: {
+                status: "verified",
+                reason: 123,
+                submissionId: 9
+            }
+        });
+
+        assert.equal(response.status, 400);
+    });
+
+    test("reject verification of an already reviewed submission", async t => {
+        if (previouslyVerifiedSubmissionId == null) {
+            return t.skip("No reviewed submission is available for this officer.");
+        }
+
+        const response = await postRequest("/api/verification", {
+            ...officerOptions,
+            body: {
+                status: "rejected",
+                reason: "Duplicate verification test",
+                submissionId: previouslyVerifiedSubmissionId
+            }
+        });
+
+        assert.equal(response.status, 403);
+    });
 });

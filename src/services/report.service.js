@@ -12,10 +12,10 @@ const ReportRepository = require("../repositories/report.repository");
  * @param { typeof Report.prototype.disasterTypeId } disasterTypeId 
  * @returns { Promise<typeof Report.prototype.id> }
  */
-async function add(isArchived, status, title, description, disasterTypeId) {
+async function add(status, title, description, disasterTypeId, submissionArray) {
     const timeStampMs = Date.now();
 
-    const reportId = await ReportRepository.add(isArchived, status, title, description, timeStampMs, disasterTypeId);
+    const reportId = await ReportRepository.add(status, title, description, timeStampMs, disasterTypeId, submissionArray);
     return reportId;
 }
 

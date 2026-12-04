@@ -15,6 +15,8 @@ Routes.getMapping("/api/verification/:submissionId",
 // post form verification
 Routes.postMapping("/api/verification/:submissionId",
     MainMiddleware.accessAsVolunteerOrOfficer,
+    // Periksa input sebelum middleware memeriksa district dan duplikasi.
+    VerificationMiddleware.validateVerificationInput,
     VerificationMiddleware.checkDistrictAccess,
     VerificationMiddleware.checkIsVerifiedBefore,
     VerificationController.add

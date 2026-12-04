@@ -77,6 +77,8 @@ function buildUrl(requestPath, query) {
  * @returns { Promise<Response> }
  */
 async function request(method, requestPath, options = {}) {
+    // Pemanggil boleh memberikan null untuk opsi opsional tanpa merusak request.
+    options = options ?? {};
     const headers = new Headers(options.headers);
     const cookieHeader = options.cookieJar?.getHeader();
     if (cookieHeader)
