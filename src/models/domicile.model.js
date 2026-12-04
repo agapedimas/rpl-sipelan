@@ -44,10 +44,10 @@ class Domicile extends Model {
     }
 
     get district() {
-        return new District(this.#districtId, this.#districtName, this.#postalCode);
+        return new District(this.#districtId, this.#cityId, this.#districtName, this.#postalCode);
     }
     get city() {
-        return new City(this.#cityId, this.#cityName);
+        return new City(this.#cityId, this.#provinceId, this.#cityName);
     }
     get province() {
         return new Province(this.#provinceId, this.#provinceName);

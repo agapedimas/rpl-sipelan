@@ -23,7 +23,7 @@ async function add(req, res) {
             return ResponseUtil.sendApiResponse(res, 400, "Name is invalid.");
     }
 
-    if (CityService.doesCityExist(cityId)) {
+    if (!(await CityService.doesCityExist(cityId))) {
         return ResponseUtil.sendApiResponse(res, 400, "City with id '" + cityId + "' is not found.");
     }
 
@@ -37,7 +37,8 @@ async function add(req, res) {
 
 /** @type {import("express").RequestHandler} */
 async function updateInfo(req, res) {
-    let { districtId, name, postalCode, cityId } = req.body;
+    const { districtId } = req.params;
+    let { name, postalCode, cityId } = req.body;
 
     // Make sure required fields are providen
     if (ValidatorUtil.areFieldsEmpty([districtId])) {
@@ -53,11 +54,11 @@ async function updateInfo(req, res) {
             return ResponseUtil.sendApiResponse(res, 400, "Name is invalid.");
     }
 
-    if (DistrictService.doesProvinceExist(districtId)) {
+    if (!(await DistrictService.doesDistrictExist(districtId))) {
         return ResponseUtil.sendApiResponse(res, 404, "District is not found.");
     }
 
-    if (CityService.doesCityExist(cityId) == false) {
+    if (!(await CityService.doesCityExist(cityId))) {
         return ResponseUtil.sendApiResponse(res, 400, "City with id '" + cityId + "' is not found.");
     }
 
@@ -70,9 +71,9 @@ async function updateInfo(req, res) {
 
 /** @type {import("express").RequestHandler} */
 async function remove(req, res) {
-    let { districtId } = req.body;
+    let { districtId } = req.params;
 
-    if (DistrictService.doesDistrictExist(districtId) == false) {
+    if (!(await DistrictService.doesDistrictExist(districtId))) {
         return ResponseUtil.sendApiResponse(res, 404, "District is not found.");
     }
 

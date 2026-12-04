@@ -22,7 +22,7 @@ async function add(req, res) {
             return ResponseUtil.sendApiResponse(res, 400, "Name is invalid.");
     }
 
-    if (ProvinceService.doesProvinceExist(provinceId)) {
+    if (!(await ProvinceService.doesProvinceExist(provinceId))) {
         return ResponseUtil.sendApiResponse(res, 400, "Province with id '" + provinceId + "' is not found.");
     }
 
@@ -36,7 +36,8 @@ async function add(req, res) {
 
 /** @type {import("express").RequestHandler} */
 async function updateInfo(req, res) {
-    let { cityId, name, provinceId } = req.body;
+    const { cityId } = req.params;
+    let { name, provinceId } = req.body;
 
     // Make sure required fields are providen
     if (ValidatorUtil.areFieldsEmpty([cityId])) {
@@ -52,11 +53,11 @@ async function updateInfo(req, res) {
             return ResponseUtil.sendApiResponse(res, 400, "Name is invalid.");
     }
 
-    if (CityService.doesCityExist(cityId) == false) {
+    if (!(await CityService.doesCityExist(cityId))) {
         return ResponseUtil.sendApiResponse(res, 404, "City is not found.");
     }
 
-    if (ProvinceService.doesProvinceExist(provinceId)) {
+    if (!(await ProvinceService.doesProvinceExist(provinceId))) {
         return ResponseUtil.sendApiResponse(res, 400, "Province with id '" + provinceId + "' is not found.");
     }
 
@@ -69,13 +70,14 @@ async function updateInfo(req, res) {
 
 /** @type {import("express").RequestHandler} */
 async function remove(req, res) {
-    let { cityId } = req.body;
+    const { cityId } = req.params;
 
-    if (CityService.doesCityExist(cityId) == false) {
+    if (!(await CityService.doesCityExist(cityId))) {
         return ResponseUtil.sendApiResponse(res, 404, "City is not found.");
     }
 
     const isSuccess = await CityService.remove(cityId);
+    
     if (isSuccess)
         return ResponseUtil.sendApiResponse(res, 204);
     else
