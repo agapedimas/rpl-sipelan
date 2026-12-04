@@ -103,7 +103,7 @@ async function checkExistence(req, res, next) {
     const { phone, name, districtId, role, nik } = req.body;
 
     if (districtId != null) {
-        if (DistrictService.doesDistrictExist(districtId) == false)
+        if (!(await DistrictService.doesDistrictExist(districtId)))
             return ResponseUtil.sendApiResponse(res, 400, "District with id '" + districtId + "' does not exist.");
     }
 

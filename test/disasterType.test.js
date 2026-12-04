@@ -3,16 +3,14 @@ const {
     assert,
     getRequest,
     postRequest,
-    putRequest,
+    patchRequest,
     deleteRequest
 } = require("./main.test");
 
 const adminCookie = process.env.TEST_ADMIN_COOKIE;
 const citizenCookie = process.env.TEST_CITIZEN_COOKIE;
 
-const adminOptions = adminCookie
-    ? { headers: { cookie: adminCookie } }
-    : null;
+const adminOptions = adminCookie ? { headers: { cookie: adminCookie } } : null;
 
 const citizenOptions = citizenCookie
     ? { headers: { cookie: citizenCookie } }
@@ -100,9 +98,12 @@ test("DisasterType API", async function(t) {
 
     // Menguji apakah pengguna tanpa autentikasi Admin ditolak
     // ketika mencoba menonaktifkan jenis bencana.
-    await t.test("PUT deactivate requires Admin access", async function() {
-        const response = await putRequest(
-            "/api/disaster-type/1/deactivate"
+    await t.test("PATCH deactivate requires Admin access", async function() {
+        const response = await patchRequest(
+            "/api/disaster-type/1",
+            {
+                body: { isActive: false }
+            }
         );
 
         assert.equal(response.status, 403);
@@ -133,9 +134,12 @@ test("DisasterType API", async function(t) {
         // Menguji apakah Citizen tidak memiliki izin untuk menonaktifkan
         // jenis bencana yang tersedia di dalam sistem.
         await t.test("Citizen cannot deactivate a disaster type", async function() {
-            const response = await putRequest(
-                "/api/disaster-type/1/deactivate",
-                citizenOptions
+            const response = await patchRequest(
+                "/api/disaster-type/1",
+                {
+                    ...citizenOptions,
+                    body: { isActive: false }
+                }
             );
 
             assert.equal(response.status, 403);
@@ -221,10 +225,13 @@ test("DisasterType API", async function(t) {
         assert.equal(response.status, 400);
     });
 
-    await t.test("PUT deactivate returns 404 for unknown disaster type", async function() {
-        const response = await putRequest(
-            `/api/disaster-type/${NON_EXISTENT_ID}/deactivate`,
-            adminOptions
+    await t.test("PATCH deactivate returns 404 for unknown disaster type", async function() {
+        const response = await patchRequest(
+            `/api/disaster-type/${NON_EXISTENT_ID}`,
+            {
+                ...adminOptions,
+                body: { isActive: false }
+            }
         );
 
         assert.equal(response.status, 404);
@@ -272,9 +279,11 @@ test("DisasterType API", async function(t) {
                 return t.skip("Test tambah belum berhasil.");
             }
 
-            const response = await putRequest(
-                `/api/disaster-type/${createdDisasterTypeId}/deactivate`,
-                adminOptions
+            const response = await patchRequest(
+                `/api/disaster-type/${createdDisasterTypeId}`, 
+                {
+                ...adminOptions,  body: { isActive: false }
+                }
             );
 
             assert.equal(response.status, 200);

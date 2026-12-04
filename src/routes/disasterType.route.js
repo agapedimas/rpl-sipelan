@@ -23,8 +23,10 @@ Routes.postMapping("/api/disaster-type",
     DisasterTypeController.add
 );
 
-// Harusnya ada patch di sini untuk edit
-// Routes.patchMapping("/api/disaster-type/:disasterTypeId")
+Routes.patchMapping("/api/disaster-type/:disasterTypeId",
+    MainMiddleware.accessAsAdmin,
+    DisasterTypeController.deactivate
+);
 
 Routes.deleteMapping("/api/disaster-type/:disasterTypeId",
     MainMiddleware.accessAsAdmin,
