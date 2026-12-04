@@ -43,7 +43,7 @@ class PopOverForm {
             const currentErrorElement = this.fields[i]?.errorElement;
 
             if (currentFieldElement) {
-                if (currentFieldElement.tagName == "INPUT") {
+                if (currentFieldElement.tagName == "INPUT" || currentFieldElement.tagName == "TEXTAREA") {
                     if (currentFieldElement.type == "tel")
                         registerPhoneInput(currentFieldElement);
                     else if (currentFieldElement.getAttribute("ad-type") == "otp")
@@ -172,7 +172,7 @@ class PopOverForm {
             const errorElement = field.errorElement;
 
             if (fieldElement) {
-                if (fieldElement.tagName == "INPUT") {
+                if (fieldElement.tagName == "INPUT" || fieldElement.tagName == "TEXTAREA") {
                     if (fieldElement.value.trim() == "")
                         isValid = false;
                     else if (fieldElement.required && fieldElement.checked == false)

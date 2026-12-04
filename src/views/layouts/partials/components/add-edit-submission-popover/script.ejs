@@ -1,0 +1,297 @@
+<script type="module">
+    const component = JSON.parse('<%- JSON.stringify(component) %>');
+    
+    let activeSubmission = null;
+    let addEditSubmissionCallback = null;
+
+    const addEditSubmissionPopover = document.getElementById("<%= component.type %>SubmissionPopover");
+    const addEditDescriptionInput = document.getElementById("<%= component.type %>DescriptionInput");
+    const addEditDisasterTypeInput = document.getElementById("<%= component.type %>DisasterTypeInput");
+    const addEditDomicileText = document.getElementById("<%= component.type %>DomicileText");
+    const addEditSelectDomicileButton = document.getElementById("<%= component.type %>SelectDomicileButton");
+    const addEditPictureImage = document.getElementById("<%= component.type %>PictureImage");
+    const addEditPictureContainer = document.getElementById("<%= component.type %>PictureContainer");
+    const submitAddEditSubmissionButton = document.getElementById("submit<%= component.type %>SubmissionButton");
+    const cancelAddEditSubmissionButton = document.getElementById("cancel<%= component.type %>SubmissionButton");
+
+    document.addEventListener("DOMContentLoaded", async function() {
+        const disasterTypes = await fetchDisasterTypes();
+        resetAndAppendDisasterTypeItems(addEditDisasterTypeInput, disasterTypes);
+    })
+
+    addEditSelectDomicileButton.onclick = async function() {
+        const selectedDomicile = await selectDomicileAsync(this);
+        addEditSubmissionFormData.set("districtId", selectedDomicile.districtId);
+        addEditSubmissionFormData.set("domicile", selectedDomicile.displayName);
+        addEditDomicileText.innerText = selectedDomicile.displayName;
+    }
+    const addEditSubmissionForm = new PopOverForm(
+        [
+            new Field(addEditDescriptionInput),
+            new Field(addEditDisasterTypeInput)
+        ],
+        submitAddEditSubmissionButton,
+        cancelAddEditSubmissionButton,
+        addEditSubmissionPopover
+    );
+
+    let addEditSubmissionFormData = new FormData();
+    let addEditSubmissionPictureFormData = new FormData();
+
+    addEditPictureContainer.onclick = function() {
+        const fileInput = document.createElement("input");
+        fileInput.classList.add("hidden");
+        fileInput.type = "file";
+        fileInput.accept = ".png, .jpg, .jpeg, .webp";
+        fileInput.onchange = function() {
+            // Reset form each input's value changes
+            addEditSubmissionPictureFormData = new FormData();
+            const files = Array.from(this.files);
+
+            if (files.length == 0)
+                return;
+
+            if (files[0].size > 3000000)
+                return Components.Notification.Send({ 
+                    Id: "avatar_failed", 
+                    Title: "<%= language('profile.profile_picture.change.errors.title') %>", 
+                    Message: "<%= language('profile.profile_picture.change.errors.TOO_BIG') %>", 
+                    Icon: "\ufe64", 
+                    Buttons: [{Text: "<%= language('general.ok') %>"}] 
+                });
+                
+            addEditSubmissionPictureFormData.set("file", files[0]);
+            addEditPictureImage.src = URL.createObjectURL(files[0]);
+            fileInput.remove();
+        }
+        this.parentNode.append(fileInput);
+        fileInput.click();
+    }
+    addEditPictureImage.addEventListener("error", function() {
+        this.src = "";
+    })
+
+    submitAddEditSubmissionButton.onaction = function() {
+        return new Promise(async function(resolve) {
+            let isSuccess = false;
+            
+            if (component.type === "add") {
+                const submissionId = await submitAddSubmission();
+                if (submissionId == null)
+                    return resolve(false);
+                
+                activeSubmission = { id: submissionId };
+                isSuccess = await submitSubmissionPicture();
+                activeSubmission = null;
+            }
+            else if (component.type === "edit")
+                isSuccess = await submitEditSubmission() && await submitSubmissionPicture();
+
+            if (isSuccess === false)
+                return resolve(false);
+            
+            addEditSubmissionCallback();
+            return resolve(true);
+        })
+    }
+
+    async function fetchDisasterTypes() {
+        let url = new URL(location.origin + "/api/disaster-type");
+        const response = await fetch(url.href);
+        const responseBody = await response.json();
+        const data = responseBody?.data;
+        return data?.disasterTypes || [];
+    }
+
+    function resetAndAppendDisasterTypeItems(selectElement, itemsData) {
+        // Reset items
+        selectElement.options.length = 0;
+        // Default element
+        const optionElement = new Option("<%= language('general.choose_ellipsis') %>", "");
+        selectElement.append(optionElement);
+        // Append items
+        for (const itemData of itemsData || []) {
+            const optionElement = new Option(itemData.name, itemData.id);
+            selectElement.append(optionElement);
+        }
+    }
+
+    async function submitAddSubmission() {
+        try {
+            let path = "/api/submission/";
+            const submitRequest = 
+                await fetch(path, {
+                    method: "POST",
+                    body: addEditSubmissionFormData
+                });
+
+            const responseBody = await submitRequest.json();
+            const data = responseBody?.data;
+
+            if (submitRequest.ok) {
+                return data.submissionId;
+            }
+            else {
+                throw new Error(
+                    responseBody.message, { 
+                        cause: { 
+                            details: submitRequest.status 
+                        }
+                    }
+                );
+            }
+        }
+        catch (error) {
+            Components.Notification.Send({ 
+                Id: "add_submission_failed", 
+                Title: "<%= language('profile.errors.title') %>", 
+                Message: error.message || "<%= language('profile.errors.UNKNOWN') %>".format(error.cause.details), 
+                Icon: "\ufe64", 
+                Buttons: [{Text: "<%= language('general.ok') %>"}] 
+            }); 
+
+            return;
+        }
+    }
+
+    async function submitEditSubmission() {
+        // No need to do patch request if user doesn't update their profile.
+        const updatedInfo = [...addEditSubmissionFormData.entries()];
+        if (updatedInfo.length == 0)
+            return true;
+
+        try {
+            let path = "/api/submission/" + activeSubmission.id;
+            const submitRequest = 
+                await fetch(path, {
+                    method: "PATCH",
+                    body: addEditSubmissionFormData
+                });
+
+            const responseBody = await submitRequest.json();
+            const data = responseBody?.data;
+
+            if (submitRequest.ok) {
+                for (const info of updatedInfo) {
+                    const key = info[0];
+                    const newValue = info[1];
+                    activeSubmission[key] = newValue;
+                }
+                return true;
+            }
+            else {
+                throw new Error(
+                    responseBody.message, { 
+                        cause: { 
+                            details: submitRequest.status 
+                        }
+                    }
+                );
+            }
+        }
+        catch (error) {
+            Components.Notification.Send({ 
+                Id: "update_submission_failed", 
+                Title: "<%= language('profile.errors.title') %>", 
+                Message: error.message || "<%= language('profile.errors.UNKNOWN') %>".format(error.cause.details), 
+                Icon: "\ufe64", 
+                Buttons: [{Text: "<%= language('general.ok') %>"}] 
+            }); 
+
+            return false;
+        }
+    }
+    async function submitSubmissionPicture() {
+        // No need to do post request if user doesn't update their profile picture.
+        if ([...addEditSubmissionPictureFormData.entries()].length == 0)
+            return true;
+
+        try {
+            const uploadPictureRequest = await $.ajax({
+                type: "post",
+                url: "/api/submission/" + activeSubmission.id + "/picture",
+                data: addEditSubmissionPictureFormData,
+                contentType: false,
+                processData: false
+            })
+
+            return true;
+        }
+        catch (result) {
+            Components.Notification.Send({ 
+                Id: "avatar_failed", 
+                Title: "<%= language('profile.profile_picture.change.errors.title') %>", 
+                Message: result.responseJSON?.message || "<%= language('profile.profile_picture.change.errors.UNKNOWN') %>".format(result.status), 
+                Icon: "\ufe64", 
+                Buttons: [{Text: "<%= language('general.ok') %>"}] 
+            }); 
+
+            return false;
+        }
+    }
+
+    async function addSubmissionAsync(element) {
+        return new Promise(function(resolve) {
+            addEditSubmissionCallback = function() {
+                resolve();
+                addEditSubmissionPopover.close();
+            }
+            addEditSubmissionFormData = new FormData();
+
+            addEditDescriptionInput.value = "";
+            addEditDisasterTypeInput.value = "";
+            addEditPictureImage.src = "";
+
+            addEditDomicileText.innerText = "<%= account.domicile %>";
+            addEditSubmissionFormData.set("districtId", "<%= account.districtId %>");
+            addEditSubmissionFormData.set("domicile", "<%= account.domicile %>");
+
+            addEditDescriptionInput.oninput = function() {
+                addEditSubmissionFormData.set("description", this.value);
+            }
+            addEditDisasterTypeInput.onchange = function() {
+                const selectedIndex = this.options.selectedIndex;
+                const selectedOption = this.options[selectedIndex];
+                const disasterTypeName = selectedOption.text;
+                addEditSubmissionFormData.set("disasterTypeId", this.value);
+                addEditSubmissionFormData.set("disasterTypeName", disasterTypeName);
+            }
+            addEditSubmissionPopover.open(element);
+        })
+    }
+    async function editSubmissionAsync(element, submission) {
+        return new Promise(function(resolve) {
+            addEditSubmissionCallback = function() {
+                resolve();
+                addEditSubmissionPopover.close();
+            }
+
+            activeSubmission = submission;
+            addEditDescriptionInput.value = submission.description;
+            addEditDisasterTypeInput.value = submission.disasterTypeId;
+            addEditDomicileText.innerText = submission.domicile;
+            addEditPictureImage.src = "/api/submission/" + submission.id + "/picture";
+            
+            addEditSubmissionFormData = new FormData();
+            addEditDescriptionInput.oninput = function() {
+                addEditSubmissionFormData.set("description", this.value);
+            }
+            addEditDisasterTypeInput.onchange = function() {
+                const selectedIndex = this.options.selectedIndex;
+                const selectedOption = this.options[selectedIndex];
+                const disasterTypeName = selectedOption.text;
+                addEditSubmissionFormData.set("disasterTypeId", this.value);
+                addEditSubmissionFormData.set("disasterTypeName", disasterTypeName);
+            }
+
+            addEditSubmissionPopover.open(element);
+        })
+    }
+
+    if (component.type === "add") {
+        window.addSubmissionAsync = addSubmissionAsync;
+    }
+    else if (component.type === "edit") {
+        window.editSubmissionAsync = editSubmissionAsync;
+    }
+</script>

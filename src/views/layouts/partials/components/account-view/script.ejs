@@ -123,11 +123,7 @@
 
     async function deactivateAccount() {
         try {
-            let path = "/api/account/<%= component.role %>";
-            if (component.isFilteredByDistrict === true)
-                path += "/district";
-            path += "/" + activeAccount.id + "/deactivate";
-
+            let path = "/api/account/<%= component.role %>/" + activeAccount.id + "/deactivate";
             const submitRequest = await fetch(path, { method: "PATCH" });
 
             const responseBody = await submitRequest.json();
@@ -161,10 +157,7 @@
 
     async function activateAccount() {
         try {
-            let path = "/api/account/<%= component.role %>";
-            if (component.isFilteredByDistrict === true)
-                path += "/district";
-            path += "/" + activeAccount.id + "/deactivate";
+            let path = "/api/account/<%= component.role %>/" + activeAccount.id + "/deactivate";
 
             const submitRequest = await fetch(path, { method: "PATCH" });
 

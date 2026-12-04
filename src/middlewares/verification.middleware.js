@@ -1,28 +1,40 @@
 const ResponseUtil = require("../utils/response.util");
+
 const VerificationService = require("../services/verification.service");
 const AccountService = require("../services/account.service");
 const SubmissionService = require("../services/submission.service");
 /**
  * check akses ke lokasi district
  * @type {import("express").RequestHandler}
- * @returns 
  */
 async function checkDistrictAccess(req, res, next) {
+    const { submissionId } = req.params;
     // ambil account id dari session
     const accountId = req.session.accountId;
+    // asumsikan district id diambli dari session, karena akan kepakai di banyak page contoh: submission, report, verification
+    // sehingga butuh simpan data waktu satu kali sesi jabat tangan, supaya tidak selalu hit db
+    const accountDistrictId = await AccountService.getDistrictId(accountId);
+    const submission = await SubmissionService.findBySubmissionId(submissionId);
 
-    // ambil account di db untuk cek districtnya nanti
-    const account = await AccountService.findByAccountId(accountId);
-
-    const submission = await SubmissionService.findBySubmissionId(req.body.submissionId);
-
-    if (account == null || submission == null) // jika account null atau undifiend
-        return ResponseUtil.sendApiResponse(res, 403, "Account or Submission is not found.");
+    if (submission.districtId !== accountDistrictId)
+        return ResponseUtil.sendApiResponse(res, 403, "You do not have access to this district.");
     
-    console.log("verifier districtId", account.districtId);
-    console.log("districtId dari submission", submission.districtId);
+    return next();
+}
 
-    if (String(account.districtId) !== String(submission.districtId))
+/** @type {import("express").RequestHandler} */
+async function checkDistrictOrOwnerAccess(req, res, next) {
+    const { submissionId } = req.params;
+    const accountId = req.session.accountId;
+    const accountDistrictId = await AccountService.getDistrictId(accountId);
+    const submission = await SubmissionService.findBySubmissionId(submissionId);
+
+    // Give access for Report Submission's owner
+    if (submission.citizenId == accountId)
+        return next();
+
+    // Make sure that Officers and Volunteers are only allowed to access submission on their district
+    if (submission.districtId !== accountDistrictId)
         return ResponseUtil.sendApiResponse(res, 403, "You do not have access to this district.");
     
     return next();
@@ -35,16 +47,17 @@ async function checkDistrictAccess(req, res, next) {
  */
 async function checkIsVerifiedBefore(req, res, next) {
     // ambil submissionId
-    const { submissionId } = req.body;
-    const verifications = await VerificationService.findAllBySubmissionId(submissionId);
+    const { submissionId } = req.params;
+    const verification = await VerificationService.findBySubmissionId(submissionId);
 
-    if (verifications.length !== 0) {
-        return ResponseUtil.sendApiResponse(res, 403, "This submission is already verified or rejected before");
-    }
+    if (verification != null)
+        return ResponseUtil.sendApiResponse(res, 403, "This submission is already verified.");
     
     return next();
 }
 
 module.exports = {
-    checkDistrictAccess, checkIsVerifiedBefore
+    checkDistrictAccess, 
+    checkDistrictOrOwnerAccess,
+    checkIsVerifiedBefore
 };

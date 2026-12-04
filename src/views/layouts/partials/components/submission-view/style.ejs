@@ -1,0 +1,137 @@
+<style>
+    .activity:has(section > #submissionViewContent.show) {
+        background: var(--background-activity-grid);
+    }
+
+    section:has(> #submissionViewContent:not(.show)) 
+    > .header > .buttons {
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    section:has(> #submissionViewContent:not(.show)) {
+        display: grid;
+        grid-auto-rows: 0 auto;
+
+        .content {
+            display: grid;
+            text-align: center;
+            align-items: center;
+            justify-content: center;
+            grid-auto-rows: auto;
+        }
+        
+        .content > .noSelectionView {
+            display: block;
+        }
+            .content > .noSelectionView > span{
+                font-size: 1.5em;
+                color: var(--foreground-description);
+            }
+        .content > .noSelectionView ~ * {
+            display: none;
+        }
+    }
+
+    section:has(> #submissionViewContent.show) {
+        background: inherit;
+
+        .content > .noSelectionView {
+            display: none;
+        }
+        .content {
+            #submissionDetailsSection .list .stack {
+                display: grid;
+                grid-auto-flow: row;
+                grid-auto-rows: max-content;
+                gap: 0.5em;
+                padding: 1.25em;
+
+                .row {
+                    display: grid;
+                    grid-auto-flow: column;
+                    grid-auto-columns: max-content auto;
+                    gap: 1em;
+
+                    .icon {
+                        color: var(--accent);
+                    }
+                }
+            }
+            #submissionOfficialReportSection .list .stack {
+                padding: 1.25em;
+
+                .vertical {
+                    display: grid;
+                    grid-auto-flow: row;
+                    grid-auto-rows: max-content;
+                    gap: 0.5em;
+    
+                    #submissionOfficialReportTitleText {
+                        font-weight: 800;
+                        font-size: 1.15rem;
+                    }
+                    #submissionOfficialReportDescriptionText {
+                        display: -webkit-box;
+                        max-height: calc(3 * 1.2em);
+                        overflow: hidden;
+                        text-overflow: ellipsis;
+                        -webkit-box-orient: vertical;
+                        -webkit-line-clamp: 3;
+                        line-clamp: 3;
+                    }
+                    #submissionOfficialReportTimeText {
+                        font-size: 0.75rem;
+                        color: var(--foreground-description);
+                        letter-spacing: 0.025em;
+                        font-weight: 600;
+                        text-transform: uppercase;
+                    }
+                }
+            }
+            .list .stack > span:last-child {
+                color: var(--foreground-description);
+            }
+        }
+
+        section[ad-header] {
+            margin-bottom: var(--padding);
+        }
+
+        #submissionBriefSection {
+            display: grid;
+            gap: var(--padding);
+            margin-bottom: var(--padding);
+
+            #submissionPicture {
+                width: 100%;
+                max-width: 800px;
+                aspect-ratio: 16/9;
+                border-radius: 12px;
+            }
+    
+            #submissionDescription {
+                font-size: 1.15em;
+            }
+    
+            #submissionAuthor {
+                display: grid;
+                grid-auto-flow: column;
+                grid-auto-columns: max-content auto;
+                gap: 0.5em;
+                align-items: center;
+            }
+                #submissionAuthor #submissionAuthorPicture {
+                    border-radius: 100%;
+                    overflow: hidden;
+                    width: 1.5em;
+                    aspect-ratio: 1;
+                }
+                #submissionAuthor #submissionAuthorName {
+                    font-weight: 500;
+                }
+        }
+
+    }
+    
+</style>

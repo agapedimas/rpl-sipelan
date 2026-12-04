@@ -17,15 +17,11 @@ Routes.getMapping("/api/account/officer",
 );
 // Allows admin to find all volunteers
 Routes.getMapping("/api/account/volunteer", 
-    MainMiddleware.accessAsAdmin,
+    MainMiddleware.accessAsAdminOrOfficer,
+    // Show volunteers on officer's district only
+    AccountMiddleware.setDistrictIdQuerySameAsOfficer,
     AccountController.findAllVolunteers
 );
-// Allows officer to find all volunteers on their District only
-Routes.getMapping("/api/account/volunteer/district", 
-    MainMiddleware.accessAsOfficer,
-    AccountController.findAllVolunteersByDistrictId
-);
-
 // Create account
 Routes.postMapping("/api/account/officer", 
     MainMiddleware.accessAsAdmin,
@@ -37,19 +33,10 @@ Routes.postMapping("/api/account/officer",
     AccountController.add
 );
 Routes.postMapping("/api/account/volunteer", 
-    MainMiddleware.accessAsAdmin,
+    MainMiddleware.accessAsAdminOrOfficer,
     AccountMiddleware.setRoleToVolunteer,
-    AccountMiddleware.checkRequiredFields,
-    AccountMiddleware.checkValidity,
-    AccountMiddleware.checkExistence,
-    AccountMiddleware.checkDuplicates,
-    AccountController.add
-);
-// Allows officer to add volunteer on their District only
-Routes.postMapping("/api/account/volunteer/district", 
-    MainMiddleware.accessAsOfficer,
-    AccountMiddleware.setDistrictIdSameAsOfficer,
-    AccountMiddleware.setRoleToVolunteer,
+    // Add volunteers on officer's district only
+    AccountMiddleware.setDistrictIdBodySameAsOfficer,
     AccountMiddleware.checkRequiredFields,
     AccountMiddleware.checkValidity,
     AccountMiddleware.checkExistence,
@@ -60,6 +47,7 @@ Routes.postMapping("/api/account/volunteer/district",
 // Update account info
 Routes.patchMapping("/api/account/:accountId", 
     MainMiddleware.accessTheirOwn,
+    AccountMiddleware.checkIfAllowedToUpdateTheirOwn,
     AccountMiddleware.checkValidity,
     AccountMiddleware.checkExistence,
     AccountMiddleware.checkDuplicates,
@@ -75,23 +63,14 @@ Routes.patchMapping("/api/account/officer/:accountId",
     AccountController.updateInfo
 );
 Routes.patchMapping("/api/account/volunteer/:accountId", 
-    MainMiddleware.accessAsAdmin,
-    AccountMiddleware.checkValidity,
-    AccountMiddleware.checkExistence,
-    AccountMiddleware.checkDuplicates,
-    AccountController.updateInfo
-);
-// Allows officer to add volunteer on their District only
-Routes.patchMapping("/api/account/volunteer/district/:accountId", 
-    MainMiddleware.accessAsOfficer,
+    MainMiddleware.accessAsAdminOrOfficer,
+    // Update volunteers on officer's district only
     AccountMiddleware.checkIfSameDistrictIdForOfficer,
-    AccountMiddleware.setDistrictIdSameAsOfficer,
     AccountMiddleware.checkValidity,
     AccountMiddleware.checkExistence,
     AccountMiddleware.checkDuplicates,
     AccountController.updateInfo
 );
-
 // Activate / deactivate account
 Routes.patchMapping("/api/account/officer/:accountId/deactivate", 
     MainMiddleware.accessAsAdmin,
@@ -102,21 +81,14 @@ Routes.patchMapping("/api/account/officer/:accountId/activate",
     AccountController.activate
 );
 Routes.patchMapping("/api/account/volunteer/:accountId/deactivate", 
-    MainMiddleware.accessAsAdmin,
-    AccountController.deactivate
-);
-Routes.patchMapping("/api/account/volunteer/:accountId/activate", 
-    MainMiddleware.accessAsAdmin,
-    AccountController.activate
-);
-// Allows officer to activate/deactivate volunteer on their District only
-Routes.patchMapping("/api/account/volunteer/district/:accountId/deactivate", 
-    MainMiddleware.accessAsOfficer,
+    MainMiddleware.accessAsAdminOrOfficer,
+    // Update volunteers on officer's district only
     AccountMiddleware.checkIfSameDistrictIdForOfficer,
     AccountController.deactivate
 );
-Routes.patchMapping("/api/account/volunteer/district/:accountId/activate", 
-    MainMiddleware.accessAsOfficer,
+Routes.patchMapping("/api/account/volunteer/:accountId/activate", 
+    MainMiddleware.accessAsAdminOrOfficer,
+    // Update volunteers on officer's district only
     AccountMiddleware.checkIfSameDistrictIdForOfficer,
     AccountController.activate
 );

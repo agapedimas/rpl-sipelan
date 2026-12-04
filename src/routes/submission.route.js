@@ -1,23 +1,21 @@
 const Routes = require("../routes");
 
 const MainMiddleware = require("../middlewares/main.http.middleware");
-const AccountMiddleware = require("../middlewares/account.middleware");
 const SubmissionMiddleware = require("../middlewares/submission.middleware");
-
 const SubmissionController = require("../controllers/submission.controller");
-const PageController = require("../controllers/page.http.controller");
 
 // Get Submission data
-Routes.getMapping("/api/submission",
-    MainMiddleware.accessAsCitizen,
-    SubmissionController.findAllByCitizenId
-);
-
-Routes.getMapping("/api/submission/district/:districtId",
+Routes.getMapping("/api/submission/",
     MainMiddleware.accessAsVolunteerOrOfficer,
     SubmissionMiddleware.checkDistrictAccess,
     SubmissionController.findAllByDistrictId
 );
+
+Routes.getMapping("/api/submission/my",
+    MainMiddleware.accessAsCitizen,
+    SubmissionController.findAllByCitizenId
+);
+
 
 Routes.getMapping("/api/submission/:submissionId/picture",
     MainMiddleware.accessAsCitizenOrVolunteerOrOfficer,
@@ -31,6 +29,12 @@ Routes.getMapping("/api/submission/:submissionId",
     SubmissionController.findBySubmissionId
 );
 
+Routes.getMapping("/api/submission/:submissionId/report",
+    MainMiddleware.accessAsCitizenOrVolunteerOrOfficer,
+    SubmissionMiddleware.checkSubmissionAccess,
+    SubmissionController.getReport
+);
+
 // Add Submission
 Routes.postMapping("/api/submission",
     MainMiddleware.accessAsCitizen,
@@ -38,7 +42,7 @@ Routes.postMapping("/api/submission",
 );
 
 // Update Submission information
-Routes.putMapping("/api/submission/:submissionId",
+Routes.patchMapping("/api/submission/:submissionId",
     MainMiddleware.accessAsCitizen,
     SubmissionMiddleware.checkCitizenSubmissionModification,
     SubmissionController.updateInfo
@@ -62,12 +66,4 @@ Routes.deleteMapping("/api/submission/:submissionId/picture",
     MainMiddleware.accessAsCitizen,
     SubmissionMiddleware.checkCitizenSubmissionModification,
     SubmissionController.removePicture
-);
-
-
-// Frontend
-Routes.getMapping("/submissions",
-    MainMiddleware.viewAsCitizen,
-    AccountMiddleware.assignAccountInfo,
-    PageController.sendRenderedPage("submission", "citizen")
 );

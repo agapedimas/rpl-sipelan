@@ -75,19 +75,14 @@ async function findAllVerification(req, res) {
 }
 
 /** @type {import("express").RequestHandler} */
-async function findAllBySubmissionId(req, res) {
+async function findBySubmissionId(req, res) {
     const { submissionId } = req.params;
-    const verifications = await VerificationService.findAllBySubmissionId(submissionId);
-    
-    return sendApiResponseVerifications(res, verifications);
-}
+    const verification = await VerificationService.findBySubmissionId(submissionId);
 
-/** @type {import("express").RequestHandler} */
-async function findByVerificationId(req, res) {
-    const { verificationId } = req.params;
-    const verification = await VerificationService.findByVerificationId(verificationId);
-    
-    return sendApiResponseVerification(res, verification);
+    if (verification)
+        return ResponseUtil.sendApiResponse(res, 200, null, { verification: verification });
+    else
+        return ResponseUtil.sendApiResponse(res, 200);
 }
 
 /**
@@ -103,23 +98,10 @@ function sendApiResponseVerifications(res, verifications){
     }
 }
 
-/**
- * Helper function for sending response of a single verification data
- * @param {typeof Promise<Array<Verification>>} verification 
- * @returns { import("express").Response } httpResponse
- */
-function sendApiResponseVerification(res, verification){
-    if(verification === null){
-        return ResponseUtil.sendApiResponse(res, 404, "Couldnt load the data");
-    } else {
-        return ResponseUtil.sendApiResponse(res, 200, "Getting verification data", { verification: verification });
-    }
-}
-
 module.exports = {
     add,
-    findAllBySubmissionId,
-    findByVerificationId, findAllVerification
+    findBySubmissionId,
+    findAllVerification
 };
 
 

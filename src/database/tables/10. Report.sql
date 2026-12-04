@@ -6,6 +6,7 @@ CREATE TABLE IF NOT EXISTS Report (
         'handlingRequired',
         'noHandlingRequired'
     ) NOT NULL,
+    title VARCHAR(255) NOT NULL,
     description TEXT NOT NULL,
     time BIGINT NOT NULL,
 

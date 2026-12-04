@@ -1,0 +1,150 @@
+<script type="module">
+    const component = JSON.parse('<%- JSON.stringify(component) %>');
+    const editSubmissionButton = window['editSubmissionButton'] ?? document.createElement("button");
+    let activeSubmission = null;
+
+    function setSubmissionView(submission) {
+        if (submission == null) {
+            if (activeSubmission)
+                activeSubmission.isItemActive = false;
+            activeSubmission = null;
+            submissionViewContent.classList.remove("show");
+            submissionViewContent.parentElement.classList.remove("grid");
+            return;
+        }
+
+        const submissionViewActivity = submissionViewContent.parentElement.parentElement;
+
+        if (activeSubmission == submission && submissionViewActivity == secondaryActivity) {
+            return;
+        }
+
+        if (activeSubmission)
+            activeSubmission.isItemActive = false;
+        activeSubmission = submission;
+        activeSubmission.isItemActive = true;
+
+        assignSubmissionInfo(submission);
+        assignVerificationInfo(null);
+        assignReportInfo(null);
+        fetchVerificationInfo(submission.id).then(assignVerificationInfo);
+        fetchReportInfo(submission.id).then(assignReportInfo);
+
+        submissionViewContent.classList.add("show");
+        submissionViewContent.parentElement.classList.add("grid");
+        submissionViewContent.parentElement.scrollTop = 0;
+
+        if (submissionViewActivity == mainActivity)
+            mainActivity.navigateTo(1);
+    }
+
+    async function assignSubmissionInfo(submission) {
+        submissionPicture.classList.add("hidden");
+        submissionPicture.src = null;
+        submissionPicture.src = "/api/submission/" + submission.id + "/picture";
+        submissionViewSection.name = submission.disasterTypeName;
+        submissionDescription.innerText = submission.description;
+        if (component.role === "officer" || component.role === "volunteer") {
+            submissionAuthorPicture.src = "/pp/" + submission.citizenId;
+            submissionAuthorName.innerText = submission.citizenName;
+        }
+        submissionDateText.innerText = Formatter.Date(submission.time);
+        submissionDomicileText.innerText = submission.domicile;
+
+        if (submission.verificationStatus == "waiting") {
+            editSubmissionButton.disabled = false;
+            verificationStatusText.innerText = "<%= language('verification.status.waiting') %>";
+        }
+        if (submission.verificationStatus == "rejected") {
+            editSubmissionButton.disabled = true;
+            verificationStatusText.innerText = "<%= language('verification.status.rejected') %>";
+        }
+        if (submission.verificationStatus == "verified") {
+            editSubmissionButton.disabled = true;
+            verificationStatusText.innerText = "<%= language('verification.status.verified') %>";
+        }
+    }
+
+    async function fetchVerificationInfo(submissionId) {
+        let url = new URL(location.origin + "/api/verification/" + submissionId);
+        
+        const response = await fetch(url.href);
+        const responseBody = await response.json();
+        const data = responseBody?.data;
+        return data?.verification;
+    }
+
+    function assignVerificationInfo(verification) {
+        const timeContainer = verificationTimeText.parentElement;
+        const verifierContainer = verificationVerifierText.parentElement;
+        const reasonContainer = verificationReasonText.parentElement;
+
+        if (verification?.status == "verified") {
+            timeContainer.classList.remove("hidden");
+            verificationTimeText.innerText = Formatter.DateTime(verification.time);
+            verifierContainer.classList.remove("hidden");
+            verificationVerifierText.innerText = verification.verifierName;
+            reasonContainer.classList.add("hidden");
+        }
+        else if (verification?.status == "rejected") {
+            timeContainer.classList.remove("hidden");
+            verificationTimeText.innerText = Formatter.DateTime(verification.time);
+            verifierContainer.classList.remove("hidden");
+            verificationVerifierText.innerText = verification.verifierName;
+            reasonContainer.classList.remove("hidden");
+            verificationReasonText.innerText = verification.reason;
+        }
+        else {
+            timeContainer.classList.add("hidden");
+            verifierContainer.classList.add("hidden");
+            reasonContainer.classList.add("hidden");
+        }
+    }
+
+    async function fetchReportInfo(submissionId) {
+        let url = new URL(location.origin + "/api/submission/" + submissionId + "/report");
+        
+        const response = await fetch(url.href);
+        const responseBody = await response.json();
+        const data = responseBody?.data;
+        return data?.report;
+    }
+
+    function assignReportInfo(report) {
+        const itemContainer = submissionOfficialReportTitleText.parentElement;
+        if (report == null) {
+            submissionOfficialReportSection.classList.add("hidden");
+        }
+        else {
+            const reportUrl = location.pathname.replace("submissions", "reports") + "/" + report.id;
+            itemContainer.onclick = o => location.href = reportUrl;
+            submissionOfficialReportSection.classList.remove("hidden");
+            submissionOfficialReportTitleText.innerText = report.title;
+            submissionOfficialReportDescriptionText.innerText = report.description;
+            submissionOfficialReportTimeText.innerText = Formatter.Date(report.time);
+        }
+    }
+
+    if (window["editSubmissionButton"])
+        editSubmissionButton.onclick = async function() {
+            await editSubmissionAsync(this, activeSubmission);
+            assignSubmissionInfo(activeSubmission);
+        }
+
+    submissionPicture.addEventListener("load", function() {
+        this.classList.remove("hidden");
+    })
+
+    // Check if there's updated info from server while Submission View
+    // is currently showing submission info
+    function matchActiveSubmissionView(submission) {
+        if (activeSubmission && activeSubmission.id == submission.id) {
+            activeSubmission = submission;
+            activeSubmission.isItemActive = true;
+            assignSubmissionInfo(submission);
+        }
+    }
+
+    window.matchActiveSubmissionView = matchActiveSubmissionView;
+    window.setSubmissionView = setSubmissionView;
+</script>

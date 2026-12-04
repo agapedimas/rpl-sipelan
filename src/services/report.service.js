@@ -7,14 +7,15 @@ const ReportRepository = require("../repositories/report.repository");
  * Insert a brand new Report
  * @param { typeof Report.prototype.isArchived } isArchived 
  * @param { typeof Report.prototype.status } status 
+ * @param { typeof Report.prototype.title } title 
  * @param { typeof Report.prototype.description } description 
  * @param { typeof Report.prototype.disasterTypeId } disasterTypeId 
  * @returns { Promise<typeof Report.prototype.id> }
  */
-async function add(status, description, disasterTypeId, submissionArray) {
+async function add(isArchived, status, title, description, disasterTypeId) {
     const timeStampMs = Date.now();
 
-    const reportId = await ReportRepository.add(status, description, timeStampMs, disasterTypeId, submissionArray);
+    const reportId = await ReportRepository.add(isArchived, status, title, description, timeStampMs, disasterTypeId);
     return reportId;
 }
 
@@ -76,8 +77,18 @@ async function findAllByTime(time, districtId){
  * @param { typeof Report.prototype.id } id 
  * @returns { Promise<Report?> }
  */
-async function findByReportId(id, districtId) {
-    const report = await ReportRepository.findByReportId(id, districtId);
+async function findByReportId(id) {
+    const report = await ReportRepository.findByReportId(id);
+    return report;
+}
+
+/**
+ * Get a single report record that matched with the given submission id
+ * @param { typeof Report.prototype.id } id 
+ * @returns { Promise<Report?> }
+ */
+async function findBySubmissionId(submissionId) {
+    const report = await ReportRepository.findBySubmissionId(submissionId);
     return report;
 }
 
@@ -88,8 +99,8 @@ async function findByReportId(id, districtId) {
  * @param { typeof Report.prototype.districtId } districtId 
  * @returns { Promise<Boolean> }
  */
-async function updateIsArchived(id, isArchived, districtId) {
-    const isSuccess = await ReportRepository.updateIsArchived(id, isArchived, districtId);
+async function updateIsArchived(id, isArchived) {
+    const isSuccess = await ReportRepository.updateIsArchived(id, isArchived);
     return isSuccess;
 }
 
@@ -108,12 +119,13 @@ async function updateStatus(id, status, districtId) {
 /**
  * Update description by report id
  * @param { typeof Report.prototype.id } id 
+ * @param { typeof Report.prototype.title } title 
  * @param { typeof Report.prototype.description } description 
  * @param { typeof Report.prototype.districtId } districtId 
  * @returns { Promise<Boolean> }
  */
-async function updateDescription(id, description, districtId) {
-    const isSuccess = await ReportRepository.updateDescription(id, description, districtId);
+async function updateTitleAndDescription(id, title, description) {
+    const isSuccess = await ReportRepository.updateTitleAndDescription(id, title, description);
     return isSuccess;
 }
 
@@ -130,10 +142,10 @@ async function removeReport(id, districId) {
 
 module.exports = {
     findAll, findAllByIsArchivedStatus, findAllByStatus, findAllByTime, findAllByDisasterTypeId, 
-    findByReportId,
+    findByReportId, findBySubmissionId,
     add,
     updateIsArchived,
     updateStatus,
-    updateDescription,
+    updateTitleAndDescription,
     removeReport
 };

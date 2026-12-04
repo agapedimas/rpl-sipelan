@@ -62,9 +62,6 @@
     async function submitAddAccount() {
         try {
             let path = "/api/account/" + component.role;
-            if (component.isFilteredByDistrict === true)
-                path += "/district";
-            
             const submitRequest = 
                 await fetch(path, {
                     method: "POST",
@@ -107,11 +104,7 @@
             return true;
 
         try {
-            let path = "/api/account/" + activeAccount.role;
-            if (component.isFilteredByDistrict === true)
-                path += "/district";
-            path += "/" + activeAccount.id;
-
+            let path = "/api/account/" + activeAccount.role + "/" + activeAccount.id;
             const submitRequest = 
                 await fetch(path, {
                     method: "PATCH",
