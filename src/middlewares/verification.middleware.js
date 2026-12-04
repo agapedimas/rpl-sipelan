@@ -81,6 +81,7 @@ async function checkIsVerifiedBefore(req, res, next) {
 }
 
 module.exports = {
+    validateVerificationInput,
     checkDistrictAccess, 
     checkDistrictOrOwnerAccess,
     checkIsVerifiedBefore
