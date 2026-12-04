@@ -16,10 +16,12 @@
     <section id="submissionBriefSection">
         <img id="submissionPicture" class="hidden"/>
         <div id="submissionDescription"></div>
-        <div id="submissionAuthor">
-            <img id="submissionAuthorPicture"/>
-            <span id="submissionAuthorName"></span>
-        </div>
+        <% if (component.role === "officer" || component.role === "volunteer") { %> 
+            <div id="submissionAuthor">
+                <img id="submissionAuthorPicture"/>
+                <span id="submissionAuthorName"></span>
+            </div>
+        <% } %>
     </section>
     <section id="submissionDetailsSection" ad-header="<%= language('submission.details.title') %>">
         <div class="list">
@@ -57,24 +59,31 @@
     </section>
     <section id="submissionOfficialReportSection" ad-header="<%= language('report.title') %>">
         <div class="list">
-            <div class="stack clickable"></div>
+            <div class="stack clickable">
+                <div class="vertical">
+                    <span id="submissionOfficialReportTitleText"></span>
+                    <span id="submissionOfficialReportDescriptionText"></span>
+                    <span id="submissionOfficialReportTimeText"></span>
+                </div>
+                <span class="icon">&#xef59;</span>
+            </div>
         </div>
     </section>
 </div>
 <%- include('./script.ejs', { component }) %>
 <% if (component.role === "citizen") { %> 
     <%- 
-        // include('/layouts/partials/components/add-edit-submission-popover/body', { 
-        //     component: {
-        //         type: "add"
-        //     }
-        // }) 
+        include('/layouts/partials/components/add-edit-submission-popover/body', { 
+            component: {
+                type: "add"
+            }
+        }) 
     %>
     <%- 
-        // include('/layouts/partials/components/add-edit-submission-popover/body', { 
-        //     component: {
-        //         type: "edit"
-        //     }
-        // }) 
+        include('/layouts/partials/components/add-edit-submission-popover/body', { 
+            component: {
+                type: "edit"
+            }
+        }) 
     %>
 <% } %>

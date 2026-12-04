@@ -9,7 +9,7 @@ const VerificationService = require("../services/verification.service");
  */
 async function checkDistrictAccess(req, res, next) {
     const accountId = req.session.accountId;
-    const { districtId } = req.params;
+    const { districtId } = req.query;
 
     const account = await AccountRepository.findByAccountId(accountId);
 
@@ -73,9 +73,9 @@ async function checkCitizenSubmissionModification(req, res, next) {
     if (submission.isArchived === true)
         return ResponseUtil.sendApiResponse(res, 400, "Archived Submission cannot be modified.");
 
-    const verifications = await VerificationService.findAllBySubmissionId(submissionId);
+    const verifications = await VerificationService.findBySubmissionId(submissionId);
 
-    if (verifications.length > 0)
+    if (verifications != null)
         return ResponseUtil.sendApiResponse(res, 400, "Submission has already been verified or rejected.");
 
     return next();

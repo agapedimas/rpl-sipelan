@@ -42,7 +42,7 @@
     }
         .list.submission .stack {
             grid-auto-flow: row;
-            padding: 0.75em var(--padding) !important;
+            padding: 1em var(--padding) !important;
             gap: 0.5em;
         }
         .list.submission .stack.active {
@@ -54,6 +54,7 @@
                     "verification archive"
                     "name archive";
                 grid-auto-columns: auto max-content;
+                gap: 0.15em;
             }
                 .list.submission .stack .header .archive-status {
                     grid-area: archive;
@@ -113,20 +114,30 @@
                 line-clamp: 3;
             }
             .list.submission .stack .footer {
+                display: grid;
+                grid-auto-flow: column;
+                grid-auto-columns: auto max-content;
+                gap: 0.75em;
                 font-size: 0.75rem;
                 letter-spacing: 0.025em;
+                align-items: center;
             }
                 .list.submission .stack .author {
                     display: grid;
                     grid-auto-flow: column;
+                    grid-auto-columns: max-content auto;
+                    align-items: center;
+                    gap: 0.5em;
+                    font-weight: 500;
                 }
                 .list.submission .stack .time {
                     color: var(--foreground-description);
-                    letter-spacing: 0.025em;
                     font-weight: 600;
                     text-transform: uppercase;
                 }
             .list.submission .stack .profilePicture {
-                width: 100%;
+                width: 1.5em;
+                aspect-ratio: 1;
+                border-radius: 100%;
             }
 </style>

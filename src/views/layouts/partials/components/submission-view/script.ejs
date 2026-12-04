@@ -23,7 +23,12 @@
             activeSubmission.isItemActive = false;
         activeSubmission = submission;
         activeSubmission.isItemActive = true;
+
         assignSubmissionInfo(submission);
+        assignVerificationInfo(null);
+        assignReportInfo(null);
+        fetchVerificationInfo(submission.id).then(assignVerificationInfo);
+        fetchReportInfo(submission.id).then(assignReportInfo);
 
         submissionViewContent.classList.add("show");
         submissionViewContent.parentElement.classList.add("grid");
@@ -35,11 +40,14 @@
 
     async function assignSubmissionInfo(submission) {
         submissionPicture.classList.add("hidden");
+        submissionPicture.src = null;
         submissionPicture.src = "/api/submission/" + submission.id + "/picture";
         submissionViewSection.name = submission.disasterTypeName;
         submissionDescription.innerText = submission.description;
-        submissionAuthorPicture.src = "/pp/" + submission.citizenId;
-        submissionAuthorName.innerText = submission.citizenName;
+        if (component.role === "officer" || component.role === "volunteer") {
+            submissionAuthorPicture.src = "/pp/" + submission.citizenId;
+            submissionAuthorName.innerText = submission.citizenName;
+        }
         submissionDateText.innerText = Formatter.Date(submission.time);
         submissionDomicileText.innerText = submission.domicile;
 
@@ -55,10 +63,6 @@
             editSubmissionButton.disabled = true;
             verificationStatusText.innerText = "<%= language('verification.status.verified') %>";
         }
-
-        assignVerificationInfo(null);
-        const verification = await fetchVerificationInfo(submission.id);
-        assignVerificationInfo(verification);
     }
 
     async function fetchVerificationInfo(submissionId) {
@@ -94,6 +98,30 @@
             timeContainer.classList.add("hidden");
             verifierContainer.classList.add("hidden");
             reasonContainer.classList.add("hidden");
+        }
+    }
+
+    async function fetchReportInfo(submissionId) {
+        let url = new URL(location.origin + "/api/submission/" + submissionId + "/report");
+        
+        const response = await fetch(url.href);
+        const responseBody = await response.json();
+        const data = responseBody?.data;
+        return data?.report;
+    }
+
+    function assignReportInfo(report) {
+        const itemContainer = submissionOfficialReportTitleText.parentElement;
+        if (report == null) {
+            submissionOfficialReportSection.classList.add("hidden");
+        }
+        else {
+            const reportUrl = location.pathname.replace("submissions", "reports") + "/" + report.id;
+            itemContainer.onclick = o => location.href = reportUrl;
+            submissionOfficialReportSection.classList.remove("hidden");
+            submissionOfficialReportTitleText.innerText = report.title;
+            submissionOfficialReportDescriptionText.innerText = report.description;
+            submissionOfficialReportTimeText.innerText = Formatter.Date(report.time);
         }
     }
 

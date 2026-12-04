@@ -18,7 +18,7 @@
             include('/layouts/partials/components/submission-list/body', {
                 component: {
                     id: "submissionList",
-                    type: "self" // | "district"
+                    role: "citizen"
                 }
             }) 
         %>
@@ -46,7 +46,7 @@
     });
 
     addSubmissionButton.onclick = async function() {
-        await addAccountAsync(this);
+        await addSubmissionAsync();
         submissionList.refreshList();
     }
 </script>

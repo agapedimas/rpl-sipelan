@@ -1,6 +1,6 @@
 .popover .list.form {
 }
-    .popover .list.form > .stack {
+    .popover .list.form > .stack:not(.vertical) {
         grid-auto-columns: var(--input-label-width, auto) auto max-content;
     }
         .popover .list.form > .stack span:first-child {

@@ -2,6 +2,7 @@ const ResponseUtil = require("../utils/response.util");
 const ValidatorUtil = require("../utils/validator.util");
 
 const SubmissionService = require("../services/submission.service");
+const ReportService = require("../services/report.service");
 const DistrictService = require("../services/district.service");
 const DisasterTypeService = require("../services/disasterType.service");
 
@@ -39,6 +40,13 @@ async function findBySubmissionId(req, res) {
     return ResponseUtil.sendApiResponse(
         res, 200, null, { submission: submission }
     );
+}
+
+/** @type {import("express").RequestHandler} */
+async function getReport(req, res) {
+    const { submissionId } = req.params;
+    const report = await ReportService.findBySubmissionId(submissionId);
+    return ResponseUtil.sendApiResponse(res, 200, null, { report });
 }
 
 /** @type {import("express").RequestHandler} */
@@ -243,6 +251,7 @@ module.exports = {
     findAllByCitizenId,
     findAllByDistrictId,
     findBySubmissionId,
+    getReport,
     getPicture,
     add,
     updateInfo,
