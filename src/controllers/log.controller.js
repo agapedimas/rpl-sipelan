@@ -16,7 +16,7 @@ async function findAll(req, res) {
 /** @type {import("express").RequestHandler} */
 async function findByLogId(req, res) {
     try {
-        const log = await LogService.findByLogId(req.params.id);
+        const log = await LogService.findByLogId(req.params.logId);
         if (!log)
             return ResponseUtil.sendApiResponse(res, 404, "Log not found.");
 
@@ -99,7 +99,7 @@ async function add(req, res) {
 
 /** @type {import("express").RequestHandler} */
 async function updateInfo(req, res) {
-    const logId = req.params.id;
+    const logId = req.params.logId;
     const { value, time, logCategoryId } = req.body ?? {};
 
     const parsedTime = time !== undefined && time !== null ? Number(time) : undefined;
@@ -126,7 +126,7 @@ async function updateInfo(req, res) {
 /** @type {import("express").RequestHandler} */
 async function getPicture(req, res) {
     try {
-        const pictureBuffer = await LogService.getPicture(req.params.id);
+        const pictureBuffer = await LogService.getPicture(req.params.logId);
 
         if (pictureBuffer != null) {
             res.header("Content-Type", "image/webp");
@@ -150,7 +150,7 @@ async function setPicture(req, res) {
         return ResponseUtil.sendApiResponse(res, 400, "File size should not exceed 10 MB.");
 
     try {
-        const isSuccess = await LogService.setPicture(req.params.id, pictureBuffer);
+        const isSuccess = await LogService.setPicture(req.params.logId, pictureBuffer);
         if (!isSuccess)
             return ResponseUtil.sendApiResponse(res, 404, "Log not found.");
 
@@ -163,7 +163,7 @@ async function setPicture(req, res) {
 /** @type {import("express").RequestHandler} */
 async function removePicture(req, res) {
     try {
-        const isSuccess = await LogService.removePicture(req.params.id);
+        const isSuccess = await LogService.removePicture(req.params.logId);
         if (!isSuccess)
             return ResponseUtil.sendApiResponse(res, 404, "Log not found.");
 
@@ -176,7 +176,7 @@ async function removePicture(req, res) {
 /** @type {import("express").RequestHandler} */
 async function remove(req, res) {
     try {
-        const isSuccess = await LogService.remove(req.params.id);
+        const isSuccess = await LogService.remove(req.params.logId);
         if (!isSuccess)
             return ResponseUtil.sendApiResponse(res, 404, "Log not found.");
 
