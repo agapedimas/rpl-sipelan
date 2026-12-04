@@ -17,6 +17,10 @@ suite("Test GET API reports", {
         test("list report", async() => {
             const response = await getRequest("/api/reports", officerOptions);
             assert.equal(response.status, 200);
+
+            const body = await response.json();
+            assert.ok(Array.isArray(body.data?.data));
+            assert.ok(body.data.data.every(report => typeof report.title === "string"));
         })
 
         test("list reports with status closed", async() => {
@@ -65,6 +69,9 @@ suite("Test GET API reports", {
             const reportId = report.id;
             const response = await getRequest(`/api/reports/${reportId}`, officerOptions);
             assert.equal(response.status, 200);
+
+            const body = await response.json();
+            assert.equal(typeof body.data?.report?.title, "string");
         })
     })
 

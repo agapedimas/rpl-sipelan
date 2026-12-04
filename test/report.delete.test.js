@@ -57,6 +57,7 @@ suite("Test DELETE API reports", {
             ...officerOptions,
             body: {
                 status: "handlingRequired",
+                title: "Temporary report for DELETE test",
                 description: "Temporary report for DELETE test",
                 disasterTypeId,
                 submissionArray: submissionIds

@@ -121,18 +121,19 @@ async function findByReportId(id, districtId) {
  * Insert a brand new Report record
  * @param { typeof Report.prototype.isArchived } isArchived 
  * @param { typeof Report.prototype.status } status 
+ * @param { typeof Report.prototype.title } title
  * @param { typeof Report.prototype.description } description 
  * @param { typeof Report.prototype.time } time 
  * @param { typeof Report.prototype.disasterTypeId } disasterTypeId 
  * @param { typeof Array<Submission> } submissionArray 
  * @returns { Promise<typeof Report.prototype.id> }
  */
-async function add(status, description, time, disasterTypeId, submissionArray) {
+async function add(status, title, description, time, disasterTypeId, submissionArray) {
     const queryResult = 
         await Database.doQuery(`
-            INSERT INTO Report(isArchived, status, description, time, disasterTypeId)
-            VALUES(FALSE, ?, ?, ?, ?)
-            `, [status, description, time, disasterTypeId]);
+            INSERT INTO Report(isArchived, status, title, description, time, disasterTypeId)
+            VALUES(FALSE, ?, ?, ?, ?, ?)
+            `, [status, title, description, time, disasterTypeId]);
     
     const reportId = queryResult.insertId;
 

@@ -54,6 +54,7 @@ suite("Test POST API reports", {
             ...officerOptions,
             body: {
                 status: "handlingRequired",
+                title: "Gempa bumi di Garut",
                 description: "Terjadi gempa bumi 5 SR di Garut",
                 disasterTypeId,
                 submissionArray: submissionIds
@@ -65,5 +66,24 @@ suite("Test POST API reports", {
 
         assert.equal(response.status, 200, JSON.stringify(body));
         assert.ok(newReportId, "reportId missing from response");
+
+        const reportResponse = await getRequest(`/api/reports/${newReportId}`, officerOptions);
+        const reportBody = await reportResponse.json();
+        assert.equal(reportResponse.status, 200);
+        assert.equal(reportBody.data?.report?.title, "Gempa bumi di Garut");
+    });
+
+    test("reject missing report title", async () => {
+        const response = await postRequest("/api/reports", {
+            ...officerOptions,
+            body: {
+                status: "handlingRequired",
+                description: "Report title is required",
+                disasterTypeId: 1,
+                submissionArray: [1]
+            }
+        });
+
+        assert.equal(response.status, 422);
     });
 });

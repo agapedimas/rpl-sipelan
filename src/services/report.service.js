@@ -7,14 +7,15 @@ const ReportRepository = require("../repositories/report.repository");
  * Insert a brand new Report
  * @param { typeof Report.prototype.isArchived } isArchived 
  * @param { typeof Report.prototype.status } status 
+ * @param { typeof Report.prototype.title } title
  * @param { typeof Report.prototype.description } description 
  * @param { typeof Report.prototype.disasterTypeId } disasterTypeId 
  * @returns { Promise<typeof Report.prototype.id> }
  */
-async function add(status, description, disasterTypeId, submissionArray) {
+async function add(status, title, description, disasterTypeId, submissionArray) {
     const timeStampMs = Date.now();
 
-    const reportId = await ReportRepository.add(status, description, timeStampMs, disasterTypeId, submissionArray);
+    const reportId = await ReportRepository.add(status, title, description, timeStampMs, disasterTypeId, submissionArray);
     return reportId;
 }
 

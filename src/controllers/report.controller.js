@@ -5,10 +5,22 @@ const ReportService = require("../services/report.service");
 
 /** @type {import("express").RequestHandler} */
 async function add(req, res) {
-    const { status, description, disasterTypeId, submissionArray } = req.body;
+    const { status, title, description, disasterTypeId, submissionArray } = req.body;
     // fields tidak kosong ?
-    if(ValidatorUtil.areFieldsEmpty([status, description, disasterTypeId])){
-        return ResponseUtil.sendApiResponse(res, 422, "status, description, disasterTypeId are required fields ");
+    if(ValidatorUtil.areFieldsEmpty([status, title, description, disasterTypeId])){
+        return ResponseUtil.sendApiResponse(res, 422, "status, title, description, disasterTypeId are required fields ");
+    }
+
+    if(typeof title !== "string"){
+        return ResponseUtil.sendApiResponse(res, 400, "Title must be in a type of string");
+    }
+
+    if(title.trim().length === 0){
+        return ResponseUtil.sendApiResponse(res, 400, "Title cannot be empty");
+    }
+
+    if(title.length > 255){
+        return ResponseUtil.sendApiResponse(res, 400, "Title cannot exceed 255 characters");
     }
 
     // valid description type ?
@@ -21,7 +33,7 @@ async function add(req, res) {
     }
 
     // get the reportId that is added
-    const reportId = await ReportService.add(status, description, disasterTypeId, submissionArray);
+    const reportId = await ReportService.add(status, title, description, disasterTypeId, submissionArray);
 
     // Jangan kirim respons sukses jika report atau relasi submission gagal disimpan.
     if (reportId == null) {
