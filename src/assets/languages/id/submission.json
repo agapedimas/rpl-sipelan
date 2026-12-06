@@ -25,6 +25,13 @@
         "title": "Detail"
     },
 
+    "select_submission": {
+        "title": "Pilih Submisi Laporan",
+        "notice": {
+            "message": "Menampilkan submisi laporan yang sudah diverifikasi"
+        }
+    },
+
     "add_dialog": {
         "title": "Submisi Laporan Baru"
     },

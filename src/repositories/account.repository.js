@@ -9,7 +9,7 @@ const Account = require("../models/account.model");
 async function findAll() {
     const queryResult = 
         await Database.doQuery(
-            "SELECT * FROM AccountView"
+            "SELECT * FROM AccountView ORDER BY LOWER(name)"
         );
     const dataResults = SqlUtil.convertRowToClass(queryResult.rows, Account);
     return dataResults || [];
@@ -22,7 +22,7 @@ async function findAll() {
 async function findAllByRole(role) {
     const queryResult = 
         await Database.doQuery(
-            "SELECT * FROM AccountView WHERE role = ?", 
+            "SELECT * FROM AccountView WHERE role = ? ORDER BY LOWER(name)", 
             role
         );
     const dataResults = SqlUtil.convertRowToClass(queryResult.rows, Account);
@@ -36,7 +36,7 @@ async function findAllByRole(role) {
 async function findAllByRoleAndQuery(role, query) {
     const queryResult = 
         await Database.doQuery(
-            "SELECT * FROM AccountView WHERE role = ? AND LOWER(name) LIKE ?", 
+            "SELECT * FROM AccountView WHERE role = ? AND LOWER(name) LIKE ? ORDER BY LOWER(name)", 
             [role, "%" + query + "%"]
         );
     const dataResults = SqlUtil.convertRowToClass(queryResult.rows, Account);
@@ -51,7 +51,7 @@ async function findAllByRoleAndQuery(role, query) {
 async function findAllByRoleAndDistrictId(role, districtId) {
     const queryResult = 
         await Database.doQuery(
-            "SELECT * FROM AccountView WHERE role = ? AND districtId = ?", 
+            "SELECT * FROM AccountView WHERE role = ? AND districtId = ? ORDER BY LOWER(name)", 
             [role, districtId]
         );
     const dataResults = SqlUtil.convertRowToClass(queryResult.rows, Account);
@@ -67,7 +67,7 @@ async function findAllByRoleAndDistrictId(role, districtId) {
 async function findAllByRoleAndDistrictIdAndQuery(role, districtId, query) {
     const queryResult = 
         await Database.doQuery(
-            "SELECT * FROM AccountView WHERE role = ? AND districtId = ? AND LOWER(name) LIKE ?", 
+            "SELECT * FROM AccountView WHERE role = ? AND districtId = ? AND LOWER(name) LIKE ? ORDER BY LOWER(name)", 
             [role, districtId, "%" + query + "%"]
         );
     const dataResults = SqlUtil.convertRowToClass(queryResult.rows, Account);

@@ -31,6 +31,9 @@ class SubmissionConsolidationListItem extends Model {
     /** @type {"verified" | "rejected" | "waiting"} */
     #verificationStatus;
 
+    /** @type {number} */
+    #reportId;
+
     /**
      * @param {number} id
      * @param {string} description
@@ -42,6 +45,7 @@ class SubmissionConsolidationListItem extends Model {
      * @param {number} disasterTypeId
      * @param {boolean | number} isConsolidable
      * @param {"verified" | "rejected" | "waiting"} verificationStatus
+     * @param {number} reportId
      */
     constructor(
         id,
@@ -53,7 +57,8 @@ class SubmissionConsolidationListItem extends Model {
         citizenName,
         disasterTypeId,
         isConsolidable,
-        verificationStatus
+        verificationStatus,
+        reportId
     ) {
         super();
 
@@ -67,6 +72,7 @@ class SubmissionConsolidationListItem extends Model {
         this.#disasterTypeId = disasterTypeId;
         this.#isConsolidable = isConsolidable === true || isConsolidable === 1;
         this.#verificationStatus = verificationStatus;
+        this.#reportId = reportId;
     }
 
     get id() { return this.#id; }
@@ -83,6 +89,8 @@ class SubmissionConsolidationListItem extends Model {
 
     get isConsolidable() { return this.#isConsolidable; }
     get verificationStatus() { return this.#verificationStatus; }
+
+    get reportId() { return this.#reportId; }
 }
 
 module.exports = SubmissionConsolidationListItem;

@@ -13,7 +13,7 @@ const ReportListItem = require("../models/reportListItem.model");
 async function findAllByDistrictId(districtId){
     const queryResult = 
         await Database.doQuery(`
-            SELECT * FROM ReportListItem WHERE districtId = ?
+            SELECT * FROM ReportListItem WHERE districtId = ? ORDER BY time DESC
         `, districtId); 
     
     const dataResults = SqlUtil.convertRowToClass(queryResult.rows, ReportListItem);
@@ -32,7 +32,7 @@ async function findAllByStatus(status, districtId) {
             SELECT * 
             FROM ReportListItem 
             WHERE 
-                status = ? AND districtId = ?
+                status = ? AND districtId = ? ORDER BY time DESC
             `, [status, districtId]);
 
     const dataResults = SqlUtil.convertRowToClass(queryResult.rows, ReportListItem);
@@ -51,6 +51,7 @@ async function findAllByDisasterTypeId(disasterTypeId, districtId) {
             SELECT * FROM ReportListItem 
             WHERE 
                 disasterTypeId = ? AND districtId = ?
+            ORDER BY time DESC
         `, [disasterTypeId, districtId]);
 
     const dataResults = SqlUtil.convertRowToClass(queryResult.rows, ReportListItem);
@@ -141,45 +142,41 @@ async function add(status, title, description, time, disasterTypeId) {
  * @param {Array<typeof Submission.prototype.id>} submissionIds 
  * @returns {Promise<boolean>}
  */
-async function addSubmissionToReport(reportId, submissionIds) {
-    const queries = [];
-    const values = [];
+async function setSubmissionToBePartOfReport(reportId, submissionIds) {
+    const connection = await Database.getPool().promise().getConnection();
 
-    for (const submissionId of submissionIds){
-        queries.push("(?, ?)");
-        values.push(reportId, submissionId);
-    }
-
-    const queryResult = 
-        await Database.doQuery(
-            "INSERT INTO PartOfReport(reportId, submissionId) VALUES " + queries.join(", "),
-            [...values]
+    try {
+        await connection.beginTransaction();
+        await connection.execute(
+            "DELETE FROM PartOfReport WHERE reportId = ?",
+            [reportId]
         );
 
-    return queryResult.isSuccess;
-}
+        if (submissionIds.length > 0) {
 
-/**
- * @param {typeof Report.prototype.id} reportId 
- * @param {Array<typeof Submission.prototype.id>} submissionIds 
- * @returns {Promise<boolean>}
- */
-async function removeSubmissionFromReport(reportId, submissionIds) {
-    const queries = [];
-    const values = [];
+            const placeholders = submissionIds
+                .map(() => "(?, ?)")
+                .join(", ");
 
-    for (const submissionId of submissionIds){
-        queries.push("(reportId = ? AND submissionId = ?)");
-        values.push(reportId, submissionId);
+            const values = submissionIds.flatMap(submissionId => [reportId, submissionId]);
+
+            await connection.execute(
+                "INSERT INTO PartOfReport(reportId, submissionId) VALUES " + placeholders,
+                values
+            );
+        }
+
+        await connection.commit();
+        return true;
     }
-
-    const queryResult = 
-        await Database.doQuery(
-            "DELETE FROM PartOfReport WHERE " + queries.join(" OR "),
-            [...values]
-        );
-
-    return queryResult.isSuccess;
+    catch (error) {
+        await connection.rollback();
+        console.error(error);
+        return false;
+    }
+    finally {
+        connection.release();
+    }
 }
 
 // ===================== UPDATE QUERIES ============================
@@ -270,8 +267,7 @@ module.exports = {
     findByReportId, findBySubmissionId,
     getSubmissionIds,
     add,
-    addSubmissionToReport,
-    removeSubmissionFromReport,
+    setSubmissionToBePartOfReport,
     updateIsArchived,
     updateInfo,
     remove

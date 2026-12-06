@@ -42,7 +42,7 @@ async function checkRequiredFields(req, res, next) {
     return next();
 }
 /** 
- * Make sure given Name is valid
+ * Make sure given Title, Description, and Submission IDs is valid
  * @type {import("express").RequestHandler} 
  */
 async function checkValidity(req, res, next) {
@@ -62,6 +62,18 @@ async function checkValidity(req, res, next) {
         if (!["closed", "handlingRequired", "noHandlingRequired"].includes(status)) {
             return ResponseUtil.sendApiResponse(res, 422, "Invalid report status");
         }
+    }
+    
+    if (submissionIds != null) {
+        if (Array.isArray(submissionIds) == false)
+            submissionIds = String(submissionIds).split(",").filter(o => o !== "").map(Number);
+        
+        submissionIds = [...submissionIds];
+
+        if (submissionIds.length === 0)
+            return ResponseUtil.sendApiResponse(res, 422, "Submission IDs should not be empty.");
+
+        req.body.submissionIds = submissionIds;
     }
 
     return next();

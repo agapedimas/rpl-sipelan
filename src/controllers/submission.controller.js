@@ -67,8 +67,6 @@ async function getPicture(req, res) {
 
     if (pictureBuffer != null) {
         res.header("Content-Type", "image/png");
-        res.header("Cache-Control", "private, max-age=86400");
-
         return ResponseUtil.sendBufferResponse(res, pictureBuffer);
     }
     else {

@@ -35,7 +35,7 @@
                         <option value="closed"><%= language('report.status.closed') %></option>
                     </select>
                 </div>
-                <div class="stack clickable">
+                <div id="<%= component.type %>RelatedSubmissionButton" class="stack clickable">
                     <span><%= language('report.submission.related.title') %></span>
                     <span id="<%= component.type %>RelatedSubmissionText"></span>
                     <span class="icon">&#xef59;</span>
@@ -56,3 +56,4 @@
 </div>
 
 <%- include('./script') %>
+<%- include('/layouts/partials/components/select-submission-for-consolidation-popover/body') %>

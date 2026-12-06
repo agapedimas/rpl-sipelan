@@ -22,7 +22,7 @@ async function add(status, title, description, disasterTypeId, submissionIds) {
     if (reportId == null)
         return null;
 
-    await ReportRepository.addSubmissionToReport(reportId, submissionIds);
+    await ReportRepository.setSubmissionToBePartOfReport(reportId, submissionIds);
     return reportId;
 }
 
@@ -31,18 +31,8 @@ async function add(status, title, description, disasterTypeId, submissionIds) {
  * @param {Array<typeof Submission.prototype.id>} submissionIds 
  * @returns {Promise<boolean>}
  */
-async function addSubmissionToReport(reportId, submissionIds) {
-    const isSuccess = await ReportRepository.addSubmissionToReport(reportId, submissionIds);
-    return isSuccess;
-}
-
-/**
- * @param {typeof Report.prototype.id} reportId 
- * @param {Array<typeof Submission.prototype.id>} submissionIds 
- * @returns {Promise<boolean>}
- */
-async function removeSubmissionFromReport(reportId, submissionIds) {
-    const isSuccess = await ReportRepository.removeSubmissionFromReport(reportId, submissionIds);
+async function setSubmissionToBePartOfReport(reportId, submissionIds) {
+    const isSuccess = await ReportRepository.setSubmissionToBePartOfReport(reportId, submissionIds);
     return isSuccess;
 }
 
@@ -180,7 +170,7 @@ module.exports = {
     doesReportExist,
     getSubmissionIds,
     add,
-    addSubmissionToReport, removeSubmissionFromReport,
+    setSubmissionToBePartOfReport,
     updateIsArchived,
     updateInfo,
     remove

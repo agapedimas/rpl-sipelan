@@ -65,6 +65,7 @@
     editReportButton.onclick = async function() {
         await editReportAsync(this, activeReport);
         assignReportInfo(activeReport);
+        submissionOfReportList.refreshSubmissionList(activeReport.id);
     }
 
     acceptReportButton.onclick = async function() {

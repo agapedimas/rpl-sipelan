@@ -1,0 +1,18 @@
+<%- include('./style') %>
+
+<div class="popover" id="selectSubmissionForConsolidationPopover">
+    <div class="activity">
+        <div class="header cascaded">
+            <span class="title"><%= language('submission.select_submission.title') %></span>
+            <div class="buttons">
+                <button id="cancelSelectSubmissionForConsolidationButton"><%= language('general.cancel') %></button>
+                <button id="submitSelectSubmissionForConsolidationButton"><%= language('general.done') %></button>
+            </div>
+        </div>
+        <div class="content">
+            <div id="selectSubmissionList" class="list plain"></div>
+        </div>
+    </div>
+</div>
+
+<%- include('./script') %>

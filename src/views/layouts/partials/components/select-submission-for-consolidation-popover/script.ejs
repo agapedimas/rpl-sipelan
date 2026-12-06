@@ -1,0 +1,110 @@
+<script type="module">
+    let submissionConsolidationCallback = null;
+    let currentSelectedSubmissions = new Set();
+
+    async function selectSubmissionForConsolidationAsync(districtId, disasterTypeId, selectedSubmissions, reportId, element) {
+        return new Promise(async function(resolve) {
+            submissionConsolidationCallback = function() {
+                resolve(Array.from(currentSelectedSubmissions));
+                selectSubmissionForConsolidationPopover.close();
+            };
+
+            currentSelectedSubmissions = new Set(selectedSubmissions || []);
+
+            selectSubmissionForConsolidationPopover.open(element);
+
+            const submissions = await fetchSubmissions(districtId, disasterTypeId);
+            resetAndAppendItems(selectSubmissionList, submissions, reportId);
+        });
+    }
+
+    cancelSelectSubmissionForConsolidationButton.onclick = function() {
+        selectSubmissionForConsolidationPopover.close();
+    };
+
+    submitSelectSubmissionForConsolidationButton.onclick = function() {
+        submissionConsolidationCallback();
+    };
+
+    async function fetchSubmissions(districtId, disasterTypeId) {
+        if (districtId == null || disasterTypeId == null)
+            return [];
+
+        const response = await fetch("/api/submission/consolidate?districtId=" + districtId + "&disasterTypeId=" + disasterTypeId);
+        const responseBody = await response.json();
+        const data = responseBody?.data;
+
+        return data?.submissions || [];
+    }
+
+    function resetAndAppendItems(listElement, itemsData, reportId) {
+        listElement.clearItems();
+
+        for (const itemData of itemsData || []) {
+            const itemElement = renderItem(itemData, reportId);
+            listElement.append(itemElement);
+        }
+    }
+
+    function renderItem(itemData, reportId) {
+        const checkmarkInput = document.createElement("input");
+        checkmarkInput.type = "checkbox";
+        checkmarkInput.checked = currentSelectedSubmissions.has(itemData.id);
+
+        checkmarkInput.onchange = function() {
+            if (this.checked) {
+                currentSelectedSubmissions.add(itemData.id);
+            }
+            else {
+                currentSelectedSubmissions.delete(itemData.id);
+            }
+        };
+
+        const profilePictureElement = document.createElement("img");
+        profilePictureElement.classList.add("profilePicture");
+        profilePictureElement.src = "/pp/" + itemData.citizenId;
+
+        const authorNameElement = document.createElement("div");
+        authorNameElement.classList.add("name");
+        authorNameElement.innerText = itemData.citizenName;
+
+        const authorElement = document.createElement("div");
+        authorElement.classList.add("author");
+        authorElement.append(profilePictureElement, authorNameElement);
+
+        const timeElement = document.createElement("span");
+        timeElement.classList.add("time");
+        timeElement.innerText = Formatter.Date(itemData.time);
+
+        const descriptionElement = document.createElement("span");
+        descriptionElement.classList.add("description");
+        descriptionElement.innerText = itemData.description;
+
+        const textGroupElement = document.createElement("div");
+        textGroupElement.classList.add("text-group");
+        textGroupElement.append(descriptionElement, timeElement, authorElement);
+
+        const pictureElement = document.createElement("img");
+        pictureElement.classList.add("picture");
+        pictureElement.onerror = function() {
+            pictureElement.src = "";
+        };
+        pictureElement.src = "/api/submission/" + itemData.id + "/picture";
+
+        const itemContainer = document.createElement("div");
+        itemContainer.classList.add("stack", "clickable", "iconed");
+        itemContainer.append(checkmarkInput, textGroupElement, pictureElement);
+        if (itemData.isConsolidable === true || itemData.reportId == reportId) {
+            itemContainer.onclick = function() {
+                checkmarkInput.click();
+            };
+        }
+        else {
+            itemContainer.classList.add("disabled");
+        }
+
+        return itemContainer;
+    }
+
+    window.selectSubmissionForConsolidationAsync = selectSubmissionForConsolidationAsync;
+</script>

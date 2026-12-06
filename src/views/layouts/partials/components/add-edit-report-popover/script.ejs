@@ -2,6 +2,7 @@
     const component = JSON.parse('<%- JSON.stringify(component) %>');
     
     let activeReport = null;
+    let selectedSubmissionIdsTemp = [];
     let addEditReportCallback = null;
 
     const addEditReportPopover = document.getElementById("<%= component.type %>ReportPopover");
@@ -11,6 +12,7 @@
     const addEditDisasterTypeText = document.getElementById("<%= component.type %>DisasterTypeText");
     const addEditStatusInput = document.getElementById("<%= component.type %>StatusInput");
     const addEditDomicileText = document.getElementById("<%= component.type %>DomicileText");
+    const addEditRelatedSubmissionButton = document.getElementById("<%= component.type %>RelatedSubmissionButton");
     const addEditRelatedSubmissionText = document.getElementById("<%= component.type %>RelatedSubmissionText");
     const submitAddEditReportButton = document.getElementById("submit<%= component.type %>ReportButton");
     const cancelAddEditReportButton = document.getElementById("cancel<%= component.type %>ReportButton");
@@ -52,6 +54,30 @@
             addEditReportCallback();
             return resolve(true);
         })
+    }
+
+    addEditRelatedSubmissionButton.onclick = async function() {
+        const districtId = "<%= account.districtId %>";
+        const disasterTypeId = component.type == "add" ? addEditReportFormData.get("disasterTypeId") : activeReport.disasterTypeId;
+        const reportId = component.type == "add" ? null : activeReport.id;
+
+        if (disasterTypeId == null)
+            return;
+
+        const selectedSubmissionIds = 
+            await selectSubmissionForConsolidationAsync(
+                districtId,
+                disasterTypeId,
+                selectedSubmissionIdsTemp,
+                reportId,
+                addEditRelatedSubmissionButton
+            );
+
+        selectedSubmissionIdsTemp = selectedSubmissionIds;
+        addEditRelatedSubmissionText.innerText = "<%= language('report.submission.related.selected.title') %>".format(selectedSubmissionIds.length);
+        addEditReportFormData.set("submissionIds", selectedSubmissionIds);
+        addEditReportFormData.set("submissionCount", selectedSubmissionIds.length);
+
     }
 
     async function fetchDisasterTypes() {
@@ -134,7 +160,11 @@
                 for (const info of updatedInfo) {
                     const key = info[0];
                     const newValue = info[1];
-                    activeReport[key] = newValue;
+
+                    if (key == "submissionIds")
+                        activeReport["submissionIds"] = newValue.split(",").map(Number);
+                    else 
+                        activeReport[key] = newValue;
                 }
                 return true;
             }
@@ -175,6 +205,7 @@
             addEditStatusInput.value = "";
             addEditDomicileText.innerText = "<%= account.domicile %>";
             addEditRelatedSubmissionText.innerText = "<%= language('report.submission.related.selected.title') %>".format(0);
+            selectedSubmissionIdsTemp = [];
             addEditReportFormData.set("districtId", "<%= account.districtId %>");
             addEditReportFormData.set("domicile", "<%= account.domicile %>");
 
@@ -204,13 +235,15 @@
                 addEditReportPopover.close();
             }
 
+            
             activeReport = report;
             addEditTitleInput.value = report.title;
             addEditDescriptionInput.value = report.description;
-            addEditStatusInput.value = report.status;
             addEditDisasterTypeText.innerText = report.disasterTypeName;
-            addEditRelatedSubmissionText.innerText = "<%= language('report.submission.related.selected.title') %>".format(report.submissionCount);
+            addEditStatusInput.value = report.status;
             addEditDomicileText.innerText = report.domicile;
+            addEditRelatedSubmissionText.innerText = "<%= language('report.submission.related.selected.title') %>".format(report.submissionCount);
+            selectedSubmissionIdsTemp = [...activeReport.submissionIds || []];
             
             addEditReportFormData = new FormData();
             addEditTitleInput.oninput = function() {

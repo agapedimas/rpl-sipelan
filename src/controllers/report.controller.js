@@ -44,8 +44,6 @@ async function getPicture(req, res) {
 
     if (pictureBuffer != null) {
         res.header("Content-Type", "image/png");
-        res.header("Cache-Control", "private, max-age=86400");
-
         return ResponseUtil.sendBufferResponse(res, pictureBuffer);
     }
     else {
@@ -67,14 +65,19 @@ async function updateIsArchived(req, res) {
 /** @type {import("express").RequestHandler} */
 async function updateInfo(req, res) {
     const reportId = req.params.reportId;
-    const { title, description, status } = req.body;
+    const { title, description, status, submissionIds } = req.body;
 
-    const isSuccess = await ReportService.updateInfo(reportId, { title, description, status });
+    if (submissionIds?.length > 0) {
+        const isSubmissionsUpdated = await ReportService.setSubmissionToBePartOfReport(reportId, submissionIds);
+        if (isSubmissionsUpdated == false)
+            return ResponseUtil.sendApiResponse(res, 500, "Unable to consolidate submissions.");
+    }
+    const isUpdateSuccess = await ReportService.updateInfo(reportId, { title, description, status });
 
-    if (isSuccess)
-        return ResponseUtil.sendApiResponse(res, 200, "Report updated");
+    if (isUpdateSuccess)
+        return ResponseUtil.sendApiResponse(res, 200, "Report updated.");
     else
-        return ResponseUtil.sendApiResponse(res, 500, "Something went wrong");
+        return ResponseUtil.sendApiResponse(res, 500, "Something went wrong.");
 }
 
 /** @type {import("express").RequestHandler} */
