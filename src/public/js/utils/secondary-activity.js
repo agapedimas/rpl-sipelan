@@ -1,10 +1,10 @@
 window.addEventListener("resize", handleActivityResize);
 
-let assignedSection = null;
+let assignedSections = [];
 let lastWindowWidth = 0;
 
 function handleActivityResize() {
-    if (assignedSection == null)
+    if (assignedSections.length === 0)
         return;
 
     if (window.innerWidth >= 1140) {
@@ -12,12 +12,13 @@ function handleActivityResize() {
             return;
         lastWindowWidth = window.innerWidth;
         
-        if (assignedSection.parentNode == secondaryActivity)
+        if (assignedSections[0].parentNode == secondaryActivity)
             return;
         
         mainActivity.navigateTo(0, true);
         secondaryActivity.innerHTML = null;
-        secondaryActivity.append(assignedSection);
+        for (const assignedSection of assignedSections)
+            secondaryActivity.append(assignedSection);
         secondaryActivity.navigateTo(0, true);
     }
     else {
@@ -25,16 +26,17 @@ function handleActivityResize() {
             return;
         lastWindowWidth = window.innerWidth;
 
-        if (assignedSection.parentNode == mainActivity)
+        if (assignedSections[0].parentNode == mainActivity)
             return;
 
-        mainActivity.append(assignedSection);
+        for (const assignedSection of assignedSections)
+            mainActivity.append(assignedSection);
         mainActivity.navigateTo(0, true);
     }
 }
 
-function setSectionAsSecondActivity(sectionElement) {
-    assignedSection = sectionElement;
+function setSectionAsSecondActivity(sectionElements) {
+    assignedSections = sectionElements;
     handleActivityResize();
 }
 

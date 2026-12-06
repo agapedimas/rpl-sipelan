@@ -34,6 +34,16 @@
         }) 
     %>
 </section>
+<section id="reportTrackRecordViewSection">
+    <%- 
+        include('/layouts/partials/components/log-view/body', {
+            component: {
+                id: "reportTrackRecordView",
+                role: "officer"
+            }
+        }) 
+    %>
+</section>
 
 <script>
     document.addEventListener("DOMContentLoaded", async function() {
@@ -42,7 +52,7 @@
         reportList.setItemClickAction(function(reportData) {
             setReportView(reportData);
         });
-        setSectionAsSecondActivity(reportViewSection);
+        setSectionAsSecondActivity([reportViewSection, reportTrackRecordViewSection]);
     });
 
     addReportButton.onclick = async function() {

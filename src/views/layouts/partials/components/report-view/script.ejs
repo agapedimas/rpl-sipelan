@@ -35,8 +35,13 @@
         reportViewContent.parentElement.classList.add("grid");
         reportViewContent.parentElement.scrollTop = 0;
 
-        if (reportViewActivity == mainActivity)
+        if (reportViewActivity == mainActivity) {
             mainActivity.navigateTo(1);
+        }
+        else {
+            mainActivity.navigateTo(0);
+            secondaryActivity.navigateTo(0);
+        }
     }
 
     async function assignReportInfo(report) {
