@@ -1,6 +1,47 @@
 {
     "title": "Laporan Resmi",
-    "status": "Status",
-    "description": "Deskripsi",
-    "time": "Waktu"
+    "status": { 
+        "title": "Status",
+        "closed": "Ditutup",
+        "handling_required": "Butuh Penanganan",
+        "no_handling_required": "Tidak Butuh Penanganan"
+    },
+    "name": { 
+        "title": "Judul"
+    },
+    "description": { 
+        "title": "Deskripsi",
+        "message": "Tuliskan deskripsi laporan resmi Anda di sini"
+    },
+    "time": { 
+        "title": "Waktu"
+    },
+    "location": { 
+        "title": "Lokasi"
+    },
+
+    "not_selected": "Belum ada laporan resmi yang dipilih",
+    "details": {
+        "title": "Detail"
+    },
+    "submission": {
+        "title": "Laporan Warga",
+        "count": {
+            "title": "{0} laporan warga"
+        },
+        "related": {
+            "title": "Submisi Terkait",
+            "selected": {
+                "title": "{0} submisi terpiih"
+            }
+        }
+    },
+
+    "add_dialog": {
+        "title": "Laporan Resmi Baru"
+    },
+    "edit_dialog": {
+        "title": "Edit Laporan Resmi"
+    }
+
 }

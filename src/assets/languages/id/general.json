@@ -21,6 +21,9 @@
     "not_active": "Tidak Aktif",
     "activate": "Aktifkan",
     "deactivate": "Nonaktifkan",
+    "archived": "Diarsipkan",
+    "archive": "Arsipkan",
+    "unarchive": "Batal Arsip",
 
     "errors": {
         "page_not_found": {
