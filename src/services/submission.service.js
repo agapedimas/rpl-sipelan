@@ -31,6 +31,16 @@ async function findAllByReportId(reportId) {
 }
 
 /**
+ * @param { typeof Report.prototype.districtId } districtId
+ * @param { typeof Report.prototype.disasterTypeId } disasterTypeId
+ * @returns { Promise<Array<SubmissionConsolidationListItem>> }
+ */
+async function findAllForConsolidationByDistrictIdAndDisasterTypeId(districtId, disasterTypeId) {
+    const submissions = await SubmissionRepository.findAllForConsolidationByDistrictIdAndDisasterTypeId(districtId, disasterTypeId);
+    return submissions;
+}
+
+/**
  * @param { typeof Submission.prototype.id } submissionId
  * @returns { Promise<Submission?> }
  */
@@ -126,6 +136,7 @@ module.exports = {
     findAllByCitizenId,
     findAllByDistrictId,
     findAllByReportId,
+    findAllForConsolidationByDistrictIdAndDisasterTypeId,
     findBySubmissionId,
     getPicture,
     add,

@@ -33,9 +33,16 @@ async function findAllByReportId(req, res) {
 
     const submissions = await SubmissionService.findAllByReportId(reportId);
 
-    return ResponseUtil.sendApiResponse(
-        res, 200, null, { submissions: submissions }
-    );
+    return ResponseUtil.sendApiResponse(res, 200, null, { submissions: submissions });
+}
+
+/** @type {import("express").RequestHandler} */
+async function findAllForConsolidationByDistrictIdAndDisasterTypeId(req, res) {
+    const { districtId, disasterTypeId } = req.query;
+
+    const submissions = await SubmissionService.findAllForConsolidationByDistrictIdAndDisasterTypeId(districtId, disasterTypeId);
+
+    return ResponseUtil.sendApiResponse(res, 200, null, { submissions: submissions });
 }
 
 /** @type {import("express").RequestHandler} */
@@ -254,6 +261,7 @@ module.exports = {
     findAllByCitizenId,
     findAllByDistrictId,
     findAllByReportId,
+    findAllForConsolidationByDistrictIdAndDisasterTypeId,
     findBySubmissionId,
     getPicture,
     add,

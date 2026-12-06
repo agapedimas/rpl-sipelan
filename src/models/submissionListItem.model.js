@@ -1,6 +1,6 @@
 const Model = require("./model");
 
-class Submission extends Model {
+class SubmissionListItem extends Model {
     /** @type {number} */
     #id;
     /** @type {string} */
@@ -95,4 +95,4 @@ class Submission extends Model {
     get reportId() { return this.#reportId; }
 }
 
-module.exports = Submission;
+module.exports = SubmissionListItem;
