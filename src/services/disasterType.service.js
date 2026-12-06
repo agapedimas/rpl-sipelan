@@ -27,6 +27,15 @@ async function findByDisasterTypeId(disasterTypeId) {
 }
 
 /**
+ * @param { typeof DisasterType.prototype.id } disasterTypeId
+ * @returns { Promise<boolean> }
+ */
+async function doesDisasterTypeExist(disasterTypeId) {
+    const disasterType = await DisasterTypeRepository.findByDisasterTypeId(disasterTypeId);
+    return disasterType !== null;
+}
+
+/**
  * @param { typeof DisasterType.prototype.name } name
  * @returns { Promise<typeof DisasterType.prototype.id> }
  */
@@ -66,6 +75,7 @@ module.exports = {
     findAll,
     findAllActive,
     findByDisasterTypeId,
+    doesDisasterTypeExist,
     add,
     activate,
     deactivate,

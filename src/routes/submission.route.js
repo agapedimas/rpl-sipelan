@@ -29,12 +29,6 @@ Routes.getMapping("/api/submission/:submissionId",
     SubmissionController.findBySubmissionId
 );
 
-Routes.getMapping("/api/submission/:submissionId/report",
-    MainMiddleware.accessAsCitizenOrVolunteerOrOfficer,
-    SubmissionMiddleware.checkSubmissionAccess,
-    SubmissionController.getReport
-);
-
 // Add Submission
 Routes.postMapping("/api/submission",
     MainMiddleware.accessAsCitizen,

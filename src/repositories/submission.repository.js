@@ -1,7 +1,9 @@
 const Database = require("../database");
+const SqlUtil = require("../utils/sql.util");
+
+const Report = require("../models/report.model");
 const Submission = require("../models/submission.model");
 const SubmissionListItem = require("../models/submissionListItem.model");
-const SqlUtil = require("../utils/sql.util");
 
 /**
  * @param { typeof Submission.prototype.citizenId } citizenId
@@ -28,6 +30,23 @@ async function findAllByDistrictId(districtId) {
     const queryResult = await Database.doQuery(
         "SELECT * FROM SubmissionListItem WHERE districtId = ? ORDER BY time DESC",
         districtId);
+
+    const dataResults = SqlUtil.convertRowToClass(
+        queryResult.rows,
+        SubmissionListItem
+    );
+
+    return dataResults || [];
+}
+
+/**
+ * @param { typeof Report.prototype.id } reportId
+ * @returns { Promise<Array<SubmissionListItem>> }
+ */
+async function findAllByReportId(reportId) {
+    const queryResult = await Database.doQuery(
+        "SELECT * FROM SubmissionListItem WHERE reportId = ? ORDER BY time DESC",
+        reportId);
 
     const dataResults = SqlUtil.convertRowToClass(
         queryResult.rows,
@@ -150,6 +169,7 @@ module.exports = {
     findAllByCitizenId,
     findAllByDistrictId,
     findBySubmissionId,
+    findAllByReportId,
     getPicture,
     add,
     updateInfo,

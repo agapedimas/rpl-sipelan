@@ -32,7 +32,7 @@
         assignVerificationInfo(null);
         assignReportInfo(null);
         fetchVerificationInfo(submission.id).then(assignVerificationInfo);
-        fetchReportInfo(submission.id).then(assignReportInfo);
+        fetchReportInfo(submission.reportId).then(assignReportInfo);
 
         submissionViewContent.classList.add("show");
         submissionViewContent.parentElement.classList.add("grid");
@@ -108,8 +108,8 @@
         }
     }
 
-    async function fetchReportInfo(submissionId) {
-        let url = new URL(location.origin + "/api/submission/" + submissionId + "/report");
+    async function fetchReportInfo(reportId) {
+        let url = new URL(location.origin + "/api/report/" + reportId);
         
         const response = await fetch(url.href);
         const responseBody = await response.json();

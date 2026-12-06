@@ -51,15 +51,17 @@
             .list.submission .stack .header {
                 display: grid;
                 grid-template-areas: 
-                    "verification archive"
-                    "name archive";
+                    "verification archive-status"
+                    "disaster-type archive-status";
                 grid-auto-columns: auto max-content;
                 gap: 0.15em;
+                align-items: start;
             }
                 .list.submission .stack .header .archive-status {
-                    grid-area: archive;
+                    grid-area: archive-status;
                     font-size: 0.75rem;
                     color: var(--foreground-description);
+                    background-color: var(--background-input);
                     padding: 0.25em 0.65em;
                     border-radius: 6px;
                     font-weight: 600;
@@ -100,7 +102,7 @@
                         content: "\ef1c"
                     }
                 .list.submission .stack .header .disaster-type {
-                    grid-area: name;
+                    grid-area: disaster-type;
                     font-weight: 800;
                     font-size: 1.15rem;
                 }

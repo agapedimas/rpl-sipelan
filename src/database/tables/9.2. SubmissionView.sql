@@ -15,6 +15,7 @@ SELECT
     COALESCE(
         (SELECT status FROM Verification WHERE submissionId = Submission.id),
         "waiting"
-    ) AS verificationStatus
+    ) AS verificationStatus,
+    (SELECT reportId FROM PartOfReport WHERE submissionId = Submission.id) AS reportId
 FROM
     Submission

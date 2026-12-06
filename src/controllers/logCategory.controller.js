@@ -39,8 +39,6 @@ async function updateInfo(req, res) {
     const logCategoryId = req.params.logCategoryId;
     const { name, type, unit } = req.body;
 
-    console.log("nih", logCategoryId, name, type, unit)
-
     try {
         const isSuccess = await LogCategoryService.updateInfo(logCategoryId, {
             name,

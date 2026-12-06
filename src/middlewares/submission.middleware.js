@@ -1,5 +1,5 @@
 const ResponseUtil = require("../utils/response.util");
-const AccountRepository = require("../repositories/account.repository");
+const AccountService = require("../services/account.service");
 const SubmissionService = require("../services/submission.service");
 const VerificationService = require("../services/verification.service");
 
@@ -11,7 +11,7 @@ async function checkDistrictAccess(req, res, next) {
     const accountId = req.session.accountId;
     const { districtId } = req.query;
 
-    const account = await AccountRepository.findByAccountId(accountId);
+    const account = await AccountService.findByAccountId(accountId);
 
     if (account == null)
         return ResponseUtil.sendApiResponse(res, 403, "Account is not found.");
@@ -35,7 +35,7 @@ async function checkSubmissionAccess(req, res, next) {
     if (submission == null)
         return ResponseUtil.sendApiResponse(res, 404, "Submission is not found.");
 
-    const account = await AccountRepository.findByAccountId(accountId);
+    const account = await AccountService.findByAccountId(accountId);
 
     if (account == null)
         return ResponseUtil.sendApiResponse(res, 403, "Account is not found.");

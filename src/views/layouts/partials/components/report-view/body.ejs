@@ -1,0 +1,72 @@
+<div class="header">
+    <span class="title"></span>
+    <div class="buttons">
+        <% if (component.role === "officer") { %> 
+            <button id="editReportButton"><%= language('general.edit') %></button>
+        <% } %>
+    </div>
+</div>
+<%- include('./style.ejs', { component }) %>
+<div class="content" id="reportViewContent">
+    <div class="noSelectionView">
+        <span>
+            <%= language('report.not_selected') %>
+        </span>
+    </div>
+    <section id="reportBriefSection">
+        <img id="reportPicture" class="hidden"/>
+        <div id="reportDescription"></div>
+    </section>
+    <section id="reportDetailsSection" ad-header="<%= language('report.details.title') %>">
+        <div class="list">
+            <div class="stack">
+                <div class="row">
+                    <span class="icon">&#xedf4;</span>
+                    <span id="reportDateText"></span>
+                </div>
+                <div class="row">
+                    <span class="icon">&#xf67a;</span>
+                    <span id="reportDomicileText"></span>
+                </div>
+                <div class="row">
+                    <span id="reportHandlingStatusIcon" class="icon"></span>
+                    <span id="reportHandlingStatusText"></span>
+                </div>
+            </div>
+            <div class="stack iconed clickable" id="reportTrackRecordButton">
+                <img id="reportTrackRecordImage"/>
+                <div class="vertical">
+                    <span class="title"><%= language('log.title') %></span>
+                    <span id="reportTrackRecordText"></span>
+                </div>
+                <span class="icon">&#xef4a;</span>
+            </div>
+        </div>
+    </section>
+    <section id="reportSubmissionsSection" ad-header="<%= language('report.submission.title') %>">
+        <%- 
+            include('/layouts/partials/components/submission-of-report-list/body', { 
+                component: {
+                    id: "submissionOfReportList"
+                }
+            }) 
+        %>
+    </section>
+</div>
+<%- include('./script.ejs', { component }) %>
+<% if (component.role === "officer") { %> 
+    <%- 
+        include('/layouts/partials/components/add-edit-report-popover/body', { 
+            component: {
+                type: "add"
+            }
+        }) 
+    %>
+    <%- 
+        include('/layouts/partials/components/add-edit-report-popover/body', { 
+            component: {
+                type: "edit"
+            }
+        }) 
+    %>
+<% } %>
