@@ -1,31 +1,44 @@
-
 const Model = require("./model");
 
 class ReportListItem extends Model {
     /** @type {number} */
     #id;
+
     /** @type {boolean} */
     #isArchived;
+
     /** @type {"closed" | "handlingRequired" | "noHandlingRequired"} */
     #status;
+
     /** @type {string} */
     #title;
+
     /** @type {string} */
     #description;
+
     /** @type {number} Unix timestamp in milliseconds */
     #time;
+
     /** @type {number} */
     #disasterTypeId;
-    /** @type {string} */
+
+    /** @type {string | null} */
     #disasterTypeName;
-    /** @type {number} */
+
+    /** @type {number | null} */
     #districtId;
-    /** @type {string} */
+
+    /** @type {string | null} */
     #districtName;
-    /** @type {string} */
+
+    /** @type {string | null} */
     #domicile;
+
     /** @type {number} */
     #submissionCount;
+
+    /** @type {number[]} */
+    #submissionIds;
 
     /**
      * @param {number} id
@@ -40,6 +53,7 @@ class ReportListItem extends Model {
      * @param {string | null} districtName
      * @param {string | null} domicile
      * @param {number} submissionCount
+     * @param {number[] | string} submissionIds
      */
     constructor(
         id,
@@ -53,9 +67,11 @@ class ReportListItem extends Model {
         districtId,
         districtName,
         domicile,
-        submissionCount
+        submissionCount,
+        submissionIds
     ) {
         super();
+
         this.#id = id;
         this.#isArchived = isArchived === true || isArchived === 1;
         this.#status = status;
@@ -68,6 +84,9 @@ class ReportListItem extends Model {
         this.#districtName = districtName;
         this.#domicile = domicile;
         this.#submissionCount = submissionCount;
+        this.#submissionIds = typeof submissionIds === "string"
+            ? JSON.parse(submissionIds)
+            : submissionIds ?? [];
     }
 
     get id() { return this.#id; }
@@ -76,12 +95,16 @@ class ReportListItem extends Model {
     get title() { return this.#title; }
     get description() { return this.#description; }
     get time() { return this.#time; }
+
     get disasterTypeId() { return this.#disasterTypeId; }
     get disasterTypeName() { return this.#disasterTypeName; }
+
     get districtId() { return this.#districtId; }
     get districtName() { return this.#districtName; }
     get domicile() { return this.#domicile; }
+
     get submissionCount() { return this.#submissionCount; }
+    get submissionIds() { return this.#submissionIds; }
 }
 
 module.exports = ReportListItem;
