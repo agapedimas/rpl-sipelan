@@ -1,19 +1,16 @@
 <script type="module">
     const component = JSON.parse('<%- JSON.stringify(component) %>');
     const editReportButton = window['editReportButton'] ?? document.createElement("button");
-    const acceptReportButton = window['acceptReportButton'] ?? document.createElement("button");
-    const rejectReportButton = window['rejectReportButton'] ?? document.createElement("button");
-    const verifyReportButtonContainer = acceptReportButton.parentElement ?? document.createElement("div");
+    const logButton = window['logButton'] ?? document.createElement("button");
 
     let activeReport = null;
 
-    function setReportView(report) {
+    async function setReportView(report) {
         if (report == null) {
             if (activeReport)
                 activeReport.isItemActive = false;
             activeReport = null;
             reportViewContent.classList.remove("show");
-            reportViewContent.parentElement.classList.remove("grid");
             return;
         }
 
@@ -30,18 +27,33 @@
 
         assignReportInfo(report);
         submissionOfReportList.refreshSubmissionList(report.id);
+        refreshLogList();
 
         reportViewContent.classList.add("show");
-        reportViewContent.parentElement.classList.add("grid");
         reportViewContent.parentElement.scrollTop = 0;
 
-        if (reportViewActivity == mainActivity) {
+        if (reportViewActivity == mainActivity)
             mainActivity.navigateTo(1);
-        }
-        else {
+        else
             mainActivity.navigateTo(0);
-            secondaryActivity.navigateTo(0);
-        }
+
+        secondaryActivity.navigateTo(0);
+    }
+
+    async function refreshLogList() {
+        const logs = await fetchLogs();
+        assignLatestLogInfo(logs[0]);
+        activeReport.logs = logs;
+        return logs;
+    }
+
+    async function fetchLogs() {
+        let url = new URL(location.origin + "/api/log/report/" + activeReport.id);
+        
+        const response = await fetch(url.href);
+        const responseBody = await response.json();
+        const data = responseBody?.data;
+        return data?.logs || [];
     }
 
     async function assignReportInfo(report) {
@@ -67,24 +79,33 @@
         }
     }
 
+    async function assignLatestLogInfo(log) {
+        if (log == null) {
+            logText.classList.add("hidden");
+        }
+        else {
+            logImage.classList.add("hidden");
+            logImage.src = "";
+            logImage.src = "/api/log/" + log.id + "/picture";
+            logText.classList.remove("hidden");
+            logText.innerText = log.logCategoryName;
+        }
+    }
+
     editReportButton.onclick = async function() {
         await editReportAsync(this, activeReport);
         assignReportInfo(activeReport);
         submissionOfReportList.refreshSubmissionList(activeReport.id);
     }
 
-    acceptReportButton.onclick = async function() {
-        await acceptReportAsync(this, activeReport);
-        assignReportInfo(activeReport);
-        fetchVerificationInfo(activeReport.id).then(assignVerificationInfo);
-    }
-    rejectReportButton.onclick = async function() {
-        await rejectReportAsync(this, activeReport);
-        assignReportInfo(activeReport);
-        fetchVerificationInfo(activeReport.id).then(assignVerificationInfo);
+    logButton.onclick = async function() {
+        setLogView(activeReport.id, activeReport.logs);
     }
 
     reportPicture.addEventListener("load", function() {
+        this.classList.remove("hidden");
+    })
+    logImage.addEventListener("load", function() {
         this.classList.remove("hidden");
     })
 
@@ -92,6 +113,8 @@
     // is currently showing report info
     function matchActiveReportView(report) {
         if (activeReport && activeReport.id == report.id) {
+            if (report.logs == null)
+                report.logs = activeReport.logs;
             activeReport = report;
             activeReport.isItemActive = true;
             assignReportInfo(report);
@@ -100,4 +123,5 @@
 
     window.matchActiveReportView = matchActiveReportView;
     window.setReportView = setReportView;
+    window.refreshLogList = refreshLogList;
 </script>

@@ -1,4 +1,3 @@
-
 -- For report list
 CREATE OR REPLACE VIEW ReportListItem AS
 WITH

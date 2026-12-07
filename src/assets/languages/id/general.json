@@ -25,6 +25,8 @@
     "archived": "Diarsipkan",
     "archive": "Arsipkan",
     "unarchive": "Batal Arsip",
+    "preview": "Pratinjau",
+    "view": "Lihat",
 
     "errors": {
         "page_not_found": {

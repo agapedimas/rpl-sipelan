@@ -2,17 +2,18 @@ const Database = require("../database");
 const SqlUtil = require("../utils/sql.util");
 
 const Log = require("../models/log.model");
+const LogListItem = require("../models/logListItem.model");
 
 /**
- * @returns { Promise<Array<Log>> }
+ * @returns { Promise<Array<LogListItem>> }
  */
 async function findAll() {
     const queryResult = 
         await Database.doQuery(`
-            SELECT * FROM Log 
+            SELECT * FROM LogListItem 
             ORDER BY time DESC`
         );
-    const dataResults = SqlUtil.convertRowToClass(queryResult.rows, Log);
+    const dataResults = SqlUtil.convertRowToClass(queryResult.rows, LogListItem);
     return dataResults || [];
 }
 
@@ -32,46 +33,46 @@ async function findByLogId(logId) {
 
 /**
  * @param { typeof Log.prototype.reporterId } reporterId
- * @returns { Promise<Log?> }
+ * @returns { Promise<LogListItem?> }
  */
 async function findAllByReporterId(reporterId) {
     const queryResult = 
         await Database.doQuery(
-            `SELECT * FROM Log WHERE reporterId = ?
+            `SELECT * FROM LogListItem WHERE reporterId = ?
             ORDER BY time DESC`,
             reporterId
         );
-    const dataResults = SqlUtil.convertRowToClass(queryResult.rows, Log);
+    const dataResults = SqlUtil.convertRowToClass(queryResult.rows, LogListItem);
     return dataResults || [];
 }
 
 /**
  * @param { typeof Log.prototype.logCategoryId } logCategoryId
- * @returns { Promise<Log?> }
+ * @returns { Promise<LogListItem?> }
  */
 async function findAllByLogCategoryId(logCategoryId) {
     const queryResult = 
         await Database.doQuery(
-            `SELECT * FROM Log WHERE logCategoryId = ?
+            `SELECT * FROM LogListItem WHERE logCategoryId = ?
             ORDER BY time DESC`,
             logCategoryId
         );
-    const dataResults = SqlUtil.convertRowToClass(queryResult.rows, Log);
+    const dataResults = SqlUtil.convertRowToClass(queryResult.rows, LogListItem);
     return dataResults || [];
 }
 
 /**
  * @param { typeof Log.prototype.reportId } reportId
- * @returns { Promise<Log?> }
+ * @returns { Promise<LogListItem?> }
  */
 async function findAllByReportId(reportId) {
     const queryResult = 
         await Database.doQuery(
-            `SELECT * FROM Log WHERE reportId = ?
+            `SELECT * FROM LogListItem WHERE reportId = ?
             ORDER BY time DESC`,
             reportId
         );
-    const dataResults = SqlUtil.convertRowToClass(queryResult.rows, Log);
+    const dataResults = SqlUtil.convertRowToClass(queryResult.rows, LogListItem);
     return dataResults || [];
 }
 

@@ -34,14 +34,14 @@
         }) 
     %>
 </section>
-<section id="reportTrackRecordViewSection">
+<section id="logViewSection">
     <%- 
-        // include('/layouts/partials/components/log-view/body', {
-        //     component: {
-        //         id: "reportTrackRecordView",
-        //         role: "officer"
-        //     }
-        // }) 
+        include('/layouts/partials/components/log-view/body', {
+            component: {
+                id: "reportTrackRecordView",
+                role: "officer"
+            }
+        }) 
     %>
 </section>
 
@@ -52,7 +52,7 @@
         reportList.setItemClickAction(function(reportData) {
             setReportView(reportData);
         });
-        setSectionAsSecondActivity(reportViewSection);
+        setSectionAsSecondActivity(reportViewSection, logViewSection);
     });
 
     addReportButton.onclick = async function() {
@@ -60,3 +60,14 @@
         reportList.refreshList();
     }
 </script>
+<% if (typeof report !== "undefined" && report) { %>
+    <script id="report-data" type="application/json"><%- JSON.stringify(report).replace(/</g, "\\u003c") %></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const reportData = JSON.parse(
+                document.getElementById("report-data").textContent
+            );
+            setReportView(reportData);
+        });
+    </script>
+<% } %>

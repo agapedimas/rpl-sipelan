@@ -1,0 +1,243 @@
+<script type="module">
+    let activeReportId = null;
+    let activeLogCategory = null;
+    let addLogCallback = null;
+
+    const addLogPopover = document.getElementById("addLogPopover");
+    const addLogPictureImage = document.getElementById("addLogPictureImage");
+    const addLogPictureContainer = document.getElementById("addLogPictureContainer");
+    const addLogCategoryInput = document.getElementById("addLogCategoryInput");
+    const addLogValueInput = document.getElementById("addLogValueInput");
+    const addLogTimeInput = document.getElementById("addLogTimeInput");
+    const submitAddLogButton = document.getElementById("submitAddLogButton");
+    const cancelAddLogButton = document.getElementById("cancelAddLogButton");
+
+    const logCategoriesMap = new Map();
+
+    document.addEventListener("DOMContentLoaded", async function() {
+        const logCategories = await fetchLogCategories();
+        for (const logCategory of logCategories)
+            logCategoriesMap.set(logCategory.id, logCategory)
+        resetAndAppendLogCategoryItems(addLogCategoryInput, logCategories);
+    })
+
+    const addLogForm = new PopOverForm(
+        [
+            new Field(addLogCategoryInput),
+            // new Field(addLogValueInput),
+            new Field(addLogTimeInput)
+        ],
+        submitAddLogButton,
+        cancelAddLogButton,
+        addLogPopover
+    );
+
+    let addLogFormData = new FormData();
+
+    addLogPictureContainer.onclick = function() {
+        const fileInput = document.createElement("input");
+        fileInput.classList.add("hidden");
+        fileInput.type = "file";
+        fileInput.accept = ".png, .jpg, .jpeg, .webp";
+        fileInput.onchange = function() {
+            // Reset form each input's value changes
+            addLogFormData.delete("file");
+            const files = Array.from(this.files);
+
+            if (files.length == 0)
+                return;
+
+            if (files[0].size > 3000000)
+                return Components.Notification.Send({ 
+                    Id: "avatar_failed", 
+                    Title: "<%= language('profile.profile_picture.change.errors.title') %>", 
+                    Message: "<%= language('profile.profile_picture.change.errors.TOO_BIG') %>", 
+                    Icon: "\ufe64", 
+                    Buttons: [{Text: "<%= language('general.ok') %>"}] 
+                });
+                
+            addLogFormData.set("file", files[0]);
+            addLogPictureImage.src = URL.createObjectURL(files[0]);
+            setLogPreview("image", addLogPictureImage.src);
+            fileInput.remove();
+        }
+        this.parentNode.append(fileInput);
+        fileInput.click();
+    }
+
+    submitAddLogButton.onaction = function() {
+        return new Promise(async function(resolve) {
+            let isSuccess = await submitAddLog();
+
+            if (isSuccess === false)
+                return resolve(false);
+            
+            addLogCallback();
+            return resolve(true);
+        })
+    }
+
+    async function submitAddLog() {
+        try {
+            const submitRequest = 
+                await fetch("/api/log/report/" + activeReportId, {
+                    method: "POST",
+                    body: addLogFormData
+                });
+
+            const responseBody = await submitRequest.json();
+            const data = responseBody?.data;
+
+            if (submitRequest.ok) {
+                return true;
+            }
+            else {
+                throw new Error(
+                    responseBody.message, { 
+                        cause: { 
+                            details: submitRequest.status 
+                        }
+                    }
+                );
+            }
+        }
+        catch (error) {
+            Components.Notification.Send({ 
+                Id: "add_log-category_failed", 
+                Title: "<%= language('profile.errors.title') %>", 
+                Message: error.message || "<%= language('profile.errors.UNKNOWN') %>".format(error.cause.details), 
+                Icon: "\ufe64", 
+                Buttons: [{Text: "<%= language('general.ok') %>"}] 
+            }); 
+
+            return false;
+        }
+    }
+
+    async function addLogAsync(reportId, element) {
+        return new Promise(function(resolve) {
+            addLogCallback = function() {
+                resolve();
+                addLogPopover.close();
+            }
+            activeReportId = reportId;
+            activeLogCategory = null;
+
+            const now = new Date();
+            now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+            addLogTimeInput.value = now.toISOString().slice(0, 16);
+            addLogCategoryInput.value = "";
+            
+            setLogValueInputToNone();
+            setLogPreview("name", null);
+            setLogPreview("value", null);
+            setLogPreview("time", Date.now());
+            setLogPreview("image", null);
+            
+            addLogFormData = new FormData();
+            addLogFormData.set("time", new Date().getTime());
+            addLogCategoryInput.onchange = function() {
+                addLogFormData.set("logCategoryId", this.value);
+                activeLogCategory = logCategoriesMap.get(Number(this.value));
+                if (activeLogCategory == null) {
+                    setLogValueInputToNone();
+                }
+                else {
+                    setLogPreview("name", activeLogCategory.name);
+                    if (activeLogCategory.type == "string") setLogValueInputToString();
+                    if (activeLogCategory.type == "number") setLogValueInputToNumber();
+                    if (activeLogCategory.type == "boolean") setLogValueInputToBoolean();
+                    setLogPreview("value", null);
+                }
+            }
+            addLogValueStringInput.oninput =
+            addLogValueNumberInput.oninput = function() {
+                addLogFormData.set("value", this.value);
+                setLogPreview("value", this.value);
+            }
+            addLogValueBooleanInput.oninput = function() {
+                addLogFormData.set("value", this.checked);
+                setLogPreview("value", this.checked);
+            }
+            addLogTimeInput.oninput = function() {
+                const unixTime = new Date(this.value).getTime();
+                addLogFormData.set("time", unixTime);
+                setLogPreview("time", unixTime);
+            }
+
+            addLogPopover.open(element);
+        })
+    }
+
+    function setLogValueInputToString() {
+        addLogValueStringInput.classList.remove("hidden");
+        addLogValueNumberInput.classList.add("hidden");
+        addLogValueBooleanInput.classList.add("hidden");
+        addLogValueStringInput.value = "";
+    }
+    function setLogValueInputToNumber() {
+        addLogValueStringInput.classList.add("hidden");
+        addLogValueNumberInput.classList.remove("hidden");
+        addLogValueBooleanInput.classList.add("hidden");
+        addLogValueNumberInput.value = "";
+    }
+    function setLogValueInputToBoolean() {
+        addLogValueStringInput.classList.add("hidden");
+        addLogValueNumberInput.classList.add("hidden");
+        addLogValueBooleanInput.classList.remove("hidden");
+        addLogValueBooleanInput.checked = false;
+    }
+    function setLogValueInputToNone() {
+        addLogValueStringInput.classList.add("hidden");
+        addLogValueNumberInput.classList.add("hidden");
+        addLogValueBooleanInput.classList.add("hidden");
+    }
+
+    function setLogPreview(attribute, value) {
+        if (attribute == "name") {
+            addLogPreviewName.innerText = value;
+        }
+        if (attribute == "time") {
+            addLogPreviewTime.innerText = Formatter.Time(value);
+        }
+        if (attribute == "value") {
+            if (activeLogCategory && value) {
+                if (activeLogCategory.unit.includes("_")) {
+                    addLogPreviewValue.innerText = activeLogCategory.unit.replace("_", value);
+                }
+                else {
+                    addLogPreviewValue.innerText = value + " " + activeLogCategory.unit;
+                }
+            }
+            else {
+                addLogPreviewValue.innerText = value;
+            }
+        }
+        if (attribute == "image") {
+            addLogPreviewImage.src = value ?? "";
+        }
+    }
+
+    async function fetchLogCategories() {
+        let url = new URL(location.origin + "/api/log-category");
+        const response = await fetch(url.href);
+        const responseBody = await response.json();
+        const data = responseBody?.data;
+        return data?.logCategories || [];
+    }
+
+    function resetAndAppendLogCategoryItems(selectElement, itemsData) {
+        // Reset items
+        selectElement.options.length = 0;
+        // Default element
+        const optionElement = new Option("<%= language('general.choose_ellipsis') %>", "");
+        selectElement.append(optionElement);
+        // Append items
+        for (const itemData of itemsData || []) {
+            const optionElement = new Option(itemData.name, itemData.id);
+            selectElement.append(optionElement);
+        }
+    }
+
+    window.addLogAsync = addLogAsync;
+</script>

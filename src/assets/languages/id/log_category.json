@@ -4,7 +4,10 @@
         "title": "Nama"
     },
     "type": {
-        "title": "Tipe Data"
+        "title": "Tipe Data",
+        "number": "Angka",
+        "string": "Kalimat",
+        "boolean": "Ya/Tidak"
     },
     "unit": {
         "title": "Unit"

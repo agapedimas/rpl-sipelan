@@ -113,6 +113,20 @@ async function getSubmissionIds(reportId) {
     const submissionIds = dataResults.map(o => o.submissionId);
     return submissionIds;
 }
+/**
+ * Get district ID from a single report.
+ * @param { typeof Report.prototype.id } reportId 
+ * @returns { Promise<typeof Report.prototype.districtId> }
+ */
+async function getDistrictId(reportId) {
+    const queryResult = 
+        await Database.doQuery(`
+            SELECT districtId
+            FROM ReportView
+            WHERE id = ?
+        `, [reportId]);
+    return queryResult.rows?.at(0)?.districtId;
+}
 
 // ===================== CREATE QUERIES ============================
 
@@ -266,6 +280,7 @@ module.exports = {
     findAllByDistrictId, findAllByStatus, findAllByDisasterTypeId, 
     findByReportId, findBySubmissionId,
     getSubmissionIds,
+    getDistrictId,
     add,
     setSubmissionToBePartOfReport,
     updateIsArchived,

@@ -51,6 +51,14 @@ async function findAll() {
 async function findById(categoryId) {
     return await LogCategoryRepository.findById(categoryId);
 }
+/**
+ * @param { typeof LogCategory.prototype.id } logCategoryId 
+ * @returns { Promise<boolean> }
+ */
+async function doesLogCategoryExist(logCategoryId) {
+    const logCategory = await LogCategoryRepository.findById(logCategoryId);
+    return logCategory !== null;
+}
 
 /**
  * @param { typeof LogCategory.prototype.name } name
@@ -136,6 +144,7 @@ async function remove(categoryId) {
 
 module.exports = {
     findAll, findById,
+    doesLogCategoryExist,
     add,
     updateInfo,
     remove,

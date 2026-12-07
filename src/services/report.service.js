@@ -117,6 +117,7 @@ async function doesReportExist(reportId) {
     const report = await ReportRepository.findByReportId(reportId);
     return report !== null;
 }
+
 /**
  * Get submission list from a single report.
  * @param { typeof Report.prototype.id } reportId 
@@ -125,6 +126,16 @@ async function doesReportExist(reportId) {
 async function getSubmissionIds(reportId) {
     const submissionIds = await ReportRepository.getSubmissionIds(reportId);
     return submissionIds;
+}
+
+/**
+ * Get district ID from a single report.
+ * @param { typeof Report.prototype.id } reportId 
+ * @returns { Promise<typeof Report.prototype.districtId?> }
+ */
+async function getDistrictId(reportId) {
+    const districtId = await ReportRepository.getDistrictId(reportId);
+    return districtId;
 }
 
 /**
@@ -169,6 +180,7 @@ module.exports = {
     findByReportId, findBySubmissionId,
     doesReportExist,
     getSubmissionIds,
+    getDistrictId,
     add,
     setSubmissionToBePartOfReport,
     updateIsArchived,

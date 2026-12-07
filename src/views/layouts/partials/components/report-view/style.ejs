@@ -58,10 +58,18 @@
                     }
                 }
             }
-            #reportDetailsSection .list .stack#reportTrackRecordButton {
+            #reportDetailsSection .list .stack#logButton {
                 grid-auto-flow: column;
                 grid-auto-columns: max-content auto max-content;
                 gap: 0;
+
+                &:has(img.hidden) {
+                    grid-auto-columns: auto max-content;
+
+                    .vertical {
+                        margin: 0
+                    }
+                }
 
                 img {
                     width: 40px;
@@ -69,12 +77,17 @@
                     border-radius: 5px;
                     object-fit: cover;
                 }
-                .title {
-                    color: var(--foreground-description);
-                    font-size: 0.9em;
-                    font-weight: 600;
-                    text-transform: uppercase;
-                    letter-spacing: 0.025em;
+                .vertical {
+                    display: grid;
+                    gap: 0.15em;
+                    
+                    .title {
+                        color: var(--foreground-description);
+                        font-size: 0.8em;
+                        font-weight: 600;
+                        text-transform: uppercase;
+                        letter-spacing: 0.025em;
+                    }
                 }
             }
 
