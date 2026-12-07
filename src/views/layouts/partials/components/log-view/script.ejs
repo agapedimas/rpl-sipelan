@@ -48,7 +48,6 @@
         // Append items
         for (const itemData of itemsData || []) {
             const itemElement = renderItem(itemData);
-            itemElement.onclick = onitemclick.bind(itemElement, itemData);
 
             // Add to daily list
             const listElement = getList(sectionElement, itemData.time);
@@ -85,7 +84,6 @@
     function renderItem(itemData) {
         const imageElement = document.createElement("img");
         imageElement.src = "/api/log/" + itemData.id + "/picture";
-        imageElement.onerror = o => imageElement.src = "";
 
         const timeElement = document.createElement("span");
         timeElement.classList.add("time");
@@ -119,18 +117,102 @@
         itemContainer.classList.add("stack");
         itemContainer.append(imageElement);
         itemContainer.append(textGroupElement);
+
+        let isImageAvailable = false;
+        imageElement.onload = function() {
+            isImageAvailable = true;
+            itemContainer.classList.add("clickable");
+            itemContainer.onclick = o => viewPictureAsync(imageElement.src, imageElement);
+        }
+        imageElement.onerror = o => imageElement.src = "";
+
+        if (component.role === "officer" || component.role === "volunteer") {
+            itemContainer.oncontextmenu = function(event) {
+                Components.ContextMenu.Open(
+                    [
+                        {
+                            "Title": "<%= language('general.view') %>",
+                            "Icon": "f1e2",
+                            "Show": isImageAvailable,
+                            "Action": o => itemContainer.click()
+                        },
+                        {
+                            "Title": "<%= language('general.delete') %>",
+                            "Icon": "fd3c",
+                            "Type": "Critical",
+                            "Action": o => openDeleteDialog(itemData.id)
+                        }
+                    ], 
+                this, event);
+
+            }
+        }
         
         return itemContainer;
-    }
-
-    function onitemclick(itemData) {
-        
     }
 
     addLogButton.onclick = async function() {
         await addLogAsync(activeReportId, this);
         const logs = await refreshLogList();
         resetAndAppendItems(logListSection, logs);
+    }
+
+    function openDeleteDialog(logId) {
+        Components.ActionSheet.Open({
+            Title: "<%= language('log.delete_dialog.confirmation.title') %>",
+            Description: "<%= language('log.delete_dialog.confirmation.description') %>",
+            Actions: [
+                { 
+                    Title: "<%= language('general.delete') %>", 
+                    Type: "Options.Critical", 
+                    Action: async function() {
+                        const isSuccess = await deleteLog(logId);
+                        if (isSuccess) {
+                            const logs = await refreshLogList();
+                            resetAndAppendItems(logListSection, logs);
+                        }
+                    }
+                },
+                { 
+                    Title: "<%= language('general.cancel') %>", 
+                    Type: "Footer"
+                }
+            ]
+        });
+    }
+
+    async function deleteLog(logId) {
+        try {
+            const url = "/api/log/" + logId;
+            const submitRequest = await fetch(url, { method: "DELETE" });
+
+            const responseBody = await submitRequest.json();
+            const data = responseBody?.data;
+
+            if (submitRequest.ok) {
+                return true;
+            }
+            else {
+                throw new Error(
+                    responseBody.message, { 
+                        cause: { 
+                            details: submitRequest.status 
+                        }
+                    }
+                );
+            }
+        }
+        catch (error) {
+            Components.Notification.Send({ 
+                Id: "delete_log_failed", 
+                Title: "<%= language('profile.errors.title') %>", 
+                Message: error.message || "<%= language('profile.errors.UNKNOWN') %>".format(error.cause.details), 
+                Icon: "\ufe64", 
+                Buttons: [{Text: "<%= language('general.ok') %>"}] 
+            }); 
+
+            return false;
+        }    
     }
 
     window.setLogView = setLogView;

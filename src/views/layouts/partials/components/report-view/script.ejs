@@ -60,6 +60,7 @@
         reportPicture.classList.add("hidden");
         reportPicture.src = "";
         reportPicture.src = "/api/report/" + report.id + "/picture";
+        reportPicture.onclick = o => viewPictureAsync(reportPicture.src, reportPicture);
         reportViewSection.name = report.title;
         reportDescription.innerText = report.description;
         reportDateText.innerText = Formatter.Date(report.time);

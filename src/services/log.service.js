@@ -41,20 +41,10 @@ async function add(reportId, reporterId, logCategoryId, value, time, pictureBuff
 
     const logTime = time || Date.now();
 
-    let processedPicture = null;
-    if (pictureBuffer) {
-        processedPicture = await ImageUtil.resizeBuffer(
-            pictureBuffer, {
-                width: 1024, height: 1024,
-                horizontalAlignment: "center", verticalAlignment: "center"
-            }
-        );
-    }
-
     const logId = await LogRepository.add(
         value,
         logTime,
-        processedPicture,
+        pictureBuffer,
         reporterId,
         logCategoryId,
         reportId

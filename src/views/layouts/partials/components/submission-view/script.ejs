@@ -46,6 +46,7 @@
         submissionPicture.classList.add("hidden");
         submissionPicture.src = "";
         submissionPicture.src = "/api/submission/" + submission.id + "/picture";
+        submissionPicture.onclick = o => viewPictureAsync(submissionPicture.src, submissionPicture);
         submissionViewSection.name = submission.disasterTypeName;
         submissionDescription.innerText = submission.description;
         if (component.role === "officer" || component.role === "volunteer") {

@@ -127,6 +127,7 @@
             now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
             addLogTimeInput.value = now.toISOString().slice(0, 16);
             addLogCategoryInput.value = "";
+            addLogPictureImage.src = "";
             
             setLogValueInputToNone();
             setLogPreview("name", null);
