@@ -10,14 +10,44 @@
             text-align-last: left;
         }
 
-        label {
+        label:has(select) {
             opacity: 1;
         }
-        label:hover {
+        label:has(select):hover {
             opacity: 0.6;
         }
-        label:active {
+        label:has(select):active {
             opacity: 0.45;
+        }
+
+        .preview {
+            padding: 0.7em 0.75em;
+            grid-auto-columns: auto;
+            align-items: start;
+            gap: 0.75em;
+
+            .text-group {
+                display: grid;
+                grid-auto-flow: row;
+    
+                .header {
+                    display: grid;
+                    grid-auto-flow: column;
+                    grid-auto-columns: auto max-content;
+                    align-items: baseline;
+                    gap: 0.35em;
+    
+                    .time {
+                        font-size: 0.9em;
+                        font-weight: 500;
+                        color: var(--foreground-description);
+                    }
+                }
+    
+                .value {
+                    color: var(--foreground-description);
+                }
+            }
         }
     }
 </style>

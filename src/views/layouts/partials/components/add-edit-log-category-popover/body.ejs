@@ -13,7 +13,7 @@
             </div>
         </div>
         <div class="content">
-            <div class="list form">
+            <div class="list form" ad-footer="<%= language('log_category.unit.tips') %>">
                 <div class="stack">
                     <span><%= language('log_category.name.title') %></span>
                     <input id="<%= component.type %>NameInput" type="text" class="plain"/>
@@ -30,6 +30,17 @@
                 <div class="stack">
                     <span><%= language('log_category.unit.title') %></span>
                     <input id="<%= component.type %>UnitInput" type="text" class="plain"/>
+                </div>
+            </div>
+            <div class="list" ad-header="<%= language('general.preview') %>">
+                <div class="preview stack" id="<%= component.type %>LogCategoryPreview">
+                    <div class="text-group">
+                        <div class="header">
+                            <span class="name" id="<%= component.type %>LogCategoryPreviewName"></span>
+                            <span class="time" id="<%= component.type %>LogCategoryPreviewTime"></span>
+                        </div>
+                        <span class="value" id="<%= component.type %>LogCategoryPreviewValue"></span>
+                    </div>
                 </div>
             </div>
         </div>

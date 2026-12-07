@@ -12,6 +12,9 @@ Routes.getMapping("/admin",
 Routes.getMapping("/officer",
     DashboardMiddleware.redirectToDefaultRoleDashboardPage
 );
+Routes.getMapping("/volunteer",
+    DashboardMiddleware.redirectToDefaultRoleDashboardPage
+);
 Routes.getMapping("/citizen",
     DashboardMiddleware.redirectToDefaultRoleDashboardPage
 );

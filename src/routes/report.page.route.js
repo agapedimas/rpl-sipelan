@@ -9,6 +9,11 @@ Routes.getMapping("/reports",
     AccountMiddleware.assignAccountInfo,
     PageController.sendRenderedPage("reports", "citizen")
 );
+Routes.getMapping("/reports/:reportId",
+    AccountMiddleware.assignAccountInfo,
+    ReportMiddleware.assignReportInfo,
+    PageController.sendRenderedPage("reports", "citizen")
+);
 Routes.getMapping("/officer/reports",
     MainMiddleware.viewAsOfficer,
     AccountMiddleware.assignAccountInfo,
@@ -23,5 +28,11 @@ Routes.getMapping("/officer/reports/:reportId",
 Routes.getMapping("/volunteer/reports",
     MainMiddleware.viewAsVolunteer,
     AccountMiddleware.assignAccountInfo,
+    PageController.sendRenderedPage("reports", "volunteer")
+);
+Routes.getMapping("/volunteer/reports/:reportId",
+    MainMiddleware.viewAsVolunteer,
+    AccountMiddleware.assignAccountInfo,
+    ReportMiddleware.assignReportInfo,
     PageController.sendRenderedPage("reports", "volunteer")
 );

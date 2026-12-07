@@ -10,7 +10,8 @@
         "boolean": "Ya/Tidak"
     },
     "unit": {
-        "title": "Unit"
+        "title": "Unit",
+        "tips": "Beri tanda _ sehingga nanti dapat diisi dengan suatu nilai nantinya."
     },
 
     "add_dialog": {

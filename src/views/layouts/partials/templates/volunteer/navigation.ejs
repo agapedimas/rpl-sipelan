@@ -1,0 +1,31 @@
+<section class="desktop">
+	<div class="navigation">
+		<a ad-goto="/volunteer/reports">
+			<span class='icon'>&#xf0d7;</span>
+			<span><%= language('report.title') %></span>
+		</a>
+		<a ad-goto="/volunteer/submissions">
+			<span class='icon'>&#xfcd6;</span>
+			<span><%= language('submission.title') %></span>
+		</a>
+	</div> 
+	<div class="footer">
+		<a ad-goto="/volunteer/profile">
+			<img class='icon' ad-goto="/profile" src="/pp/<%= data.account?.id || 'default' %>"/>
+			<span><%= data.account?.name || language('auth.signin.title') %></span>
+		</a>
+	</div>
+</section>
+
+<section class="mobile">
+	<span class="navigation">
+		<a ad-goto="/volunteer/reports">
+			<span class='icon'>&#xf0d6;</span>
+			<span><%= language('report.title') %></span>
+		</a>
+		<a ad-goto="/volunteer/submissions">
+			<span class='icon'>&#xfcd5;</span>
+			<span><%= language('submission.title') %></span>
+		</a>
+	</span> 
+</section>

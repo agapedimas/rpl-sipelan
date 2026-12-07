@@ -8,14 +8,17 @@
     const addEditNameInput = document.getElementById("<%= component.type %>NameInput");
     const addEditTypeInput = document.getElementById("<%= component.type %>TypeInput");
     const addEditUnitInput = document.getElementById("<%= component.type %>UnitInput");
+    const addEditLogCategoryPreviewName = document.getElementById("<%= component.type %>LogCategoryPreviewName");
+    const addEditLogCategoryPreviewTitle = document.getElementById("<%= component.type %>LogCategoryPreviewTitle");
+    const addEditLogCategoryPreviewTime = document.getElementById("<%= component.type %>LogCategoryPreviewTime");
+    const addEditLogCategoryPreviewValue = document.getElementById("<%= component.type %>LogCategoryPreviewValue");
     const submitAddEditLogCategoryButton = document.getElementById("submit<%= component.type %>LogCategoryButton");
     const cancelAddEditLogCategoryButton = document.getElementById("cancel<%= component.type %>LogCategoryButton");
 
     const addEditLogCategoryForm = new PopOverForm(
         [
             new Field(addEditNameInput),
-            new Field(addEditTypeInput),
-            new Field(addEditUnitInput)
+            new Field(addEditTypeInput)
         ],
         submitAddEditLogCategoryButton,
         cancelAddEditLogCategoryButton,
@@ -134,16 +137,22 @@
             addEditNameInput.value = "";
             addEditTypeInput.value = "";
             addEditUnitInput.value = "";
+            setLogPreview("name", "");
+            setLogPreview("type", "");
+            setLogPreview("unit", "");
             
             addEditLogCategoryFormData = new FormData();
             addEditNameInput.oninput = function() {
                 addEditLogCategoryFormData.set("name", this.value);
+                setLogPreview("name", this.value);
             }
             addEditTypeInput.onchange = function() {
                 addEditLogCategoryFormData.set("type", this.value);
+                setLogPreview("type", this.value);
             }
             addEditUnitInput.oninput = function() {
                 addEditLogCategoryFormData.set("unit", this.value);
+                setLogPreview("unit", this.value);
             }
 
             addEditLogCategoryPopover.open(element);
@@ -159,20 +168,55 @@
             addEditNameInput.value = logCategory.name;
             addEditTypeInput.value = logCategory.type;
             addEditUnitInput.value = logCategory.unit;
+            setLogPreview("name", logCategory.name);
+            setLogPreview("type", logCategory.type);
+            setLogPreview("unit", logCategory.unit);
             
             addEditLogCategoryFormData = new FormData();
             addEditNameInput.oninput = function() {
                 addEditLogCategoryFormData.set("name", this.value);
+                setLogPreview("name", this.value);
             }
             addEditTypeInput.onchange = function() {
                 addEditLogCategoryFormData.set("type", this.value);
+                setLogPreview("type", this.value);
             }
             addEditUnitInput.oninput = function() {
                 addEditLogCategoryFormData.set("unit", this.value);
+                setLogPreview("unit", this.value);
             }
 
             addEditLogCategoryPopover.open(element);
         })
+    }
+    
+    let sampleValue = "";
+    const sampleLog = {
+        time: Date.now(),
+        name: "",
+        type: "",
+        unit: ""
+    }
+
+    function setLogPreview(attribute, value) {
+        sampleLog.time = Date.now();
+        if (attribute == "name")
+            sampleLog.name = value ?? "";
+        if (attribute == "unit")
+            sampleLog.unit = value ?? "";
+        if (attribute == "type")
+            sampleLog.type = value ?? "";
+        
+        if (value == "boolean") sampleValue = "Ya";
+        else if (value == "number") sampleValue = "1025";
+        else if (value == "string") sampleValue = "5 ambulans, 2 makanan, dan 1 roti";
+
+        addEditLogCategoryPreviewTime.innerText = Formatter.Time(sampleLog.time);
+        addEditLogCategoryPreviewName.innerText = sampleLog.name;
+        if (sampleLog.unit.includes("_"))
+            addEditLogCategoryPreviewValue.innerText = sampleLog.unit.replace("_", sampleValue);
+        else
+            addEditLogCategoryPreviewValue.innerText = sampleValue + " " + sampleLog.unit;
     }
 
     if (component.type === "add") {

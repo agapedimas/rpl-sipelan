@@ -14,7 +14,7 @@
     }
 
     async function fetchReports() {
-        let url = new URL(location.origin + "/api/report?districtId=<%= account.districtId %>");
+        let url = new URL(location.origin + "/api/report<%= component.role === 'officer' || component.role === 'volunteer' ?  '?districtId=' + account.districtId : '' %>");
 
         if (filterByQuery !== null)
             url.searchParams.append("query", filterByQuery);

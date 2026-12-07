@@ -1,7 +1,7 @@
 <div class="header cascaded">
     <span class="title"><%= language('log.title') %></span>
     <div class="buttons">
-        <% if (component.role === "officer") { %> 
+        <% if (component.role === "officer" || component.role === "volunteer") { %> 
             <button id="addLogButton"><%= language('general.add') %></button>
         <% } %>
     </div>

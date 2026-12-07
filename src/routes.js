@@ -26,6 +26,7 @@ async function initialize() {
     require("./routes/authentication.route");
     require("./routes/dashboard.route");
     require("./routes/account.route");
+    require("./routes/account.page.route");
     require("./routes/province.route");
     require("./routes/city.route");
     require("./routes/district.route");
