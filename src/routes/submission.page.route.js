@@ -14,3 +14,8 @@ Routes.getMapping("/officer/submissions",
     AccountMiddleware.assignAccountInfo,
     PageController.sendRenderedPage("submissions", "officer")
 );
+Routes.getMapping("/volunteer/submissions",
+    MainMiddleware.viewAsVolunteer,
+    AccountMiddleware.assignAccountInfo,
+    PageController.sendRenderedPage("submissions", "volunteer")
+);

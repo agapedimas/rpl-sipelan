@@ -2,7 +2,6 @@ const ResponseUtil = require("../utils/response.util");
 const ValidatorUtil = require("../utils/validator.util");
 
 const SubmissionService = require("../services/submission.service");
-const ReportService = require("../services/report.service");
 const DistrictService = require("../services/district.service");
 const DisasterTypeService = require("../services/disasterType.service");
 
@@ -29,6 +28,24 @@ async function findAllByDistrictId(req, res) {
 }
 
 /** @type {import("express").RequestHandler} */
+async function findAllByReportId(req, res) {
+    const { reportId } = req.params;
+
+    const submissions = await SubmissionService.findAllByReportId(reportId);
+
+    return ResponseUtil.sendApiResponse(res, 200, null, { submissions: submissions });
+}
+
+/** @type {import("express").RequestHandler} */
+async function findAllForConsolidationByDistrictIdAndDisasterTypeId(req, res) {
+    const { districtId, disasterTypeId } = req.query;
+
+    const submissions = await SubmissionService.findAllForConsolidationByDistrictIdAndDisasterTypeId(districtId, disasterTypeId);
+
+    return ResponseUtil.sendApiResponse(res, 200, null, { submissions: submissions });
+}
+
+/** @type {import("express").RequestHandler} */
 async function findBySubmissionId(req, res) {
     const { submissionId } = req.params;
 
@@ -43,13 +60,6 @@ async function findBySubmissionId(req, res) {
 }
 
 /** @type {import("express").RequestHandler} */
-async function getReport(req, res) {
-    const { submissionId } = req.params;
-    const report = await ReportService.findBySubmissionId(submissionId);
-    return ResponseUtil.sendApiResponse(res, 200, null, { report });
-}
-
-/** @type {import("express").RequestHandler} */
 async function getPicture(req, res) {
     const { submissionId } = req.params;
 
@@ -57,8 +67,6 @@ async function getPicture(req, res) {
 
     if (pictureBuffer != null) {
         res.header("Content-Type", "image/png");
-        res.header("Cache-Control", "private, max-age=86400");
-
         return ResponseUtil.sendBufferResponse(res, pictureBuffer);
     }
     else {
@@ -250,8 +258,9 @@ async function removePicture(req, res) {
 module.exports = {
     findAllByCitizenId,
     findAllByDistrictId,
+    findAllByReportId,
+    findAllForConsolidationByDistrictIdAndDisasterTypeId,
     findBySubmissionId,
-    getReport,
     getPicture,
     add,
     updateInfo,

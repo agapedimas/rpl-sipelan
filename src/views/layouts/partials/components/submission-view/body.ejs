@@ -56,6 +56,12 @@
                 <span id="verificationReasonText"></span>
             </div>
         </div>
+        <% if (component.role === "officer" || component.role === "volunteer") { %> 
+                <div class="actions">
+                    <button id="acceptSubmissionButton"><%= language('submission.verify.accept') %></button>
+                    <button id="rejectSubmissionButton"><%= language('submission.verify.reject') %></button>
+                </div>
+        <% } %>
     </section>
     <section id="submissionOfficialReportSection" ad-header="<%= language('report.title') %>">
         <div class="list">
@@ -84,6 +90,13 @@
             component: {
                 type: "edit"
             }
+        }) 
+    %>
+<% } %>
+<% if (component.role === "officer" || component.role === "volunteer") { %> 
+    <%- 
+        include('/layouts/partials/components/verify-submission-popover/body', { 
+            component: {}
         }) 
     %>
 <% } %>

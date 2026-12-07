@@ -16,6 +16,10 @@ Routes.getMapping("/api/submission/my",
     SubmissionController.findAllByCitizenId
 );
 
+Routes.getMapping("/api/submission/consolidate",
+    MainMiddleware.accessAsOfficer,
+    SubmissionController.findAllForConsolidationByDistrictIdAndDisasterTypeId
+);
 
 Routes.getMapping("/api/submission/:submissionId/picture",
     MainMiddleware.accessAsCitizenOrVolunteerOrOfficer,
@@ -27,12 +31,6 @@ Routes.getMapping("/api/submission/:submissionId",
     MainMiddleware.accessAsCitizenOrVolunteerOrOfficer,
     SubmissionMiddleware.checkSubmissionAccess,
     SubmissionController.findBySubmissionId
-);
-
-Routes.getMapping("/api/submission/:submissionId/report",
-    MainMiddleware.accessAsCitizenOrVolunteerOrOfficer,
-    SubmissionMiddleware.checkSubmissionAccess,
-    SubmissionController.getReport
 );
 
 // Add Submission

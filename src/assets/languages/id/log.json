@@ -1,7 +1,15 @@
 {
-    "title": "Catatan Penanganan",
-    "value": "Nilai",
-    "time": "Waktu",
-    "picture": "Foto",
-    "reporter": "Pelapor"
+    "title": "Rekam Jejak",
+    "value": {
+        "title": "Nilai"
+    },
+    "time": {
+        "title": "Waktu"
+    },
+    "picture": {
+        "title": "Foto"
+    },
+    "reporter": {
+        "title": "Pelapor"
+    }
 }

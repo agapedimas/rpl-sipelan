@@ -1,7 +1,10 @@
 const Database = require("../database");
+const SqlUtil = require("../utils/sql.util");
+
+const Report = require("../models/report.model");
 const Submission = require("../models/submission.model");
 const SubmissionListItem = require("../models/submissionListItem.model");
-const SqlUtil = require("../utils/sql.util");
+const SubmissionConsolidationListItem = require("../models/submissionConsolidationListItem.model");
 
 /**
  * @param { typeof Submission.prototype.citizenId } citizenId
@@ -32,6 +35,44 @@ async function findAllByDistrictId(districtId) {
     const dataResults = SqlUtil.convertRowToClass(
         queryResult.rows,
         SubmissionListItem
+    );
+
+    return dataResults || [];
+}
+
+/**
+ * @param { typeof Report.prototype.id } reportId
+ * @returns { Promise<Array<SubmissionListItem>> }
+ */
+async function findAllByReportId(reportId) {
+    const queryResult = await Database.doQuery(
+        "SELECT * FROM SubmissionListItem WHERE reportId = ? ORDER BY time DESC",
+        reportId);
+
+    const dataResults = SqlUtil.convertRowToClass(
+        queryResult.rows,
+        SubmissionListItem
+    );
+
+    return dataResults || [];
+}
+
+/**
+ * @param { typeof Report.prototype.districtId } districtId
+ * @param { typeof Report.prototype.disasterTypeId } disasterTypeId
+ * @returns { Promise<Array<SubmissionConsolidationListItem>> }
+ */
+async function findAllForConsolidationByDistrictIdAndDisasterTypeId(districtId, disasterTypeId) {
+    const queryResult = await Database.doQuery(
+        `SELECT * 
+        FROM SubmissionConsolidationListItem 
+        WHERE districtId = ? AND disasterTypeId = ? AND verificationStatus = 'verified'
+        ORDER BY time DESC`,
+        [districtId, disasterTypeId]);
+
+    const dataResults = SqlUtil.convertRowToClass(
+        queryResult.rows,
+        SubmissionConsolidationListItem
     );
 
     return dataResults || [];
@@ -150,6 +191,8 @@ module.exports = {
     findAllByCitizenId,
     findAllByDistrictId,
     findBySubmissionId,
+    findAllByReportId,
+    findAllForConsolidationByDistrictIdAndDisasterTypeId,
     getPicture,
     add,
     updateInfo,

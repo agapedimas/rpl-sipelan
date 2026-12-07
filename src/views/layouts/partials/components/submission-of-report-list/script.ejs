@@ -1,0 +1,74 @@
+<script type="module">
+    const component = JSON.parse('<%- JSON.stringify(component) %>');
+    const listElement = document.getElementById(component.id);
+
+    async function fetchSubmissions(reportId) {
+        let url = new URL(location.origin + "/api/report/" + reportId + "/submission");
+        const response = await fetch(url.href);
+        const responseBody = await response.json();
+        const data = responseBody?.data;
+        return data?.submissions || [];
+    }
+
+    function resetAndAppendItems(listElement, itemsData) {
+        // Reset items
+        listElement.clearItems();
+        // Append items
+        for (const itemData of itemsData || []) {
+            const itemElement = renderItem(itemData);
+            listElement.append(itemElement);
+        }
+    }
+
+    function renderItem(itemData) {
+        const profilePictureElement = document.createElement("img");
+        profilePictureElement.classList.add("profilePicture");
+        profilePictureElement.src = "/pp/" + itemData.citizenId;
+        
+        const authorNameElement = document.createElement("div");
+        authorNameElement.classList.add("name");
+        authorNameElement.innerText = itemData.citizenName;
+
+        const authorElement = document.createElement("div");
+        authorElement.classList.add("author");
+        authorElement.append(profilePictureElement);
+        authorElement.append(authorNameElement);
+
+        const timeElement = document.createElement("span");
+        timeElement.classList.add("time");
+        timeElement.innerText = Formatter.Date(itemData.time);
+
+        const headerElement = document.createElement("div");
+        headerElement.classList.add("header");
+        headerElement.append(authorElement);
+        headerElement.append(timeElement);
+
+        const descriptionElement = document.createElement("span");
+        descriptionElement.classList.add("description");
+        descriptionElement.innerText = itemData.description;
+
+        const pictureElement = document.createElement("img");
+        pictureElement.classList.add("picture");
+        pictureElement.onerror = o => pictureElement.src = "";
+        pictureElement.src = "/api/submission/" + itemData.id + "/picture";
+
+        const itemContainer = document.createElement("div");
+        itemContainer.classList.add("stack");
+        itemContainer.append(headerElement);
+        itemContainer.append(descriptionElement);
+        itemContainer.append(pictureElement);
+
+        return itemContainer;
+    }
+
+    // Refresh list
+    async function refreshSubmissionList(reportId) {
+        listElement.classList.add("loading");
+        const submissions = await fetchSubmissions(reportId);
+        resetAndAppendItems(listElement, submissions);
+        listElement.classList.remove("loading");
+    }
+
+    // Export methods
+    listElement.refreshSubmissionList = refreshSubmissionList;
+</script>

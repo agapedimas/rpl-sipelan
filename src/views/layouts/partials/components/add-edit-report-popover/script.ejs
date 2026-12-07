@@ -1,0 +1,269 @@
+<script type="module">
+    const component = JSON.parse('<%- JSON.stringify(component) %>');
+    
+    let activeReport = null;
+    let selectedSubmissionIdsTemp = [];
+    let addEditReportCallback = null;
+
+    const addEditReportPopover = document.getElementById("<%= component.type %>ReportPopover");
+    const addEditTitleInput = document.getElementById("<%= component.type %>TitleInput");
+    const addEditDescriptionInput = document.getElementById("<%= component.type %>DescriptionInput");
+    const addEditDisasterTypeInput = document.getElementById("<%= component.type %>DisasterTypeInput");
+    const addEditDisasterTypeText = document.getElementById("<%= component.type %>DisasterTypeText");
+    const addEditStatusInput = document.getElementById("<%= component.type %>StatusInput");
+    const addEditDomicileText = document.getElementById("<%= component.type %>DomicileText");
+    const addEditRelatedSubmissionButton = document.getElementById("<%= component.type %>RelatedSubmissionButton");
+    const addEditRelatedSubmissionText = document.getElementById("<%= component.type %>RelatedSubmissionText");
+    const submitAddEditReportButton = document.getElementById("submit<%= component.type %>ReportButton");
+    const cancelAddEditReportButton = document.getElementById("cancel<%= component.type %>ReportButton");
+
+    if (component.type === "add") {
+        document.addEventListener("DOMContentLoaded", async function() {
+            const disasterTypes = await fetchDisasterTypes();
+            resetAndAppendDisasterTypeItems(addEditDisasterTypeInput, disasterTypes);
+        })
+    }
+
+    const addEditReportForm = new PopOverForm(
+        [
+            new Field(addEditTitleInput),
+            new Field(addEditDescriptionInput),
+            new Field(addEditDisasterTypeInput),
+            new Field(addEditStatusInput)
+        ],
+        submitAddEditReportButton,
+        cancelAddEditReportButton,
+        addEditReportPopover
+    );
+
+    let addEditReportFormData = new FormData();
+
+    submitAddEditReportButton.onaction = function() {
+        return new Promise(async function(resolve) {
+            let isSuccess = false;
+            
+            if (component.type === "add") {
+                isSuccess = await submitAddReport();
+            }
+            else if (component.type === "edit")
+                isSuccess = await submitEditReport();
+
+            if (isSuccess === false)
+                return resolve(false);
+            
+            addEditReportCallback();
+            return resolve(true);
+        })
+    }
+
+    addEditRelatedSubmissionButton.onclick = async function() {
+        const districtId = "<%= account.districtId %>";
+        const disasterTypeId = component.type == "add" ? addEditReportFormData.get("disasterTypeId") : activeReport.disasterTypeId;
+        const reportId = component.type == "add" ? null : activeReport.id;
+
+        if (disasterTypeId == null)
+            return;
+
+        const selectedSubmissionIds = 
+            await selectSubmissionForConsolidationAsync(
+                districtId,
+                disasterTypeId,
+                selectedSubmissionIdsTemp,
+                reportId,
+                addEditRelatedSubmissionButton
+            );
+
+        selectedSubmissionIdsTemp = selectedSubmissionIds;
+        addEditRelatedSubmissionText.innerText = "<%= language('report.submission.related.selected.title') %>".format(selectedSubmissionIds.length);
+        addEditReportFormData.set("submissionIds", selectedSubmissionIds);
+        addEditReportFormData.set("submissionCount", selectedSubmissionIds.length);
+
+    }
+
+    async function fetchDisasterTypes() {
+        let url = new URL(location.origin + "/api/disaster-type");
+        const response = await fetch(url.href);
+        const responseBody = await response.json();
+        const data = responseBody?.data;
+        return data?.disasterTypes || [];
+    }
+
+    function resetAndAppendDisasterTypeItems(selectElement, itemsData) {
+        // Reset items
+        selectElement.options.length = 0;
+        // Default element
+        const optionElement = new Option("<%= language('general.choose_ellipsis') %>", "");
+        selectElement.append(optionElement);
+        // Append items
+        for (const itemData of itemsData || []) {
+            const optionElement = new Option(itemData.name, itemData.id);
+            selectElement.append(optionElement);
+        }
+    }
+
+    async function submitAddReport() {
+        try {
+            let path = "/api/report/";
+            const submitRequest = 
+                await fetch(path, {
+                    method: "POST",
+                    body: addEditReportFormData
+                });
+
+            const responseBody = await submitRequest.json();
+            const data = responseBody?.data;
+
+            if (submitRequest.ok) {
+                return true;
+            }
+            else {
+                throw new Error(
+                    responseBody.message, { 
+                        cause: { 
+                            details: submitRequest.status 
+                        }
+                    }
+                );
+            }
+        }
+        catch (error) {
+            Components.Notification.Send({ 
+                Id: "add_report_failed", 
+                Title: "<%= language('profile.errors.title') %>", 
+                Message: error.message || "<%= language('profile.errors.UNKNOWN') %>".format(error.cause.details), 
+                Icon: "\ufe64", 
+                Buttons: [{Text: "<%= language('general.ok') %>"}] 
+            }); 
+
+            return false;
+        }
+    }
+
+    async function submitEditReport() {
+        // No need to do patch request if user doesn't update their profile.
+        const updatedInfo = [...addEditReportFormData.entries()];
+        if (updatedInfo.length == 0)
+            return true;
+
+        try {
+            let path = "/api/report/" + activeReport.id;
+            const submitRequest = 
+                await fetch(path, {
+                    method: "PATCH",
+                    body: addEditReportFormData
+                });
+
+            const responseBody = await submitRequest.json();
+            const data = responseBody?.data;
+
+            if (submitRequest.ok) {
+                for (const info of updatedInfo) {
+                    const key = info[0];
+                    const newValue = info[1];
+
+                    if (key == "submissionIds")
+                        activeReport["submissionIds"] = newValue.split(",").map(Number);
+                    else 
+                        activeReport[key] = newValue;
+                }
+                return true;
+            }
+            else {
+                throw new Error(
+                    responseBody.message, { 
+                        cause: { 
+                            details: submitRequest.status 
+                        }
+                    }
+                );
+            }
+        }
+        catch (error) {
+            Components.Notification.Send({ 
+                Id: "update_report_failed", 
+                Title: "<%= language('profile.errors.title') %>", 
+                Message: error.message || "<%= language('profile.errors.UNKNOWN') %>".format(error.cause.details), 
+                Icon: "\ufe64", 
+                Buttons: [{Text: "<%= language('general.ok') %>"}] 
+            }); 
+
+            return false;
+        }
+    }
+    
+    async function addReportAsync(element) {
+        return new Promise(function(resolve) {
+            addEditReportCallback = function() {
+                resolve();
+                addEditReportPopover.close();
+            }
+            addEditReportFormData = new FormData();
+
+            addEditTitleInput.value = "";
+            addEditDescriptionInput.value = "";
+            addEditDisasterTypeInput.value = "";
+            addEditStatusInput.value = "";
+            addEditDomicileText.innerText = "<%= account.domicile %>";
+            addEditRelatedSubmissionText.innerText = "<%= language('report.submission.related.selected.title') %>".format(0);
+            selectedSubmissionIdsTemp = [];
+            addEditReportFormData.set("districtId", "<%= account.districtId %>");
+            addEditReportFormData.set("domicile", "<%= account.domicile %>");
+
+            addEditTitleInput.oninput = function() {
+                addEditReportFormData.set("title", this.value);
+            }
+            addEditDescriptionInput.oninput = function() {
+                addEditReportFormData.set("description", this.value);
+            }
+            addEditDisasterTypeInput.onchange = function() {
+                const selectedIndex = this.options.selectedIndex;
+                const selectedOption = this.options[selectedIndex];
+                const disasterTypeName = selectedOption.text;
+                addEditReportFormData.set("disasterTypeId", this.value);
+                addEditReportFormData.set("disasterTypeName", disasterTypeName);
+            }
+            addEditStatusInput.onchange = function() {
+                addEditReportFormData.set("status", this.value);
+            }
+            addEditReportPopover.open(element);
+        })
+    }
+    async function editReportAsync(element, report) {
+        return new Promise(function(resolve) {
+            addEditReportCallback = function() {
+                resolve();
+                addEditReportPopover.close();
+            }
+
+            
+            activeReport = report;
+            addEditTitleInput.value = report.title;
+            addEditDescriptionInput.value = report.description;
+            addEditDisasterTypeText.innerText = report.disasterTypeName;
+            addEditStatusInput.value = report.status;
+            addEditDomicileText.innerText = report.domicile;
+            addEditRelatedSubmissionText.innerText = "<%= language('report.submission.related.selected.title') %>".format(report.submissionCount);
+            selectedSubmissionIdsTemp = [...activeReport.submissionIds || []];
+            
+            addEditReportFormData = new FormData();
+            addEditTitleInput.oninput = function() {
+                addEditReportFormData.set("title", this.value);
+            }
+            addEditDescriptionInput.oninput = function() {
+                addEditReportFormData.set("description", this.value);
+            }
+            addEditStatusInput.onchange = function() {
+                addEditReportFormData.set("status", this.value);
+            }
+
+            addEditReportPopover.open(element);
+        })
+    }
+
+    if (component.type === "add") {
+        window.addReportAsync = addReportAsync;
+    }
+    else if (component.type === "edit") {
+        window.editReportAsync = editReportAsync;
+    }
+</script>

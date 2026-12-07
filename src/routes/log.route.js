@@ -4,10 +4,6 @@ const MainMiddleware = require("../middlewares/main.http.middleware");
 const LogController = require("../controllers/log.controller");
 
 // GET
-Routes.getMapping("/api/log",
-    LogController.findAll
-);
-
 Routes.getMapping("/api/log/category/:logCategoryId",
     LogController.findAllByLogCategoryId
 );

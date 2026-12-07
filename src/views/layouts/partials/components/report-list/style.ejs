@@ -1,0 +1,124 @@
+<style>
+    .notice:has(+ .list.report) {
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: max-content auto max-content;
+        background-color: var(--overlay-7);
+        border-radius: 13px;
+        padding: 0.9em 1.2em;
+        margin-bottom: var(--padding);
+        align-items: center;
+        gap: 1em;
+    }
+        .notice:has(+ .list.report) .icon {
+            color: var(--foreground-description);
+        }
+        .notice:has(+ .list.report) button {
+            font-size: 0.75em;
+            border-radius: 100px;
+            text-transform: uppercase;
+            font-weight: 500;
+            letter-spacing: 0.075em;
+        }
+
+    .list.report {
+        transition: 0.25s opacity;
+        margin: -0.75em 0 0;
+    }
+    .activity.searching .list.report.loading,
+    section.searching .list.report.loading {
+        opacity: 0.5;
+        pointer-events: none;
+    }
+    .list.report.loading + .progressring {
+        width: 25px;
+        margin: 0 auto;
+    }
+    .list.report:not(.loading) + .progressring {
+        display: none;
+    }
+    .list.report:has(.stack) + .progressring {
+        margin-top: var(--padding);
+    }
+        .list.report .stack {
+            grid-auto-flow: row;
+            padding: 1em var(--padding) !important;
+            gap: 0.5em;
+        }
+        .list.report .stack.active {
+            background: var(--background-list-hover);
+        }
+            .list.report .stack .thumbnail {
+                width: 100%;
+                aspect-ratio: 16/9;
+                object-fit: cover;
+                border-radius: 12px;
+            }
+            .list.report .stack .thumbnail[src=""] {
+                content: "";
+                background: var(--overlay-7);
+            }
+            .list.report .stack .header {
+                display: grid;
+                grid-template-areas: 
+                    "disaster-type archive-status"
+                    "title archive-status";
+                grid-auto-columns: auto max-content;
+                gap: 0.15em;
+                align-items: start;
+            }
+                .list.report .stack .header .archive-status {
+                    grid-area: archive-status;
+                    font-size: 0.75rem;
+                    color: var(--foreground-description);
+                    padding: 0.25em 0.65em;
+                    border-radius: 6px;
+                    font-weight: 600;
+                    text-transform: uppercase;
+                    letter-spacing: 0.025em;
+                }
+                .list.report .stack .header .disaster-type {
+                    grid-area: disaster-type;
+                    font-weight: 500;
+                    letter-spacing: 0.025em;
+                    color: var(--foreground-description);
+                }
+                .list.report .stack .header .title {
+                    grid-area: title;
+                    font-weight: 800;
+                    font-size: 1.15rem;
+                }
+            .list.report .stack .description {
+                display: -webkit-box;
+                max-height: calc(3 * 1.2em);
+                overflow: hidden;
+                text-overflow: ellipsis;
+                -webkit-box-orient: vertical;
+                -webkit-line-clamp: 3;
+                line-clamp: 3;
+            }
+            .list.report .stack .footer {
+                display: grid;
+                grid-auto-flow: column;
+                grid-auto-columns: auto max-content;
+                gap: 0.75em;
+                font-size: 0.75rem;
+                letter-spacing: 0.025em;
+                align-items: center;
+            }
+                .list.report .stack .submission-count {
+                    color: var(--foreground-description);
+                    font-weight: 600;
+                    text-transform: uppercase;
+                }
+                .list.report .stack .time {
+                    color: var(--foreground-description);
+                    font-weight: 600;
+                    text-transform: uppercase;
+                }
+            .list.report .stack .profilePicture {
+                width: 1.5em;
+                aspect-ratio: 1;
+                border-radius: 100%;
+            }
+</style>

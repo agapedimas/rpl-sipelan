@@ -1,0 +1,31 @@
+<style>
+    #addReportPopover,
+    #editReportPopover {
+        width: 500px;
+        --input-label-width: 8em;
+
+        .list .stack > span:last-child {
+            color: var(--foreground-description);
+        }
+
+        textarea {
+            height: calc(10 * 1.2em);
+        }
+
+        select {
+            width: 100%;
+            text-align: left;
+            text-align-last: left;
+        }
+
+        label:has(select) {
+            opacity: 1;
+        }
+        label:has(select):hover {
+            opacity: 0.6;
+        }
+        label:has(select):active {
+            opacity: 0.45;
+        }
+    }
+</style>

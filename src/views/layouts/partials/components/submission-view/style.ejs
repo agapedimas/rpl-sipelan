@@ -92,6 +92,20 @@
             .list .stack > span:last-child {
                 color: var(--foreground-description);
             }
+        
+            .actions {
+                display: grid;
+                grid-auto-flow: column;
+                grid-auto-columns: 1fr;
+                gap: 7px;
+            }
+                .actions button {
+                    padding: 0.75em 1.25em;
+                    border-radius: 12px;
+                }
+                    .actions button .progressring {
+                        width: 1em;
+                    }
         }
 
         section[ad-header] {

@@ -25,13 +25,3 @@ CREATE TABLE IF NOT EXISTS Report (
 ENGINE=InnoDB
 DEFAULT CHARSET=utf8mb4
 COLLATE=utf8mb4_bin;
-
-CREATE OR REPLACE VIEW ReportView AS
-SELECT 
-    r.*,
-    districtId
-FROM 
-    Report r LEFT JOIN PartOfReport p
-        ON r.id = p.reportId
-    LEFT JOIN Submission s
-        ON p.submissionId = s.id;

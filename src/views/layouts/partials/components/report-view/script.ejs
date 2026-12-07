@@ -1,0 +1,103 @@
+<script type="module">
+    const component = JSON.parse('<%- JSON.stringify(component) %>');
+    const editReportButton = window['editReportButton'] ?? document.createElement("button");
+    const acceptReportButton = window['acceptReportButton'] ?? document.createElement("button");
+    const rejectReportButton = window['rejectReportButton'] ?? document.createElement("button");
+    const verifyReportButtonContainer = acceptReportButton.parentElement ?? document.createElement("div");
+
+    let activeReport = null;
+
+    function setReportView(report) {
+        if (report == null) {
+            if (activeReport)
+                activeReport.isItemActive = false;
+            activeReport = null;
+            reportViewContent.classList.remove("show");
+            reportViewContent.parentElement.classList.remove("grid");
+            return;
+        }
+
+        const reportViewActivity = reportViewContent.parentElement.parentElement;
+
+        if (activeReport == report && reportViewActivity == secondaryActivity) {
+            return;
+        }
+
+        if (activeReport)
+            activeReport.isItemActive = false;
+        activeReport = report;
+        activeReport.isItemActive = true;
+
+        assignReportInfo(report);
+        submissionOfReportList.refreshSubmissionList(report.id);
+
+        reportViewContent.classList.add("show");
+        reportViewContent.parentElement.classList.add("grid");
+        reportViewContent.parentElement.scrollTop = 0;
+
+        if (reportViewActivity == mainActivity) {
+            mainActivity.navigateTo(1);
+        }
+        else {
+            mainActivity.navigateTo(0);
+            secondaryActivity.navigateTo(0);
+        }
+    }
+
+    async function assignReportInfo(report) {
+        reportPicture.classList.add("hidden");
+        reportPicture.src = "";
+        reportPicture.src = "/api/report/" + report.id + "/picture";
+        reportViewSection.name = report.title;
+        reportDescription.innerText = report.description;
+        reportDateText.innerText = Formatter.Date(report.time);
+        reportDomicileText.innerText = report.domicile;
+
+        if (report.status === "handlingRequired") {
+            reportHandlingStatusText.innerText = "<%= language('report.status.handling_required') %>";
+            reportHandlingStatusIcon.innerText = "\uecaa";
+        }
+        if (report.status === "noHandlingRequired") {
+            reportHandlingStatusText.innerText = "<%= language('report.status.no_handling_required') %>";
+            reportHandlingStatusIcon.innerText = "\uf47f";
+        }
+        if (report.status === "closed") {
+            reportHandlingStatusText.innerText = "<%= language('report.status.closed') %>";
+            reportHandlingStatusIcon.innerText = "\uef1c";
+        }
+    }
+
+    editReportButton.onclick = async function() {
+        await editReportAsync(this, activeReport);
+        assignReportInfo(activeReport);
+        submissionOfReportList.refreshSubmissionList(activeReport.id);
+    }
+
+    acceptReportButton.onclick = async function() {
+        await acceptReportAsync(this, activeReport);
+        assignReportInfo(activeReport);
+        fetchVerificationInfo(activeReport.id).then(assignVerificationInfo);
+    }
+    rejectReportButton.onclick = async function() {
+        await rejectReportAsync(this, activeReport);
+        assignReportInfo(activeReport);
+        fetchVerificationInfo(activeReport.id).then(assignVerificationInfo);
+    }
+
+    reportPicture.addEventListener("load", function() {
+        this.classList.remove("hidden");
+    })
+
+    // Check if there's updated info from server while Report View
+    // is currently showing report info
+    function matchActiveReportView(report) {
+        if (activeReport && activeReport.id == report.id) {
+            activeReport = report;
+            activeReport.isItemActive = true;
+            assignReportInfo(report);
+        }
+    }
+
+    window.matchActiveReportView = matchActiveReportView;
+    window.setReportView = setReportView;
+</script>

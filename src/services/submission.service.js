@@ -1,5 +1,6 @@
 const ImageUtil = require("../utils/image.util");
 const Submission = require("../models/submission.model");
+const Report = require("../models/report.model");
 const SubmissionRepository = require("../repositories/submission.repository");
 
 /**
@@ -17,6 +18,25 @@ async function findAllByCitizenId(citizenId) {
  */
 async function findAllByDistrictId(districtId) {
     const submissions = await SubmissionRepository.findAllByDistrictId(districtId);
+    return submissions;
+}
+
+/**
+ * @param { typeof Report.prototype.id } reportId
+ * @returns { Promise<Array<Submission>> }
+ */
+async function findAllByReportId(reportId) {
+    const submissions = await SubmissionRepository.findAllByReportId(reportId);
+    return submissions;
+}
+
+/**
+ * @param { typeof Report.prototype.districtId } districtId
+ * @param { typeof Report.prototype.disasterTypeId } disasterTypeId
+ * @returns { Promise<Array<SubmissionConsolidationListItem>> }
+ */
+async function findAllForConsolidationByDistrictIdAndDisasterTypeId(districtId, disasterTypeId) {
+    const submissions = await SubmissionRepository.findAllForConsolidationByDistrictIdAndDisasterTypeId(districtId, disasterTypeId);
     return submissions;
 }
 
@@ -115,6 +135,8 @@ async function cancel(submissionId) {
 module.exports = {
     findAllByCitizenId,
     findAllByDistrictId,
+    findAllByReportId,
+    findAllForConsolidationByDistrictIdAndDisasterTypeId,
     findBySubmissionId,
     getPicture,
     add,

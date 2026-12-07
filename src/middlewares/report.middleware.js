@@ -1,5 +1,10 @@
 const ResponseUtil = require("../utils/response.util");
+const ValidatorUtil = require("../utils/validator.util");
+
 const AccountService = require("../services/account.service");
+const ReportService = require("../services/report.service");
+const DistrictService = require("../services/district.service");
+const DisasterTypeService = require("../services/disasterType.service");
 
 /**
  * Menyediakan districtId untuk Controller.
@@ -7,45 +12,104 @@ const AccountService = require("../services/account.service");
  *
  * @type {import("express").RequestHandler}
  */
-async function checkAccessDistrict(req, res, next) {
-    const account = await AccountService.findByAccountId(req.session.accountId);
+async function checkDistrictAccess(req, res, next) {
+    const accountId = req.session.accountId;
+    const districtId = req.query.districtId ?? req.body.districtId;
 
-    // Tolak akses jika akun sesi sudah tidak tersedia.
-    if (account == null) {
-        return ResponseUtil.sendApiResponse(res, 403, "District access unavailable");
-    }
+    const account = await AccountService.findByAccountId(accountId);
 
-    const districtId = account.districtId;
+    if (account == null)
+        return ResponseUtil.sendApiResponse(res, 403, "Account is not found.");
 
-    if (!districtId) {
-        return ResponseUtil.sendApiResponse(res, 403, "District access unavailable");
-    }
+    if (String(account.districtId) !== String(districtId))
+        return ResponseUtil.sendApiResponse(res, 403, "You do not have access to this district.");
 
-    res.locals.districtId = districtId;
     return next();
 }
 
-/**
- * Memvalidasi status Report.
- *
- * @type {import("express").RequestHandler}
+/** 
+ * Make sure required fields are providen
+ * @type {import("express").RequestHandler} 
  */
-function validateReportStatus(req, res, next) {
-    const status = req.body.status;
+async function checkRequiredFields(req, res, next) {
+    let { reportId } = req.params;
+    let { title, description, status, isArchived, time, disasterTypeId, submissionIds, districtId } = req.body;
 
-    // Periksa status request dengan seluruh nilai enum Report.
-    if (status == null || status === "") {
-        return ResponseUtil.sendApiResponse(res, 422, "Report status is required");
+    if (ValidatorUtil.areFieldsEmpty([title, description, status, disasterTypeId, submissionIds]) === true) {
+        return ResponseUtil.sendApiResponse(res, 422, "Title, Description, Status, Disaster Type, and Submission IDs are required.");
     }
 
-    if (!["closed", "handlingRequired", "noHandlingRequired"].includes(status)) {
-        return ResponseUtil.sendApiResponse(res, 400, "Invalid report status");
+    return next();
+}
+/** 
+ * Make sure given Title, Description, and Submission IDs is valid
+ * @type {import("express").RequestHandler} 
+ */
+async function checkValidity(req, res, next) {
+    let { reportId } = req.params;
+    let { title, description, status, isArchived, time, disasterTypeId, submissionIds, districtId } = req.body;
+
+    if (title != null) {
+        if (title.length > 255)
+            return ResponseUtil.sendApiResponse(res, 422, "Title cannot exceed 255 characters");
+    }
+
+    if (description != null) {
+        // Should validate description?
+    }
+
+    if (status != null) {
+        if (!["closed", "handlingRequired", "noHandlingRequired"].includes(status)) {
+            return ResponseUtil.sendApiResponse(res, 422, "Invalid report status");
+        }
+    }
+    
+    if (submissionIds != null) {
+        if (Array.isArray(submissionIds) == false)
+            submissionIds = String(submissionIds).split(",").filter(o => o !== "").map(Number);
+        
+        submissionIds = [...submissionIds];
+
+        if (submissionIds.length === 0)
+            return ResponseUtil.sendApiResponse(res, 422, "Submission IDs should not be empty.");
+
+        req.body.submissionIds = submissionIds;
+    }
+
+    return next();
+}
+/** 
+ * Make sure given City ID and District ID exist
+ * @type {import("express").RequestHandler} 
+ */
+async function checkExistence(req, res, next) {
+    let { reportId } = req.params;
+    let { title, description, status, isArchived, time, disasterTypeId, submissionIds, districtId } = req.body;
+
+    if (districtId != null) {
+        if (await DistrictService.doesDistrictExist(districtId) === false) {
+            return ResponseUtil.sendApiResponse(res, 400, "District with id '" + districtId + "' is not found.");
+        }
+    }
+
+    if (disasterTypeId != null) {
+        if (await DisasterTypeService.doesDisasterTypeExist(disasterTypeId) === false) {
+            return ResponseUtil.sendApiResponse(res, 400, "Disaster type with id '" + disasterTypeId + "' is not found.");
+        }
+    }
+
+    if (reportId != null) {
+        if (await ReportService.doesReportExist(reportId) === false) {
+            return ResponseUtil.sendApiResponse(res, 400, "Report is not found.");
+        }
     }
 
     return next();
 }
 
 module.exports = {
-    checkAccessDistrict,
-    validateReportStatus
+    checkDistrictAccess,
+    checkRequiredFields,
+    checkValidity,
+    checkExistence
 };

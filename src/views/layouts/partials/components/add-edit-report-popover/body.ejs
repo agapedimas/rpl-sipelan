@@ -1,0 +1,59 @@
+<%- include('./style') %>
+
+<div class="popover" id="<%= component.type %>ReportPopover">
+    <div class="activity">
+        <div class="header cascaded">
+            <span class="title"><%= language('report.' + component.type + '_dialog.title') %></span>
+            <div class="buttons">
+                <button id="cancel<%= component.type %>ReportButton"><%= language('general.cancel') %></button>
+                <button id="submit<%= component.type %>ReportButton">
+                    <div class="progressring"></div>
+                    <span><%= component.type == "add" ?  language('general.submit') : language('general.save') %></span>
+                </button>
+            </div>
+        </div>
+        <div class="content">
+            <div class="list form">
+                <div id="<%= component.type %>SelectDomicileButton" class="stack">
+                    <span><%= language('report.location.title') %></span>
+                    <span id="<%= component.type %>DomicileText"></span>
+                </div>
+                <div class="stack">
+                    <span><%= language('disaster_type.title') %></span>
+                    <% if (component.type === "add") { %> 
+                        <select id="<%= component.type %>DisasterTypeInput" class="plain"></select>
+                    <% } else { %> 
+                        <span id="<%= component.type %>DisasterTypeText"></span>
+                    <% } %>
+                </div>
+                <div class="stack">
+                    <span><%= language('report.status.title') %></span>
+                    <select id="<%= component.type %>StatusInput" class="plain">
+                        <option value=""><%= language('general.choose_ellipsis') %></option>
+                        <option value="handlingRequired"><%= language('report.status.handling_required') %></option>
+                        <option value="noHandlingRequired"><%= language('report.status.no_handling_required') %></option>
+                        <option value="closed"><%= language('report.status.closed') %></option>
+                    </select>
+                </div>
+                <div id="<%= component.type %>RelatedSubmissionButton" class="stack clickable">
+                    <span><%= language('report.submission.related.title') %></span>
+                    <span id="<%= component.type %>RelatedSubmissionText"></span>
+                    <span class="icon">&#xef59;</span>
+                </div>
+            </div>
+            <div class="list form">
+                <div class="stack">
+                    <span><%= language('report.name.title') %></span>
+                    <input id="<%= component.type %>TitleInput" type="text" class="plain"/>
+                </div>
+                <div class="stack vertical">
+                    <span><%= language('report.description.title') %></span>
+                    <textarea id="<%= component.type %>DescriptionInput" class="plain" placeholder="<%= language('report.description.message') %>"></textarea>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include('./script') %>
+<%- include('/layouts/partials/components/select-submission-for-consolidation-popover/body') %>

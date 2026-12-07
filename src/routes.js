@@ -32,6 +32,7 @@ async function initialize() {
     require("./routes/domicile.route");
     require("./routes/disasterType.route");
     require("./routes/report.route");
+    require("./routes/report.page.route");
     require("./routes/verification.route");
     require("./routes/log.route");
     require("./routes/logCategory.route");

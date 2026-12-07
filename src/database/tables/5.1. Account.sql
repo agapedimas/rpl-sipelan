@@ -25,17 +25,3 @@ CREATE TABLE IF NOT EXISTS Account (
 ENGINE=InnoDB
 DEFAULT CHARSET=utf8mb4
 COLLATE=utf8mb4_bin;
-
-CREATE OR REPLACE VIEW AccountView AS
-SELECT
-    id, 
-    name, 
-    nik,
-    phone, 
-    role,
-    districtId,
-    (SELECT displayName FROM Domicile d WHERE d.districtId = a.districtId ) AS domicile,
-    isActive
-FROM
-    Account a
-ORDER BY name;
