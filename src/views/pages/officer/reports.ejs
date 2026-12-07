@@ -36,12 +36,12 @@
 </section>
 <section id="reportTrackRecordViewSection">
     <%- 
-        include('/layouts/partials/components/log-view/body', {
-            component: {
-                id: "reportTrackRecordView",
-                role: "officer"
-            }
-        }) 
+        // include('/layouts/partials/components/log-view/body', {
+        //     component: {
+        //         id: "reportTrackRecordView",
+        //         role: "officer"
+        //     }
+        // }) 
     %>
 </section>
 
@@ -52,7 +52,7 @@
         reportList.setItemClickAction(function(reportData) {
             setReportView(reportData);
         });
-        setSectionAsSecondActivity([reportViewSection, reportTrackRecordViewSection]);
+        setSectionAsSecondActivity(reportViewSection);
     });
 
     addReportButton.onclick = async function() {

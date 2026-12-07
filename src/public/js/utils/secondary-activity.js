@@ -35,7 +35,7 @@ function handleActivityResize() {
     }
 }
 
-function setSectionAsSecondActivity(sectionElements) {
+function setSectionAsSecondActivity(...sectionElements) {
     assignedSections = sectionElements;
     handleActivityResize();
 }
