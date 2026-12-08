@@ -7,7 +7,7 @@ const SqlUtil = require("../utils/sql.util");
  */
 async function findAll() {
     const queryResult = await Database.doQuery(
-        "SELECT * FROM DisasterTypeView"
+        "SELECT * FROM DisasterTypeView ORDER BY LOWER(name)"
     );
 
     const dataResults = SqlUtil.convertRowToClass(
@@ -24,7 +24,7 @@ async function findAll() {
  */
 async function findAllByQuery(query) {
     const queryResult = await Database.doQuery(
-        "SELECT * FROM DisasterTypeView WHERE LOWER(name) LIKE LOWER(?)",
+        "SELECT * FROM DisasterTypeView WHERE LOWER(name) LIKE LOWER(?) ORDER BY LOWER(name)",
         "%" + query + "%"
     );
 

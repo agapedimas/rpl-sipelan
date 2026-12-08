@@ -22,8 +22,12 @@ async function findAll() {
 async function findAllByQuery(query) {
     const queryResult = 
         await Database.doQuery(
-            "SELECT * FROM LogCategoryView WHERE LOWER(name) LIKE LOWER(?) ORDER BY LOWER(name)",
-            "%" + query + "%"
+            `SELECT * FROM LogCategoryView 
+            WHERE 
+                LOWER(name) LIKE LOWER(?) OR
+                LOWER(unit) LIKE LOWER(?)
+            ORDER BY LOWER(name)`,
+            ["%" + query + "%", "%" + query + "%"]
         );
     const dataResults = SqlUtil.convertRowToClass(queryResult.rows, LogCategory);
     return dataResults || [];

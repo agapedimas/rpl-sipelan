@@ -12,7 +12,7 @@ const City = require("../models/city.model");
 async function findAllByQueryAndProvinceId(query, provinceId) {
     const queryResult = 
         await Database.doQuery(
-            "SELECT * FROM City WHERE LOWER(name) LIKE LOWER(?) AND provinceId = ?", 
+            "SELECT * FROM City WHERE LOWER(name) LIKE LOWER(?) AND provinceId = ? ORDER BY LOWER(name)", 
             ["%" + query + "%", provinceId]
         );
     const dataResults = SqlUtil.convertRowToClass(queryResult.rows, City);
@@ -26,7 +26,7 @@ async function findAllByQueryAndProvinceId(query, provinceId) {
 async function findAllByProvinceId(provinceId) {
     const queryResult = 
         await Database.doQuery(
-            "SELECT * FROM City WHERE provinceId = ?", 
+            "SELECT * FROM City WHERE provinceId = ? ORDER BY LOWER(name)", 
             provinceId
         );
     const dataResults = SqlUtil.convertRowToClass(queryResult.rows, City);

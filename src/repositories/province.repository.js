@@ -9,7 +9,7 @@ const Province = require("../models/province.model");
 async function findAll() {
     const queryResult = 
         await Database.doQuery(
-            "SELECT * FROM Province"
+            "SELECT * FROM Province ORDER BY LOWER(name)"
         );
     const dataResults = SqlUtil.convertRowToClass(queryResult.rows, Province);
     return dataResults || [];
@@ -22,7 +22,7 @@ async function findAll() {
 async function findAllByQuery(query) {
     const queryResult = 
         await Database.doQuery(
-            "SELECT * FROM Province WHERE LOWER(name) LIKE LOWER(?)", 
+            "SELECT * FROM Province WHERE LOWER(name) LIKE LOWER(?) ORDER BY LOWER(name)", 
             "%" + query + "%"
         );
     const dataResults = SqlUtil.convertRowToClass(queryResult.rows, Province);
