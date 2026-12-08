@@ -184,7 +184,7 @@
 
     async function activateAccount() {
         try {
-            let path = "/api/account/<%= component.role %>/" + activeAccount.id + "/deactivate";
+            let path = "/api/account/<%= component.role %>/" + activeAccount.id + "/activate";
 
             const submitRequest = await fetch(path, { method: "PATCH" });
 
