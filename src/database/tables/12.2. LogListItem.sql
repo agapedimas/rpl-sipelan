@@ -8,6 +8,7 @@ SELECT
     logCategoryId,
     logCategory.name AS logCategoryName,
     logCategory.unit AS logCategoryUnit,
+    logCategory.type AS logCategoryType,
     reportId
 FROM
     Log

@@ -99,12 +99,25 @@
 
         const valueElement = document.createElement("span");
         valueElement.classList.add("value");
-        valueElement.innerText = Formatter.BooleanUnit(
-                itemData.value,
-                itemData.logCategoryUnit,
-                "<%= language('log_category.boolean.true') %>",
-                "<%= language('log_category.boolean.false') %>"
-            );
+
+        console.log(itemData.logCategoryType)
+        if (itemData.logCategoryType === "boolean") {
+            valueElement.innerText = Formatter.BooleanUnit(
+                    itemData.value,
+                    itemData.logCategoryUnit,
+                    "<%= language('log_category.boolean.true') %>",
+                    "<%= language('log_category.boolean.false') %>"
+                );
+        }
+        else {
+            // If category unit includes replacer, replace _ with value
+            if (itemData.logCategoryUnit.includes("_")) {
+                valueElement.innerText = itemData.logCategoryUnit.replace("_", itemData.value);
+            }
+            else {
+                valueElement.innerText = itemData.value + " " + itemData.logCategoryUnit;
+            }
+        }
 
         const textGroupElement = document.createElement("div");
         textGroupElement.classList.add("text-group");

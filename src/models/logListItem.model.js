@@ -17,6 +17,8 @@ class LogListItem extends Model {
     #logCategoryName;
     /** @type {string} */
     #logCategoryUnit;
+    /** @type {string} */
+    #logCategoryType;
     /** @type {number} */
     #reportId;
 
@@ -29,6 +31,7 @@ class LogListItem extends Model {
      * @param {number} logCategoryId
      * @param {string} logCategoryName
      * @param {string} logCategoryUnit
+     * @param {string} logCategoryType
      * @param {number} reportId
      */
     constructor(
@@ -40,6 +43,7 @@ class LogListItem extends Model {
         logCategoryId,
         logCategoryName,
         logCategoryUnit,
+        logCategoryType,
         reportId
     ) {
         super();
@@ -51,6 +55,7 @@ class LogListItem extends Model {
         this.#logCategoryId = logCategoryId;
         this.#logCategoryName = logCategoryName;
         this.#logCategoryUnit = logCategoryUnit;
+        this.#logCategoryType = logCategoryType;
         this.#reportId = reportId;
     }
 
@@ -62,6 +67,7 @@ class LogListItem extends Model {
     get logCategoryId() { return this.#logCategoryId; }
     get logCategoryName() { return this.#logCategoryName; }
     get logCategoryUnit() { return this.#logCategoryUnit; }
+    get logCategoryType() { return this.#logCategoryType; }
     get reportId() { return this.#reportId; }
 }
 
