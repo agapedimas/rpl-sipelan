@@ -8,7 +8,7 @@ const SubmissionController = require("../controllers/submission.controller");
 // GET
 Routes.getMapping("/api/report",
     MainMiddleware.accessAsCitizenOrVolunteerOrOfficer,
-    ReportController.findAllByDistrictId
+    ReportController.find
 );
 Routes.getMapping("/api/report/:reportId",
     MainMiddleware.accessAsCitizenOrVolunteerOrOfficer,

@@ -8,7 +8,7 @@ const SubmissionController = require("../controllers/submission.controller");
 Routes.getMapping("/api/submission/",
     MainMiddleware.accessAsVolunteerOrOfficer,
     SubmissionMiddleware.checkDistrictAccess,
-    SubmissionController.findAllByDistrictId
+    SubmissionController.find
 );
 
 Routes.getMapping("/api/submission/my",

@@ -21,9 +21,9 @@ async function add(req, res) {
  * Bertindak sebagai dispatcher /api/report
  * @type {import("express").RequestHandler} 
  * */
-async function findAllByDistrictId(req, res) {
-    const { districtId, status } = req.query;
-    const reports = await ReportService.findAllByDistrictId(districtId);
+async function find(req, res) {
+    const { districtId, query, status, disasterTypeId } = req.query;
+    const reports = await ReportService.findAllByDistrictIdAndQueryOrStatusOrDisasterTypeId(districtId, query, status, disasterTypeId);
     return ResponseUtil.sendApiResponse(res, 200, null, { reports });
 }
 
@@ -94,7 +94,7 @@ async function remove(req, res) {
 module.exports = {
     add,
     getPicture,
-    findAllByDistrictId, findByReportId, 
+    find, findByReportId, 
     updateIsArchived, updateInfo,
     remove
 };

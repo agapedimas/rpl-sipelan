@@ -21,39 +21,36 @@ async function findAllByDistrictId(districtId){
 }
 
 /**
- * Show all report records in the database that matched with the given status
- * @param { typeof Report.prototype.status } status 
+ * Show all the report records in the database
  * @param { typeof Report.prototype.districtId } districtId 
+ * @param { string? } query 
+ * @param { typeof Report.prototype.status? } status 
+ * @param { typeof Report.prototype.disasterTypeId? } disasterTypeId 
  * @returns { Promise<Array<ReportListItem>> }
  */
-async function findAllByStatus(status, districtId) {
+async function findAllByDistrictIdAndQueryOrStatusOrDisasterTypeId(districtId, query, status, disasterTypeId){
+    const queries = ["districtId = ?"]
+    const values = [districtId];
+
+    if (query) {
+        queries.push("(LOWER(title) LIKE LOWER(?) OR LOWER(description) LIKE LOWER(?))");
+        values.push("%" + query + "%");
+        values.push("%" + query + "%");
+    }
+    if (status) {
+        queries.push("status = ?");
+        values.push(status);
+    }
+    if (disasterTypeId) {
+        queries.push("disasterTypeId = ?");
+        values.push(disasterTypeId);
+    }
+
     const queryResult = 
-        await Database.doQuery(`
-            SELECT * 
-            FROM ReportListItem 
-            WHERE 
-                status = ? AND districtId = ? ORDER BY time DESC
-            `, [status, districtId]);
-
-    const dataResults = SqlUtil.convertRowToClass(queryResult.rows, ReportListItem);
-    return dataResults || [];
-}
-
-/**
- * Show all report records in the database that matched with the given disaster type id
- * @param { typeof Report.prototype.disasterTypeId } disasterTypeId 
- * @param { typeof Report.prototype.districtId } districtId 
- * @returns { Promise<Array<ReportListItem>> }
- */
-async function findAllByDisasterTypeId(disasterTypeId, districtId) {
-    const queryResult = 
-        await Database.doQuery(`
-            SELECT * FROM ReportListItem 
-            WHERE 
-                disasterTypeId = ? AND districtId = ?
-            ORDER BY time DESC
-        `, [disasterTypeId, districtId]);
-
+        await Database.doQuery(
+            "SELECT * FROM ReportListItem WHERE " + queries.join(" AND ") + " ORDER BY time DESC", 
+            values
+        ); 
     const dataResults = SqlUtil.convertRowToClass(queryResult.rows, ReportListItem);
     return dataResults || [];
 }
@@ -277,7 +274,7 @@ async function deletePartOfReport(id) {
 }
 
 module.exports = {
-    findAllByDistrictId, findAllByStatus, findAllByDisasterTypeId, 
+    findAllByDistrictId, findAllByDistrictIdAndQueryOrStatusOrDisasterTypeId, 
     findByReportId, findBySubmissionId,
     getSubmissionIds,
     getDistrictId,

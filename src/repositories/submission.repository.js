@@ -41,6 +41,40 @@ async function findAllByDistrictId(districtId) {
 }
 
 /**
+ * @param { typeof SubmissionListItem.prototype.districtId } districtId 
+ * @param { string? } query 
+ * @param { typeof SubmissionListItem.prototype.verificationStatus? } verificationStatus 
+ * @param { typeof SubmissionListItem.prototype.disasterTypeId? } disasterTypeId 
+ * @returns { Promise<Array<SubmissionListItem>> }
+ */
+async function findAllByDistrictIdAndQueryOrVerificationStatusOrDisasterTypeId(districtId, query, verificationStatus, disasterTypeId){
+    const queries = ["districtId = ?"]
+    const values = [districtId];
+
+    if (query) {
+        queries.push("LOWER(description) LIKE LOWER(?)");
+        values.push("%" + query + "%");
+        values.push("%" + query + "%");
+    }
+    if (verificationStatus) {
+        queries.push("verificationStatus = ?");
+        values.push(verificationStatus);
+    }
+    if (disasterTypeId) {
+        queries.push("disasterTypeId = ?");
+        values.push(disasterTypeId);
+    }
+
+    const queryResult = 
+        await Database.doQuery(
+            "SELECT * FROM SubmissionListItem WHERE " + queries.join(" AND ") + " ORDER BY time DESC", 
+            values
+        ); 
+    const dataResults = SqlUtil.convertRowToClass(queryResult.rows, SubmissionListItem);
+    return dataResults || [];
+}
+
+/**
  * @param { typeof Report.prototype.id } reportId
  * @returns { Promise<Array<SubmissionListItem>> }
  */
@@ -190,6 +224,7 @@ async function updateArchivedState(submissionId, isArchived = true) {
 module.exports = {
     findAllByCitizenId,
     findAllByDistrictId,
+    findAllByDistrictIdAndQueryOrVerificationStatusOrDisasterTypeId,
     findBySubmissionId,
     findAllByReportId,
     findAllForConsolidationByDistrictIdAndDisasterTypeId,

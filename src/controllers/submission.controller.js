@@ -6,10 +6,10 @@ const DistrictService = require("../services/district.service");
 const DisasterTypeService = require("../services/disasterType.service");
 
 /** @type {import("express").RequestHandler} */
-async function findAllByCitizenId(req, res) {
-    const citizenId = req.session.accountId;
+async function find(req, res) {
+    const { districtId, query, verificationStatus, disasterTypeId } = req.query;
 
-    const submissions = await SubmissionService.findAllByCitizenId(citizenId);
+    const submissions = await SubmissionService.findAllByDistrictIdAndQueryOrVerificationStatusOrDisasterTypeId(districtId, query, verificationStatus, disasterTypeId);
 
     return ResponseUtil.sendApiResponse(
         res, 200, null, { submissions: submissions }
@@ -17,10 +17,10 @@ async function findAllByCitizenId(req, res) {
 }
 
 /** @type {import("express").RequestHandler} */
-async function findAllByDistrictId(req, res) {
-    const { districtId } = req.query;
+async function findAllByCitizenId(req, res) {
+    const citizenId = req.session.accountId;
 
-    const submissions = await SubmissionService.findAllByDistrictId(districtId);
+    const submissions = await SubmissionService.findAllByCitizenId(citizenId);
 
     return ResponseUtil.sendApiResponse(
         res, 200, null, { submissions: submissions }
@@ -256,8 +256,8 @@ async function removePicture(req, res) {
 }
 
 module.exports = {
+    find,
     findAllByCitizenId,
-    findAllByDistrictId,
     findAllByReportId,
     findAllForConsolidationByDistrictIdAndDisasterTypeId,
     findBySubmissionId,
