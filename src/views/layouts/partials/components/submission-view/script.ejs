@@ -3,6 +3,9 @@
     const editSubmissionButton = window['editSubmissionButton'] ?? document.createElement("button");
     const acceptSubmissionButton = window['acceptSubmissionButton'] ?? document.createElement("button");
     const rejectSubmissionButton = window['rejectSubmissionButton'] ?? document.createElement("button");
+    const archiveSubmissionButton = window['archiveSubmissionButton'] ?? document.createElement("button");
+    const unarchiveSubmissionButton = window['unarchiveSubmissionButton'] ?? document.createElement("button");
+    const cancelSubmissionButton = window['cancelSubmissionButton'] ?? document.createElement("button");
     const verifySubmissionButtonContainer = acceptSubmissionButton.parentElement ?? document.createElement("div");
 
     let activeSubmission = null;
@@ -59,16 +62,31 @@
         if (submission.verificationStatus == "waiting") {
             editSubmissionButton.disabled = false;
             verifySubmissionButtonContainer.classList.remove("hidden");
+            archiveSubmissionButton.classList.add("hidden");
+            unarchiveSubmissionButton.classList.add("hidden");
+            cancelSubmissionButton.classList.remove("hidden");
             verificationStatusText.innerText = "<%= language('verification.status.waiting') %>";
         }
         if (submission.verificationStatus == "rejected") {
             editSubmissionButton.disabled = true;
             verifySubmissionButtonContainer.classList.add("hidden");
+            archiveSubmissionButton.classList.add("hidden");
+            unarchiveSubmissionButton.classList.add("hidden");
+            cancelSubmissionButton.classList.add("hidden");
             verificationStatusText.innerText = "<%= language('verification.status.rejected') %>";
         }
         if (submission.verificationStatus == "verified") {
             editSubmissionButton.disabled = true;
             verifySubmissionButtonContainer.classList.add("hidden");
+            if (submission.isArchived) {
+                archiveSubmissionButton.classList.add("hidden");
+                unarchiveSubmissionButton.classList.remove("hidden");
+            }
+            else {
+                archiveSubmissionButton.classList.remove("hidden");
+                unarchiveSubmissionButton.classList.add("hidden");
+            }
+            cancelSubmissionButton.classList.add("hidden");
             verificationStatusText.innerText = "<%= language('verification.status.verified') %>";
         }
     }
@@ -146,6 +164,179 @@
         await rejectSubmissionAsync(this, activeSubmission);
         assignSubmissionInfo(activeSubmission);
         fetchVerificationInfo(activeSubmission.id).then(assignVerificationInfo);
+    }
+    cancelSubmissionButton.onclick = async function() {
+        Components.ActionSheet.Open({
+            Title: "<%= language('submission.unarchive_dialog.confirmation.title') %>",
+            Description: "<%= language('submission.unarchive_dialog.confirmation.description') %>",
+            Actions: [
+                { 
+                    Title: "<%= language('general.submit') %>", 
+                    Type: "Options.Accent", 
+                    Action: async function() {
+                        const isSuccess = await cancelSubmission();
+                        if (isSuccess) {
+                            // activeSubmission.isArchived = false;
+                            // assignSubmissionInfo(activeSubmission);
+                            window.location.reload();
+                        }
+                    }
+                },
+                { 
+                    Title: "<%= language('general.cancel') %>", 
+                    Type: "Footer"
+                }
+            ]
+        });
+    }
+    unarchiveSubmissionButton.onclick = async function() {
+        Components.ActionSheet.Open({
+            Title: "<%= language('submission.unarchive_dialog.confirmation.title') %>",
+            Description: "<%= language('submission.unarchive_dialog.confirmation.description') %>",
+            Actions: [
+                { 
+                    Title: "<%= language('general.unarchive') %>", 
+                    Type: "Options.Accent", 
+                    Action: async function() {
+                        const isSuccess = await unarchiveSubmission();
+                        if (isSuccess) {
+                            activeSubmission.isArchived = false;
+                            assignSubmissionInfo(activeSubmission);
+                        }
+                    }
+                },
+                { 
+                    Title: "<%= language('general.cancel') %>", 
+                    Type: "Footer"
+                }
+            ]
+        });
+    }
+    archiveSubmissionButton.onclick = async function() {
+        Components.ActionSheet.Open({
+            Title: "<%= language('submission.archive_dialog.confirmation.title') %>",
+            Description: "<%= language('submission.archive_dialog.confirmation.description') %>",
+            Actions: [
+                { 
+                    Title: "<%= language('general.archive') %>", 
+                    Type: "Options.Critical", 
+                    Action: async function() {
+                        const isSuccess = await archiveSubmission();
+                        if (isSuccess) {
+                            activeSubmission.isArchived = true;
+                            assignSubmissionInfo(activeSubmission);
+                        }
+                    }
+                },
+                { 
+                    Title: "<%= language('general.cancel') %>", 
+                    Type: "Footer"
+                }
+            ]
+        });
+    }
+
+    async function cancelSubmission() {
+        try {
+            let path = "/api/submission/" + activeSubmission.id + "/cancel";
+            const submitRequest = await fetch(path, { method: "PATCH" });
+
+            const responseBody = await submitRequest.json();
+            const data = responseBody?.data;
+
+            if (submitRequest.ok) {
+                return true;
+            }
+            else {
+                throw new Error(
+                    responseBody.message, { 
+                        cause: { 
+                            details: submitRequest.status 
+                        }
+                    }
+                );
+            }
+        }
+        catch (error) {
+            Components.Notification.Send({ 
+                Id: "cancel_failed", 
+                Title: "<%= language('profile.errors.title') %>", 
+                Message: error.message || "<%= language('profile.errors.UNKNOWN') %>".format(error.cause.details), 
+                Icon: "\ufe64", 
+                Buttons: [{Text: "<%= language('general.ok') %>"}] 
+            }); 
+
+            return false;
+        }
+    }
+
+    async function unarchiveSubmission() {
+        try {
+            let path = "/api/submission/" + activeSubmission.id + "/unarchive";
+            const submitRequest = await fetch(path, { method: "PATCH" });
+
+            const responseBody = await submitRequest.json();
+            const data = responseBody?.data;
+
+            if (submitRequest.ok) {
+                return true;
+            }
+            else {
+                throw new Error(
+                    responseBody.message, { 
+                        cause: { 
+                            details: submitRequest.status 
+                        }
+                    }
+                );
+            }
+        }
+        catch (error) {
+            Components.Notification.Send({ 
+                Id: "unarchive_failed", 
+                Title: "<%= language('profile.errors.title') %>", 
+                Message: error.message || "<%= language('profile.errors.UNKNOWN') %>".format(error.cause.details), 
+                Icon: "\ufe64", 
+                Buttons: [{Text: "<%= language('general.ok') %>"}] 
+            }); 
+
+            return false;
+        }
+    }
+
+    async function archiveSubmission() {
+        try {
+            let path = "/api/submission/" + activeSubmission.id + "/archive";
+
+            const submitRequest = await fetch(path, { method: "PATCH" });
+
+            const responseBody = await submitRequest.json();
+            const data = responseBody?.data;
+
+            if (submitRequest.ok) {
+                return true;
+            }
+            else {
+                throw new Error(
+                    responseBody.message, { 
+                        cause: { 
+                            details: submitRequest.status 
+                        }
+                    }
+                );
+            }
+        }
+        catch (error) {
+            Components.Notification.Send({ 
+                Id: "archive_failed", 
+                Title: "<%= language('profile.errors.title') %>", 
+                Message: error.message || "<%= language('profile.errors.UNKNOWN') %>".format(error.cause.details), 
+                Icon: "\ufe64", 
+                Buttons: [{Text: "<%= language('general.ok') %>"}] 
+            }); 
+
+            return false;
+        }
     }
 
     submissionPicture.addEventListener("load", function() {

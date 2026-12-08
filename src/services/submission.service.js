@@ -63,6 +63,42 @@ async function findBySubmissionId(submissionId) {
 
 /**
  * @param { typeof Submission.prototype.id } submissionId
+ * @returns { Promise<boolean> }
+ */
+async function doesSubmissionExist(submissionId) {
+    const submission = await SubmissionRepository.findBySubmissionId(submissionId);
+    return submission !== null;
+}
+
+/**
+ * @param { typeof Submission.prototype.id } submissionId
+ * @returns { Promise<boolean> }
+ */
+async function isSubmissionArchived(submissionId) {
+    const submission = await SubmissionRepository.findBySubmissionId(submissionId);
+    return submission.isArchived;
+}
+
+/**
+ * @param { typeof Submission.prototype.id } submissionId
+ * @returns { Promise<typeof Submission.prototype.districtId?> }
+ */
+async function getDistrictId(submissionId) {
+    const submission = await SubmissionRepository.getDistrictId(submissionId);
+    return submission;
+}
+
+/**
+ * @param { typeof Submission.prototype.id } submissionId
+ * @returns { Promise<typeof Submission.prototype.citizenId?> }
+ */
+async function getCitizenId(submissionId) {
+    const submission = await SubmissionRepository.getCitizenId(submissionId);
+    return submission;
+}
+
+/**
+ * @param { typeof Submission.prototype.id } submissionId
  * @returns { Promise<typeof Submission.prototype.picture> }
  */
 async function getPicture(submissionId) {
@@ -110,6 +146,24 @@ async function updateInfo(submissionId, description, districtId, disasterTypeId)
 
 /**
  * @param { typeof Submission.prototype.id } submissionId
+ * @returns { Promise<boolean> }
+ */
+async function archive(submissionId) {
+    const isSuccess = await SubmissionRepository.updateArchivedState(submissionId, true);
+    return isSuccess;
+}
+
+/**
+ * @param { typeof Submission.prototype.id } submissionId
+ * @returns { Promise<boolean> }
+ */
+async function unarchive(submissionId) {
+    const isSuccess = await SubmissionRepository.updateArchivedState(submissionId, false);
+    return isSuccess;
+}
+
+/**
+ * @param { typeof Submission.prototype.id } submissionId
  * @param { Buffer } pictureBuffer
  * @returns { Promise<boolean> }
  */
@@ -138,9 +192,7 @@ async function removePicture(submissionId) {
  * @returns { Promise<boolean> }
  */
 async function cancel(submissionId) {
-    const isSuccess = await SubmissionRepository.updateArchivedState(
-        submissionId, true);
-
+    const isSuccess = await SubmissionRepository.remove(submissionId);
     return isSuccess;
 }
 
@@ -151,9 +203,13 @@ module.exports = {
     findAllByReportId,
     findAllForConsolidationByDistrictIdAndDisasterTypeId,
     findBySubmissionId,
+    doesSubmissionExist, isSubmissionArchived,
+    getDistrictId,
+    getCitizenId,
     getPicture,
     add,
     updateInfo,
+    archive, unarchive,
     setPicture,
     removePicture,
     cancel

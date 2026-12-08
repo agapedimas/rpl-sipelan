@@ -80,7 +80,7 @@ async function findAllByDistrictIdAndQueryOrVerificationStatusOrDisasterTypeId(d
  */
 async function findAllByReportId(reportId) {
     const queryResult = await Database.doQuery(
-        "SELECT * FROM SubmissionListItem WHERE reportId = ? ORDER BY time DESC",
+        "SELECT * FROM SubmissionListItem WHERE reportId = ? AND isArchived = FALSE ORDER BY time DESC",
         reportId);
 
     const dataResults = SqlUtil.convertRowToClass(
@@ -100,7 +100,7 @@ async function findAllForConsolidationByDistrictIdAndDisasterTypeId(districtId, 
     const queryResult = await Database.doQuery(
         `SELECT * 
         FROM SubmissionConsolidationListItem 
-        WHERE districtId = ? AND disasterTypeId = ? AND verificationStatus = 'verified'
+        WHERE districtId = ? AND disasterTypeId = ? AND verificationStatus = 'verified' AND isArchived = FALSE
         ORDER BY time DESC`,
         [districtId, disasterTypeId]);
 
@@ -127,6 +127,30 @@ async function findBySubmissionId(submissionId) {
     );
 
     return dataResults?.at(0) || null;
+}
+
+/**
+ * @param { typeof Submission.prototype.id } submissionId
+ * @returns { Promise<typeof Submission.prototype.districtId?> }
+ */
+async function getDistrictId(submissionId) {
+    const queryResult = await Database.doQuery(
+        "SELECT districtId FROM Submission WHERE id = ? LIMIT 1",
+        submissionId);
+
+    return queryResult?.rows?.at(0)?.districtId || null;
+}
+
+/**
+ * @param { typeof Submission.prototype.id } submissionId
+ * @returns { Promise<typeof Submission.prototype.citizenId?> }
+ */
+async function getCitizenId(submissionId) {
+    const queryResult = await Database.doQuery(
+        "SELECT citizenId FROM Submission WHERE id = ? LIMIT 1",
+        submissionId);
+
+    return queryResult?.rows?.at(0)?.citizenId || null;
 }
 
 /**
@@ -221,6 +245,20 @@ async function updateArchivedState(submissionId, isArchived = true) {
     return queryResult.isSuccess;
 }
 
+/**
+ * @param { typeof Submission.prototype.id } submissionId
+ * @returns { Promise<boolean> }
+ */
+async function remove(submissionId) {
+    const queryResult = await Database.doQuery(
+        `
+        DELETE FROM Submission
+        WHERE id = ?
+        `, [submissionId]);
+
+    return queryResult.isSuccess;
+}
+
 module.exports = {
     findAllByCitizenId,
     findAllByDistrictId,
@@ -228,9 +266,12 @@ module.exports = {
     findBySubmissionId,
     findAllByReportId,
     findAllForConsolidationByDistrictIdAndDisasterTypeId,
+    getDistrictId,
+    getCitizenId,
     getPicture,
     add,
     updateInfo,
     updatePicture,
-    updateArchivedState
+    updateArchivedState,
+    remove
 };

@@ -52,12 +52,22 @@ async function getPicture(req, res) {
 }
 
 /** @type {import("express").RequestHandler} */
-async function updateIsArchived(req, res) {
+async function archive(req, res) {
     const reportId = req.params.reportId;
-    const isSuccess = await ReportService.updateIsArchived(reportId, isArchived);
+    const isSuccess = await ReportService.updateIsArchived(reportId, true);
 
     if (isSuccess)
-        return ResponseUtil.sendApiResponse(res, 200, "Report updated");
+        return ResponseUtil.sendApiResponse(res, 200);
+    else
+        return ResponseUtil.sendApiResponse(res, 500, "Something went wrong");
+}
+/** @type {import("express").RequestHandler} */
+async function unarchive(req, res) {
+    const reportId = req.params.reportId;
+    const isSuccess = await ReportService.updateIsArchived(reportId, false);
+
+    if (isSuccess)
+        return ResponseUtil.sendApiResponse(res, 200);
     else
         return ResponseUtil.sendApiResponse(res, 500, "Something went wrong");
 }
@@ -95,6 +105,7 @@ module.exports = {
     add,
     getPicture,
     find, findByReportId, 
-    updateIsArchived, updateInfo,
+    archive, unarchive, 
+    updateInfo,
     remove
 };

@@ -14,8 +14,12 @@
     const addEditDomicileText = document.getElementById("<%= component.type %>DomicileText");
     const addEditRelatedSubmissionButton = document.getElementById("<%= component.type %>RelatedSubmissionButton");
     const addEditRelatedSubmissionText = document.getElementById("<%= component.type %>RelatedSubmissionText");
+    const addEditIsArchivedToggle = document.getElementById("<%= component.type %>IsArchivedToggle");
     const submitAddEditReportButton = document.getElementById("submit<%= component.type %>ReportButton");
     const cancelAddEditReportButton = document.getElementById("cancel<%= component.type %>ReportButton");
+
+    archiveReportButton = window['archiveReportButton'] ?? document.createElement("button");
+    unarchiveReportButton = window['unarchiveReportButton'] ?? document.createElement("button");
 
     if (component.type === "add") {
         document.addEventListener("DOMContentLoaded", async function() {
@@ -78,6 +82,54 @@
         addEditReportFormData.set("submissionIds", selectedSubmissionIds);
         addEditReportFormData.set("submissionCount", selectedSubmissionIds.length);
 
+    }
+    
+    archiveReportButton.onclick = function() {
+        Components.ActionSheet.Open({
+            Title: "<%= language('report.archive_dialog.confirmation.title') %>",
+            Description: "<%= language('report.archive_dialog.confirmation.description') %>",
+            Actions: [
+                { 
+                    Title: "<%= language('general.archive') %>", 
+                    Type: "Options.Critical", 
+                    Action: async function() {
+                        const isSuccess = await archiveReport();
+                        if (isSuccess) {
+                            activeReport.isArchived = true;
+                            addEditReportCallback();
+                        }
+                    }
+                },
+                { 
+                    Title: "<%= language('general.cancel') %>", 
+                    Type: "Footer"
+                }
+            ]
+        });
+    }
+
+    unarchiveReportButton.onclick = function() {
+        Components.ActionSheet.Open({
+            Title: "<%= language('report.unarchive_dialog.confirmation.title') %>",
+            Description: "<%= language('report.unarchive_dialog.confirmation.description') %>",
+            Actions: [
+                { 
+                    Title: "<%= language('general.unarchive') %>", 
+                    Type: "Options.Accent", 
+                    Action: async function() {
+                        const isSuccess = await unarchiveReport();
+                        if (isSuccess) {
+                            activeReport.isArchived = false;
+                            addEditReportCallback();
+                        }
+                    }
+                },
+                { 
+                    Title: "<%= language('general.cancel') %>", 
+                    Type: "Footer"
+                }
+            ]
+        });
     }
 
     async function fetchDisasterTypes() {
@@ -190,6 +242,75 @@
             return false;
         }
     }
+
+    async function unarchiveReport() {
+        try {
+            let path = "/api/report/" + activeReport.id + "/unarchive";
+            const submitRequest = await fetch(path, { method: "PATCH" });
+
+            const responseBody = await submitRequest.json();
+            const data = responseBody?.data;
+
+            if (submitRequest.ok) {
+                return true;
+            }
+            else {
+                throw new Error(
+                    responseBody.message, { 
+                        cause: { 
+                            details: submitRequest.status 
+                        }
+                    }
+                );
+            }
+        }
+        catch (error) {
+            Components.Notification.Send({ 
+                Id: "unarchive_failed", 
+                Title: "<%= language('profile.errors.title') %>", 
+                Message: error.message || "<%= language('profile.errors.UNKNOWN') %>".format(error.cause.details), 
+                Icon: "\ufe64", 
+                Buttons: [{Text: "<%= language('general.ok') %>"}] 
+            }); 
+
+            return false;
+        }
+    }
+
+    async function archiveReport() {
+        try {
+            let path = "/api/report/" + activeReport.id + "/archive";
+
+            const submitRequest = await fetch(path, { method: "PATCH" });
+
+            const responseBody = await submitRequest.json();
+            const data = responseBody?.data;
+
+            if (submitRequest.ok) {
+                return true;
+            }
+            else {
+                throw new Error(
+                    responseBody.message, { 
+                        cause: { 
+                            details: submitRequest.status 
+                        }
+                    }
+                );
+            }
+        }
+        catch (error) {
+            Components.Notification.Send({ 
+                Id: "archive_failed", 
+                Title: "<%= language('profile.errors.title') %>", 
+                Message: error.message || "<%= language('profile.errors.UNKNOWN') %>".format(error.cause.details), 
+                Icon: "\ufe64", 
+                Buttons: [{Text: "<%= language('general.ok') %>"}] 
+            }); 
+
+            return false;
+        }
+    }
     
     async function addReportAsync(element) {
         return new Promise(function(resolve) {
@@ -254,6 +375,15 @@
             }
             addEditStatusInput.onchange = function() {
                 addEditReportFormData.set("status", this.value);
+            }
+
+            if (report.isArchived) {
+                archiveReportButton.classList.add("hidden");
+                unarchiveReportButton.classList.remove("hidden");
+            }
+            else {
+                archiveReportButton.classList.remove("hidden");
+                unarchiveReportButton.classList.add("hidden");
             }
 
             addEditReportPopover.open(element);

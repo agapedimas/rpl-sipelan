@@ -75,10 +75,10 @@
         if (itemData.isArchived == false)
             archiveStatusElement.classList.add("hidden");
         addObjectBinding(itemData, "isArchived", function(newValue) {
-            if (newValue)
-                archiveStatusElement.classList.add("hidden");
-            else
+            if (newValue === true)
                 archiveStatusElement.classList.remove("hidden");
+            else
+                archiveStatusElement.classList.add("hidden");
         })
 
         const headerElement = document.createElement("div");
