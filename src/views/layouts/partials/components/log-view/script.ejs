@@ -138,23 +138,20 @@
 
         if (component.role === "officer" || component.role === "volunteer") {
             itemContainer.oncontextmenu = function(event) {
-                Components.ContextMenu.Open(
-                    [
-                        {
-                            "Title": "<%= language('general.view') %>",
-                            "Icon": "f1e2",
-                            "Show": isImageAvailable,
-                            "Action": o => itemContainer.click()
-                        },
-                        {
-                            "Title": "<%= language('general.delete') %>",
-                            "Icon": "fd3c",
-                            "Type": "Critical",
-                            "Action": o => openDeleteDialog(itemData.id)
-                        }
-                    ], 
-                this, event);
-
+                showContextMenu([
+                    {
+                        title: "<%= language('general.view') %>",
+                        icon: "f1e2",
+                        isHidden: isImageAvailable == false,
+                        onclick: o => itemContainer.click()
+                    },
+                    {
+                        title: "<%= language('general.delete') %>",
+                        icon: "fd3c",
+                        type: "critical",
+                        onclick: o => openDeleteDialog(itemData.id)
+                    }
+                ], this, event);
             }
         }
         
@@ -203,13 +200,7 @@
                 return true;
             }
             else {
-                throw new Error(
-                    responseBody.message, { 
-                        cause: { 
-                            details: submitRequest.status 
-                        }
-                    }
-                );
+                throw new Error(responseBody.message, { cause: { details: submitRequest.status } });
             }
         }
         catch (error) {

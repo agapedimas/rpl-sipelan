@@ -58,62 +58,62 @@
     }
 
     deactivateAccountButton.onclick = async function() {
-        Components.ActionSheet.Open({
-            Title: "<%= language('account.' + component.role + '.deactivate_dialog.confirmation.title') %>".format(activeAccount.name),
-            Description: "<%= language('account.' + component.role + '.deactivate_dialog.confirmation.description') %>".format(activeAccount.name),
-            Actions: [
-                { 
-                    Title: "<%= language('general.deactivate') %>", 
-                    Type: "Options.Critical", 
-                    Action: async function() {
+        showAlert(
+            "<%= language('account.' + component.role + '.deactivate_dialog.confirmation.title') %>".format(activeAccount.name),
+            "<%= language('account.' + component.role + '.deactivate_dialog.confirmation.description') %>".format(activeAccount.name),
+            [
+                new AlertOption(
+                    "<%= language('general.deactivate') %>", 
+                    "Options.Critical", 
+                    async function() {
                         const isSuccess = await deactivateAccount();
                         if (isSuccess) {
                             activeAccount.isActive = false;
                             assignAccountInfo(activeAccount);
                         }
                     }
-                },
-                { 
-                    Title: "<%= language('general.cancel') %>", 
-                    Type: "Footer"
-                }
+                ),
+                new AlertOption(
+                    "<%= language('general.cancel') %>", 
+                    "Footer"
+                )
             ]
-        });
+        );
     }
 
     activateAccountButton.onclick = async function() {
-        Components.ActionSheet.Open({
-            Title: "<%= language('account.' + component.role + '.activate_dialog.confirmation.title') %>".format(activeAccount.name),
-            Description: "<%= language('account.' + component.role + '.activate_dialog.confirmation.description') %>".format(activeAccount.name),
-            Actions: [
-                { 
-                    Title: "<%= language('general.activate') %>", 
-                    Type: "Options.Accent", 
-                    Action: async function() {
+        showAlert(
+            "<%= language('account.' + component.role + '.activate_dialog.confirmation.title') %>".format(activeAccount.name),
+            "<%= language('account.' + component.role + '.activate_dialog.confirmation.description') %>".format(activeAccount.name),
+            [
+                new AlertOption(
+                    "<%= language('general.activate') %>", 
+                    "Options.Accent", 
+                    async function() {
                         const isSuccess = await activateAccount();
                         if (isSuccess) {
                             activeAccount.isActive = true;
                             assignAccountInfo(activeAccount);
                         }
                     }
-                },
-                { 
-                    Title: "<%= language('general.cancel') %>", 
-                    Type: "Footer"
-                }
+                ),
+                new AlertOption(
+                    "<%= language('general.cancel') %>", 
+                    "Footer"
+                )
             ]
-        });
+        );
     }
 
     deleteAccountButton.onclick = async function() {
-        Components.ActionSheet.Open({
-            Title: "<%= language('account.' + component.role + '.delete_dialog.confirmation.title') %>".format(activeAccount.name),
-            Description: "<%= language('account.' + component.role + '.delete_dialog.confirmation.description') %>".format(activeAccount.name),
-            Actions: [
-                { 
-                    Title: "<%= language('general.delete') %>", 
-                    Type: "Options.Critical", 
-                    Action: async function() {
+        showAlert(
+            "<%= language('account.' + component.role + '.delete_dialog.confirmation.title') %>".format(activeAccount.name),
+            "<%= language('account.' + component.role + '.delete_dialog.confirmation.description') %>".format(activeAccount.name),
+            [
+                new AlertOption(
+                    "<%= language('general.delete') %>", 
+                    "Options.Critical", 
+                    async function() {
                         const isSuccess = await deleteAccount();
                         if (isSuccess) {
                             activeAccount.isActive = false;
@@ -123,13 +123,13 @@
                                 listElement.refreshList();
                         }
                     }
-                },
-                { 
-                    Title: "<%= language('general.cancel') %>", 
-                    Type: "Footer"
-                }
+                ),
+                new AlertOption(
+                    "<%= language('general.cancel') %>", 
+                    "Footer"
+                )
             ]
-        });
+        );
     }
 
     if (window["editAccountButton"])
@@ -160,24 +160,16 @@
                 return true;
             }
             else {
-                throw new Error(
-                    responseBody.message, { 
-                        cause: { 
-                            details: submitRequest.status 
-                        }
-                    }
-                );
+                throw new Error(responseBody.message, { cause: { details: submitRequest.status } });
             }
         }
         catch (error) {
-            Components.Notification.Send({ 
-                Id: "update_account_failed", 
-                Title: "<%= language('profile.errors.title') %>", 
-                Message: error.message || "<%= language('profile.errors.UNKNOWN') %>".format(error.cause.details), 
-                Icon: "\ufe64", 
-                Buttons: [{Text: "<%= language('general.ok') %>"}] 
-            }); 
-
+            showNotification(
+                "deactivate_account_failed", 
+                "<%= language('profile.errors.title') %>", 
+                error.message || "<%= language('profile.errors.UNKNOWN') %>".format(error.cause.details), 
+                "\ufe64"
+            ); 
             return false;
         }
     }
@@ -195,23 +187,16 @@
                 return true;
             }
             else {
-                throw new Error(
-                    responseBody.message, { 
-                        cause: { 
-                            details: submitRequest.status 
-                        }
-                    }
-                );
+                throw new Error(responseBody.message, { cause: { details: submitRequest.status } });
             }
         }
         catch (error) {
-            Components.Notification.Send({ 
-                Id: "update_account_failed", 
-                Title: "<%= language('profile.errors.title') %>", 
-                Message: error.message || "<%= language('profile.errors.UNKNOWN') %>".format(error.cause.details), 
-                Icon: "\ufe64", 
-                Buttons: [{Text: "<%= language('general.ok') %>"}] 
-            }); 
+            showNotification(
+                "activate_account_failed", 
+                "<%= language('profile.errors.title') %>", 
+                error.message || "<%= language('profile.errors.UNKNOWN') %>".format(error.cause.details), 
+                "\ufe64"
+            ); 
 
             return false;
         }
@@ -229,23 +214,16 @@
                 return true;
             }
             else {
-                throw new Error(
-                    responseBody.message, { 
-                        cause: { 
-                            details: submitRequest.status 
-                        }
-                    }
-                );
+                throw new Error(responseBody.message, { cause: { details: submitRequest.status } });
             }
         }
         catch (error) {
-            Components.Notification.Send({ 
-                Id: "delete_account_failed", 
-                Title: "<%= language('profile.errors.title') %>", 
-                Message: error.message || "<%= language('profile.errors.UNKNOWN') %>".format(error.cause.details), 
-                Icon: "\ufe64", 
-                Buttons: [{Text: "<%= language('general.ok') %>"}] 
-            }); 
+            showNotification(
+                "delete_account_failed", 
+                "<%= language('profile.errors.title') %>", 
+                error.message || "<%= language('profile.errors.UNKNOWN') %>".format(error.cause.details), 
+                "\ufe64"
+            ); 
 
             return false;
         }
