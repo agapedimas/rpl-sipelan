@@ -100,7 +100,6 @@
         const valueElement = document.createElement("span");
         valueElement.classList.add("value");
 
-        console.log(itemData.logCategoryType)
         if (itemData.logCategoryType === "boolean") {
             valueElement.innerText = Formatter.BooleanUnit(
                     itemData.value,

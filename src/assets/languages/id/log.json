@@ -13,6 +13,9 @@
     "reporter": {
         "title": "Pelapor"
     },
+    "summary": {
+        "title": "Ringkasan"
+    },
 
     "add_dialog": {
         "title": "Rekam Jejak Baru"

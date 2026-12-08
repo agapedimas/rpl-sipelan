@@ -1,8 +1,10 @@
 const Database = require("../database");
 const SqlUtil = require("../utils/sql.util");
 
+const Report = require("../models/report.model");
 const Log = require("../models/log.model");
 const LogListItem = require("../models/logListItem.model");
+const LogSummary = require("../models/logSummary.model");
 
 /**
  * @returns { Promise<Array<LogListItem>> }
@@ -90,6 +92,20 @@ async function getPicture(logId) {
 }
 
 /**
+ * @param { typeof Report.prototype.id } reportId
+ * @returns { Promise<rray<LogSummary>> }
+ */
+async function getLogSummaryByReportId(reportId) {
+    const queryResult = 
+        await Database.doQuery(
+            "SELECT * FROM LogSummary WHERE reportId = ?",
+            reportId
+        );
+    const dataResults = SqlUtil.convertRowToClass(queryResult.rows, LogSummary);
+    return dataResults || [];
+}
+
+/**
  * @param { typeof Log.prototype.value } value
  * @param { typeof Log.prototype.time } time
  * @param { typeof Log.prototype.picture? } picture
@@ -170,7 +186,7 @@ async function remove(logId) {
 
 module.exports = {
     findAll, findAllByReporterId, findAllByLogCategoryId, findAllByReportId, findByLogId,
-    getPicture,
+    getPicture, getLogSummaryByReportId,
     add,
     updateInfo, updatePicture,
     remove

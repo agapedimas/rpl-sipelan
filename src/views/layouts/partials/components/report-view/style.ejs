@@ -57,6 +57,28 @@
                         color: var(--accent);
                     }
                 }
+
+                .vertical {
+                    display: grid;
+                    gap: 0.15em;
+                    
+                    .title {
+                        color: var(--foreground-description);
+                        font-size: 0.8em;
+                        font-weight: 600;
+                        text-transform: uppercase;
+                        letter-spacing: 0.025em;
+                    }
+                }
+            }
+            #reportDetailsSection .list .stack#logSummaryContainer {
+                grid-auto-columns: auto;
+
+                #logSummaryList {
+                    display: grid;
+                    gap: 0.25em;
+                    margin-top: 0.25em;
+                }
             }
             #reportDetailsSection .list .stack#logButton {
                 grid-auto-flow: column;
@@ -76,18 +98,6 @@
                     aspect-ratio: 1;
                     border-radius: 5px;
                     object-fit: cover;
-                }
-                .vertical {
-                    display: grid;
-                    gap: 0.15em;
-                    
-                    .title {
-                        color: var(--foreground-description);
-                        font-size: 0.8em;
-                        font-weight: 600;
-                        text-transform: uppercase;
-                        letter-spacing: 0.025em;
-                    }
                 }
             }
 

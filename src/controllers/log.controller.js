@@ -13,7 +13,8 @@ async function findByLogId(req, res) {
 async function findAllByReportId(req, res) {
     try {
         const logs = await LogService.findAllByReportId(req.params.reportId);
-        return ResponseUtil.sendApiResponse(res, 200, null, { logs });
+        const logSummaries = await LogService.getLogSummaryByReportId(req.params.reportId);
+        return ResponseUtil.sendApiResponse(res, 200, null, { logs, logSummaries });
     } catch (error) {
         return ResponseUtil.sendApiResponse(res, 500, error.message);
     }

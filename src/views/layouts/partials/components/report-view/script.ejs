@@ -41,10 +41,48 @@
     }
 
     async function refreshLogList() {
-        const logs = await fetchLogs();
+        const { logs, logSummaries } = await fetchLogs();
         assignLatestLogInfo(logs[0]);
+
+        if (logSummaries.length == 0) {
+            logSummaryContainer.classList.add("hidden");
+        }
+        else {
+            logSummaryContainer.classList.remove("hidden");
+            resetAndAppendLogSummaries(logSummaryList, logSummaries);
+        }
         activeReport.logs = logs;
         return logs;
+    }
+
+    function resetAndAppendLogSummaries(containerElement, logSummaries) {
+        // Reset items
+        containerElement.innerHTML = "";
+        // Append summaries
+        for (const logSummary of logSummaries) {
+            const rowElement = renderSummaryItem(logSummary);
+            containerElement.append(rowElement);
+        }
+    }
+
+    function renderSummaryItem(itemData) {
+        const textElement = document.createElement("span");
+        if (itemData.type == "number" && itemData.unit) {
+            // If category unit includes replacer, replace _ with value
+            if (itemData.unit.includes("_")) {
+                textElement.innerText = itemData.unit.replace("_", itemData.count);
+            }
+            else {
+                textElement.innerText = itemData.count + " " + itemData.unit;
+            }
+        }
+        else {
+            textElement.innerText = itemData.count + "× " + itemData.name;
+        }
+        const rowElement = document.createElement("div");
+        rowElement.classList.add("row");
+        rowElement.append(textElement);
+        return rowElement;
     }
 
     async function fetchLogs() {
@@ -53,7 +91,7 @@
         const response = await fetch(url.href);
         const responseBody = await response.json();
         const data = responseBody?.data;
-        return data?.logs || [];
+        return data;
     }
 
     async function assignReportInfo(report) {

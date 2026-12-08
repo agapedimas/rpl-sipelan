@@ -1,7 +1,10 @@
 const ImageUtil = require("../utils/image.util");
 const LogRepository = require("../repositories/log.repository");
 const LogCategoryService = require("./logCategory.service");
+
+const Report = require("../models/report.model");
 const Log = require("../models/log.model");
+const LogSummary = require("../models/logSummary.model");
 
 /**
  * @param { typeof Log.prototype.type } type 
@@ -109,6 +112,15 @@ async function setPicture(logId, pictureBuffer) {
 }
 
 /**
+ * @param { typeof Report.prototype.id } reportId
+ * @returns { Promise<Array<LogSummary>> }
+ */
+async function getLogSummaryByReportId(reportId) {
+    const logSummaries = await LogRepository.getLogSummaryByReportId(reportId);
+    return logSummaries;
+}
+
+/**
  * @param { typeof Log.prototype.id } logId 
  * @returns { Promise<boolean> }
  */
@@ -167,6 +179,7 @@ module.exports = {
     add,
     updateInfo, 
     getPicture, setPicture, removePicture,
+    getLogSummaryByReportId,
     findAll, findByLogId, findAllByReportId,
     findAllByReporterId, findAllByLogCategoryId,
     remove
