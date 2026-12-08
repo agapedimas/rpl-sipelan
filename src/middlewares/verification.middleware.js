@@ -13,9 +13,9 @@ function validateVerificationInput(req, res, next) {
     const { status, reason } = req.body;
 
     // Validasi lebih awal agar request tidak valid tidak memicu query lanjutan.
-    if (ValidatorUtil.areFieldsEmpty([status, reason, submissionId])) {
+    if (ValidatorUtil.areFieldsEmpty([status, submissionId])) {
         return ResponseUtil.sendApiResponse(
-            res, 422, "Status, reason, and submissionId are required."
+            res, 422, "Status, and submissionId are required."
         );
     }
 
@@ -23,8 +23,10 @@ function validateVerificationInput(req, res, next) {
         return ResponseUtil.sendApiResponse(res, 400, "Invalid verification status.");
     }
 
-    if (typeof reason !== "string") {
-        return ResponseUtil.sendApiResponse(res, 400, "Reason must be a string.");
+    if (status === "rejected") {
+        if (typeof reason !== "string") {
+            return ResponseUtil.sendApiResponse(res, 400, "Reason must be a string.");
+        }
     }
 
     return next();
