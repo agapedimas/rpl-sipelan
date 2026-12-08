@@ -7,8 +7,15 @@ SELECT
     phone, 
     role,
     districtId,
-    (SELECT displayName FROM Domicile d WHERE d.districtId = a.districtId ) AS domicile,
-    isActive
+    (SELECT displayName FROM Domicile WHERE Domicile.districtId = Account.districtId ) AS domicile,
+    isActive,
+    CASE
+        WHEN 
+            NOT EXISTS (SELECT 1 FROM Log WHERE Log.reporterId = Account.id)
+            AND NOT EXISTS (SELECT 1 FROM Submission WHERE Submission.citizenId = Account.id)
+            AND NOT EXISTS (SELECT 1 FROM Verification WHERE Verification.verifierId = Account.id)
+        THEN TRUE
+        ELSE FALSE
+    END AS isDeleteable
 FROM
-    Account a
-ORDER BY name;
+    Account;

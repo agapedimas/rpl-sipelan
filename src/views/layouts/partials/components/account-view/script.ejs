@@ -49,7 +49,7 @@
             deactivateAccountButton.classList.add("hidden");
         }
 
-        if (account.isDeletable) {
+        if (account.isDeleteable) {
             deleteAccountButton.disabled = false;
         }
         else {
@@ -94,6 +94,33 @@
                         if (isSuccess) {
                             activeAccount.isActive = true;
                             assignAccountInfo(activeAccount);
+                        }
+                    }
+                },
+                { 
+                    Title: "<%= language('general.cancel') %>", 
+                    Type: "Footer"
+                }
+            ]
+        });
+    }
+
+    deleteAccountButton.onclick = async function() {
+        Components.ActionSheet.Open({
+            Title: "<%= language('account.' + component.role + '.delete_dialog.confirmation.title') %>".format(activeAccount.name),
+            Description: "<%= language('account.' + component.role + '.delete_dialog.confirmation.description') %>".format(activeAccount.name),
+            Actions: [
+                { 
+                    Title: "<%= language('general.delete') %>", 
+                    Type: "Options.Critical", 
+                    Action: async function() {
+                        const isSuccess = await deleteAccount();
+                        if (isSuccess) {
+                            activeAccount.isActive = false;
+                            setAccountView(null);
+                            const listElement = document.getElementById(component.listId);
+                            if (listElement)
+                                listElement.refreshList();
                         }
                     }
                 },
@@ -180,6 +207,40 @@
         catch (error) {
             Components.Notification.Send({ 
                 Id: "update_account_failed", 
+                Title: "<%= language('profile.errors.title') %>", 
+                Message: error.message || "<%= language('profile.errors.UNKNOWN') %>".format(error.cause.details), 
+                Icon: "\ufe64", 
+                Buttons: [{Text: "<%= language('general.ok') %>"}] 
+            }); 
+
+            return false;
+        }
+    }
+
+    async function deleteAccount() {
+        try {
+            let path = "/api/account/<%= component.role %>/" + activeAccount.id;
+            const submitRequest = await fetch(path, { method: "DELETE" });
+
+            const responseBody = await submitRequest.json();
+            const data = responseBody?.data;
+
+            if (submitRequest.ok) {
+                return true;
+            }
+            else {
+                throw new Error(
+                    responseBody.message, { 
+                        cause: { 
+                            details: submitRequest.status 
+                        }
+                    }
+                );
+            }
+        }
+        catch (error) {
+            Components.Notification.Send({ 
+                Id: "delete_account_failed", 
                 Title: "<%= language('profile.errors.title') %>", 
                 Message: error.message || "<%= language('profile.errors.UNKNOWN') %>".format(error.cause.details), 
                 Icon: "\ufe64", 

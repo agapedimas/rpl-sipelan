@@ -9,7 +9,7 @@ const LogCategory = require("../models/logCategory.model")
 async function findAll() {
     const queryResult = 
         await Database.doQuery(
-            "SELECT * FROM LogCategoryView ORDER BY name"
+            "SELECT * FROM LogCategoryView ORDER BY LOWER(name)"
         );
     const dataResults = SqlUtil.convertRowToClass(queryResult.rows, LogCategory);
     return dataResults || [];
@@ -22,7 +22,7 @@ async function findAll() {
 async function findAllByQuery(query) {
     const queryResult = 
         await Database.doQuery(
-            "SELECT * FROM LogCategoryView WHERE LOWER(name) LIKE LOWER(?) ORDER BY name",
+            "SELECT * FROM LogCategoryView WHERE LOWER(name) LIKE LOWER(?) ORDER BY LOWER(name)",
             "%" + query + "%"
         );
     const dataResults = SqlUtil.convertRowToClass(queryResult.rows, LogCategory);

@@ -91,3 +91,15 @@ Routes.patchMapping("/api/account/volunteer/:accountId/activate",
     AccountMiddleware.checkIfSameDistrictIdForOfficer,
     AccountController.activate
 );
+
+// Delete account
+Routes.deleteMapping("/api/account/officer/:accountId", 
+    MainMiddleware.accessAsAdmin,
+    AccountController.remove
+);
+Routes.deleteMapping("/api/account/volunteer/:accountId", 
+    MainMiddleware.accessAsAdminOrOfficer,
+    // Delete volunteers on officer's district only
+    AccountMiddleware.checkIfSameDistrictIdForOfficer,
+    AccountController.remove
+);
