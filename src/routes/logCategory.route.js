@@ -8,7 +8,7 @@ const LogCategoryController = require("../controllers/logCategory.controller");
 
 // Get track record types
 Routes.getMapping("/api/log-category",
-    LogCategoryController.findAll
+    LogCategoryController.find
 );
 Routes.getMapping("/api/log-category/:logCategoryId",
     LogCategoryController.findById

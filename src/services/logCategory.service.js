@@ -5,7 +5,16 @@ const LogCategory = require("../models/logCategory.model");
  * @returns { Promise<Array<LogCategory>> }
  */
 async function findAll() {
-    return await LogCategoryRepository.findAll();
+    const logCategories = await LogCategoryRepository.findAll();
+    return logCategories;
+}
+/**
+ * @param { string } query
+ * @returns { Promise<Array<LogCategory>> }
+ */
+async function findAllByQuery(query) {
+    const logCategories = await LogCategoryRepository.findAllByQuery(query);
+    return logCategories;
 }
 
 /**
@@ -13,7 +22,8 @@ async function findAll() {
  * @returns { Promise<LogCategory> }
  */
 async function findById(categoryId) {
-    return await LogCategoryRepository.findById(categoryId);
+    const logCategory = await LogCategoryRepository.findById(categoryId);
+    return logCategory;
 }
 /**
  * @param { typeof LogCategory.prototype.id } logCategoryId 
@@ -64,7 +74,7 @@ async function remove(categoryId) {
 }
 
 module.exports = {
-    findAll, findById,
+    findAll, findAllByQuery, findById,
     doesLogCategoryExist,
     add,
     updateInfo,

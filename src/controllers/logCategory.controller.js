@@ -2,8 +2,15 @@ const ResponseUtil = require("../utils/response.util");
 const LogCategoryService = require("../services/logCategory.service");
 
 /** @type {import("express").RequestHandler} */
-async function findAll(req, res) {
-    const logCategories = await LogCategoryService.findAll();
+async function find(req, res) {
+    const { query } = req.query;
+    let logCategories;
+    
+    if (query)
+        logCategories = await LogCategoryService.findAllByQuery(query);
+    else 
+        logCategories = await LogCategoryService.findAll();
+
     return ResponseUtil.sendApiResponse(res, 200, null, { logCategories });
 }
 
@@ -59,7 +66,7 @@ async function remove(req, res) {
 }
 
 module.exports = {
-    findAll, findById,
+    find, findById,
     add, updateInfo,
     remove
 };
