@@ -18,5 +18,4 @@ WHERE
     LogCategory.isSummarized = TRUE
 GROUP BY
     Log.reportId,
-    Log.logCategoryId,
-    Log.reporterId;
+    Log.logCategoryId;
