@@ -10,10 +10,16 @@ async function findAll() {
 }
 
 /**
+ * @param { string } query 
  * @returns { Promise<Array<DisasterType>> }
  */
-async function findAllActive() {
-    const disasterTypes = await DisasterTypeRepository.findAllActive();
+async function findAllByQuery(query) {
+    // Prevent SQL execution if query is empty
+    if (!query)
+        return [];
+    query = query.trim();
+
+    const disasterTypes = await DisasterTypeRepository.findAllByQuery(query);
     return disasterTypes;
 }
 
@@ -46,19 +52,11 @@ async function add(name) {
 
 /**
  * @param { typeof DisasterType.prototype.id } disasterTypeId
- * @returns { Promise<boolean> }
+ * @param { typeof DisasterType.prototype.name } name
+ * @returns { Promise<typeof DisasterType.prototype.id> }
  */
-async function activate(disasterTypeId) {
-    const isSuccess = await DisasterTypeRepository.updateActiveState(disasterTypeId, true);
-    return isSuccess;
-}
-
-/**
- * @param { typeof DisasterType.prototype.id } disasterTypeId
- * @returns { Promise<boolean> }
- */
-async function deactivate(disasterTypeId) {
-    const isSuccess = await DisasterTypeRepository.updateActiveState(disasterTypeId, false);
+async function updateName(disasterTypeId, name) {
+    const isSuccess = await DisasterTypeRepository.updateName(disasterTypeId, name);
     return isSuccess;
 }
 
@@ -73,11 +71,10 @@ async function remove(disasterTypeId) {
 
 module.exports = {
     findAll,
-    findAllActive,
+    findAllByQuery,
     findByDisasterTypeId,
     doesDisasterTypeExist,
     add,
-    activate,
-    deactivate,
+    updateName,
     remove
 };

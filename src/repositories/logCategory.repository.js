@@ -9,7 +9,7 @@ const LogCategory = require("../models/logCategory.model")
 async function findAll() {
     const queryResult = 
         await Database.doQuery(
-            "SELECT * FROM LogCategory"
+            "SELECT * FROM LogCategoryView"
         );
     const dataResults = SqlUtil.convertRowToClass(queryResult.rows, LogCategory);
     return dataResults || [];
@@ -22,7 +22,7 @@ async function findAll() {
 async function findById(logCategoryId) {
     const queryResult =
         await Database.doQuery(
-            "SELECT * FROM LogCategory WHERE id = ?",
+            "SELECT * FROM LogCategoryView WHERE id = ?",
             [logCategoryId]
         );
     const dataResults = SqlUtil.convertRowToClass(queryResult.rows, LogCategory);

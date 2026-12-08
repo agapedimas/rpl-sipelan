@@ -9,25 +9,30 @@ class LogCategory extends Model {
     #type;
     /** @type {string | null} */
     #unit;
+    /** @type {boolean} */
+    #isDeleteable;
 
     /**
      * @param {number} id
      * @param {string} name
      * @param {"string" | "number" | "boolean"} type
      * @param {string | null} unit
+     * @param {boolean} isDeleteable
      */
-    constructor(id, name, type, unit) {
+    constructor(id, name, type, unit, isDeleteable) {
         super();
         this.#id = id;
         this.#name = name;
         this.#type = type;
         this.#unit = unit;
+        this.#isDeleteable = isDeleteable == 1;
     }
 
     get id() { return this.#id; }
     get name() { return this.#name; }
     get type() { return this.#type; }
     get unit() { return this.#unit; }
+    get isDeleteable() { return this.#isDeleteable; }
 }
 
 module.exports = LogCategory;

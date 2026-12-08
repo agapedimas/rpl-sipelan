@@ -45,7 +45,7 @@
         
         logCategoryUnitText.innerText = logCategory.unit;
         
-        if (logCategory.isDeletable) {
+        if (logCategory.isDeleteable) {
             deleteLogCategoryButton.disabled = false;
         }
         else {
@@ -65,7 +65,8 @@
                         const isSuccess = await deleteLogCategory();
                         if (isSuccess) {
                             activeLogCategory.isActive = false;
-                            assignLogCategoryInfo(null);
+                            setLogCategoryView(null);
+                            logCategoryList.refreshList();
                         }
                     }
                 },

@@ -38,7 +38,7 @@
         disasterTypeOfficialReportsCount.innerText = disasterType.reportsCount;
         disasterTypeReportSubmissionsCount.innerText = disasterType.submissionsCount;
         
-        if (disasterType.isDeletable) {
+        if (disasterType.isDeleteable) {
             deleteDisasterTypeButton.disabled = false;
         }
         else {
@@ -58,7 +58,8 @@
                         const isSuccess = await deleteDisasterType();
                         if (isSuccess) {
                             activeDisasterType.isActive = false;
-                            assignDisasterTypeInfo(null);
+                            setDisasterTypeView(null);
+                            disasterTypeList.refreshList();
                         }
                     }
                 },
