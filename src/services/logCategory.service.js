@@ -38,10 +38,11 @@ async function doesLogCategoryExist(logCategoryId) {
  * @param { typeof LogCategory.prototype.name } name
  * @param { typeof LogCategory.prototype.type } type
  * @param { typeof LogCategory.prototype.unit } unit
+ * @param { typeof LogCategory.prototype.isSummarized } isSummarized
  * @returns { typeof LogCategory.prototype.id } 
  */
-async function add(name, type, unit) {
-    const logCategoryId = await LogCategoryRepository.add(name, type, unit);
+async function add(name, type, unit, isSummarized) {
+    const logCategoryId = await LogCategoryRepository.add(name, type, unit, isSummarized);
     return logCategoryId;
 }
 
@@ -50,7 +51,8 @@ async function add(name, type, unit) {
  * @param {{ 
  *      name: LogCategory.prototype.name, 
  *      type: LogCategory.prototype.type, 
- *      unit: LogCategory.prototype.unit 
+ *      unit: LogCategory.prototype.unit,
+ *      isSummarized: LogCategory.prototype.isSummarized
  * }} updatedInfo
  * @returns { Promise<boolean> }
  */
@@ -59,7 +61,8 @@ async function updateInfo(categoryId, updatedInfo) {
         categoryId,
         updatedInfo.name,
         updatedInfo.type,
-        updatedInfo.unit
+        updatedInfo.unit,
+        updatedInfo.isSummarized
     );
     return isSuccess;
 }

@@ -4,6 +4,7 @@ SELECT
     LogCategory.name,
     LogCategory.type,
     LogCategory.unit,
+    LogCategory.isSummarized,
     CASE
         WHEN COUNT(DISTINCT Log.id) = 0
         THEN TRUE

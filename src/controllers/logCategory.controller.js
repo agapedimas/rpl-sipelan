@@ -27,9 +27,9 @@ async function findById(req, res) {
 
 /** @type {import("express").RequestHandler} */
 async function add(req, res) {
-    const { name, type, unit } = req.body;
+    const { name, type, unit, isSummarized } = req.body;
     
-    const logCategoryId = await LogCategoryService.add(name, type, unit);
+    const logCategoryId = await LogCategoryService.add(name, type, unit, isSummarized);
 
     if (logCategoryId)
         return ResponseUtil.sendApiResponse(res, 201, null, { logCategoryId });
@@ -40,12 +40,13 @@ async function add(req, res) {
 /** @type {import("express").RequestHandler} */
 async function updateInfo(req, res) {
     const logCategoryId = req.params.logCategoryId;
-    const { name, type, unit } = req.body;
+    const { name, type, unit, isSummarized } = req.body;
 
     const isSuccess = await LogCategoryService.updateInfo(logCategoryId, {
         name,
         type,
-        unit
+        unit,
+        isSummarized
     });
 
     if (isSuccess === true)

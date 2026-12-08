@@ -45,6 +45,13 @@
         
         logCategoryUnitText.innerText = logCategory.unit;
         
+        if (logCategory.isSummarized) {
+            logCategoryIsSummarizedText.innerText = "<%= language('log_category.boolean.true') %>";
+        }
+        else {
+            logCategoryIsSummarizedText.innerText = "<%= language('log_category.boolean.false') %>";
+        }
+        
         if (logCategory.isDeleteable) {
             deleteLogCategoryButton.disabled = false;
         }

@@ -199,6 +199,8 @@ const Formatter = {
         let result;
 
         function capitalize(text) {
+            text = text.trim();
+            
             if (text.length > 1)
                 return text.charAt(0).toUpperCase() + text.substring(1);
             else

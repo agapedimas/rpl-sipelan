@@ -3,6 +3,9 @@
     "name": {
         "title": "Nama"
     },
+    "isSummarized": {
+        "title": "Tampilkan di ringkasan"
+    },
     "type": {
         "title": "Tipe Data",
         "number": "Angka",

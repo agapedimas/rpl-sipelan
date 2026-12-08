@@ -47,17 +47,18 @@ async function findById(logCategoryId) {
  * @param { typeof LogCategory.prototype.name } name 
  * @param { typeof LogCategory.prototype.type } type 
  * @param { typeof LogCategory.prototype.unit } unit
+ * @param { typeof LogCategory.prototype.isSummarized } isSummarized
  * @returns { Promise<typeof LogCategory.prototype.id> } LogCategory id
  */
-async function add(name, type, unit) {
+async function add(name, type, unit, isSummarized) {
     const queryResult =
         await Database.doQuery(`
             INSERT INTO LogCategory
-                (name, type, unit)
+                (name, type, unit, isSummarized)
             VALUES
-                (?, ?, ?)
+                (?, ?, ?, ?)
         `,
-        [name, type, unit]);
+        [name, type, unit, isSummarized]);
     return queryResult.insertId;
 }
 
@@ -66,17 +67,19 @@ async function add(name, type, unit) {
  * @param { string? } name
  * @param { string? } type
  * @param { string? } unit
+ * @param { boolean? } isSummarized
  * @returns { Promise<boolean> } Result of execution
  */
-async function updateInfo(categoryId, name, type, unit) {
+async function updateInfo(categoryId, name, type, unit, isSummarized) {
     const queryResult = await Database.doQuery(`
         UPDATE LogCategory
         SET
             name = COALESCE(?, name),
             type = COALESCE(?, type),
-            unit = COALESCE(?, unit)
+            unit = COALESCE(?, unit),
+            isSummarized = COALESCE(?, isSummarized)
         WHERE id = ?
-    `, [name, type, unit, categoryId]);
+    `, [name, type, unit, isSummarized, categoryId]);
     return queryResult.isSuccess;
 }
 

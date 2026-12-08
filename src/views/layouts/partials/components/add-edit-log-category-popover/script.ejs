@@ -5,6 +5,7 @@
     let addEditLogCategoryCallback = null;
 
     const addEditLogCategoryPopover = document.getElementById("<%= component.type %>LogCategoryPopover");
+    const addEditSummaryInput = document.getElementById("<%= component.type %>SummaryInput");
     const addEditNameInput = document.getElementById("<%= component.type %>NameInput");
     const addEditTypeInput = document.getElementById("<%= component.type %>TypeInput");
     const addEditUnitInput = document.getElementById("<%= component.type %>UnitInput");
@@ -134,6 +135,8 @@
                 resolve();
                 addEditLogCategoryPopover.close();
             }
+
+            addEditSummaryInput.checked = false;
             addEditNameInput.value = "";
             addEditTypeInput.value = "";
             addEditUnitInput.value = "";
@@ -142,6 +145,9 @@
             setLogPreview("unit", "");
             
             addEditLogCategoryFormData = new FormData();
+            addEditSummaryInput.oninput = function() {
+                addEditLogCategoryFormData.set("isSummarized", this.checked);
+            }
             addEditNameInput.oninput = function() {
                 addEditLogCategoryFormData.set("name", this.value);
                 setLogPreview("name", this.value);
@@ -165,6 +171,7 @@
                 addEditLogCategoryPopover.close();
             }
             activeLogCategory = logCategory;
+            addEditSummaryInput.checked = logCategory.isSummarized;
             addEditNameInput.value = logCategory.name;
             addEditTypeInput.value = logCategory.type;
             addEditUnitInput.value = logCategory.unit;
@@ -173,6 +180,9 @@
             setLogPreview("unit", logCategory.unit);
             
             addEditLogCategoryFormData = new FormData();
+            addEditSummaryInput.oninput = function() {
+                addEditLogCategoryFormData.set("isSummarized", this.checked);
+            }
             addEditNameInput.oninput = function() {
                 addEditLogCategoryFormData.set("name", this.value);
                 setLogPreview("name", this.value);

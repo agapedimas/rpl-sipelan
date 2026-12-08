@@ -3,6 +3,7 @@ CREATE TABLE IF NOT EXISTS LogCategory (
     name VARCHAR(128) NOT NULL,
     type ENUM('string', 'number', 'boolean') NOT NULL,
     unit VARCHAR(64) NULL,
+    isSummarized BOOLEAN NOT NULL DEFAULT FALSE,
 
     PRIMARY KEY (id)
 )
