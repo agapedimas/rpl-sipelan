@@ -21,6 +21,7 @@ Routes.getMapping("/api/account/volunteer",
     AccountMiddleware.setDistrictIdQuerySameAsOfficer,
     AccountController.findAllVolunteers
 );
+
 // Create account
 Routes.postMapping("/api/account/officer", 
     MainMiddleware.accessAsAdmin,
