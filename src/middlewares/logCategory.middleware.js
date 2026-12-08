@@ -29,11 +29,6 @@ async function checkValidity(req, res, next) {
     let { name, type, unit } = req.body;
 
     if (name != null) {
-        const nameValidationResult = ValidatorUtil.checkEntityNameValidity(name);
-        if (nameValidationResult !== "OK")
-            return ResponseUtil.sendApiResponse(res, 400,
-                LanguageUtil.getString(req.session.languageId, "disasterType.name.errors." + nameValidationResult));
-
         if (name.length > 128)
             return ResponseUtil.sendApiResponse(res, 400, "Name is too long.");
     }

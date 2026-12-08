@@ -114,110 +114,176 @@
         }
     }
 
+    const logPreview = {
+        time: Date.now(),
+        name: "",
+        value: null,
+        image: ""
+    };
+
+    function setLogPreview(attribute, value) {
+        if (!(attribute in logPreview)) 
+            return;
+
+        logPreview[attribute] = value ?? (attribute === "value" ? null : "");
+        renderLogPreview();
+    }
+
+    function renderLogPreview() {
+        addLogPreviewName.innerText = logPreview.name;
+        addLogPreviewTime.innerText = Formatter.Time(logPreview.time);
+        addLogPreviewImage.src = logPreview.image;
+
+        const value = logPreview.value ?? "";
+        const category = activeLogCategory;
+
+        if (category == null) {
+            addLogPreviewValue.innerText = "";
+            return;
+        }
+
+        const unit = category.unit ?? "";
+
+        if (category.type === "boolean") {
+            addLogPreviewValue.innerText = Formatter.BooleanUnit(
+                value === true,
+                unit,
+                "<%= language('log_category.boolean.true') %>",
+                "<%= language('log_category.boolean.false') %>"
+            );
+        }
+        else if (unit.includes("_")) {
+            addLogPreviewValue.innerText = unit.replace("_", value);
+        }
+        else {
+            addLogPreviewValue.innerText = [value, unit]
+                .filter(value => value !== "")
+                .join(" ");
+        }
+    }
+
     async function addLogAsync(reportId, element) {
         return new Promise(function(resolve) {
             addLogCallback = function() {
                 resolve();
                 addLogPopover.close();
-            }
+            };
+
             activeReportId = reportId;
             activeLogCategory = null;
 
             const now = new Date();
             now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+
             addLogTimeInput.value = now.toISOString().slice(0, 16);
             addLogCategoryInput.value = "";
             addLogPictureImage.src = "";
-            
+
             setLogValueInputToNone();
-            setLogPreview("name", null);
+
+            addLogFormData = new FormData();
+            addLogFormData.set("time", Date.now());
+
+            setLogPreview("name", "");
             setLogPreview("value", null);
             setLogPreview("time", Date.now());
-            setLogPreview("image", null);
-            
-            addLogFormData = new FormData();
-            addLogFormData.set("time", new Date().getTime());
+            setLogPreview("image", "");
+
             addLogCategoryInput.onchange = function() {
                 addLogFormData.set("logCategoryId", this.value);
+
                 activeLogCategory = logCategoriesMap.get(Number(this.value));
+
                 if (activeLogCategory == null) {
                     setLogValueInputToNone();
+                    setLogPreview("name", "");
+                    setLogPreview("value", null);
+                    return;
+                }
+
+                setLogPreview("name", activeLogCategory.name);
+                setLogPreview("value", "");
+                addLogFormData.delete("value");
+
+                if (activeLogCategory.type === "string") {
+                    setLogValueInputToString();
+                }
+                else if (activeLogCategory.type === "number") {
+                    setLogValueInputToNumber();
+                }
+                else if (activeLogCategory.type === "boolean") {
+                    setLogValueInputToBoolean();
+                    setLogPreview("value", false);
+                    addLogFormData.set("value", false);
                 }
                 else {
-                    setLogPreview("name", activeLogCategory.name);
-                    if (activeLogCategory.type == "string") setLogValueInputToString();
-                    if (activeLogCategory.type == "number") setLogValueInputToNumber();
-                    if (activeLogCategory.type == "boolean") setLogValueInputToBoolean();
-                    setLogPreview("value", null);
+                    setLogValueInputToNone();
                 }
-            }
+            };
+
             addLogValueStringInput.oninput =
             addLogValueNumberInput.oninput = function() {
                 addLogFormData.set("value", this.value);
                 setLogPreview("value", this.value);
             }
+
             addLogValueBooleanInput.oninput = function() {
                 addLogFormData.set("value", this.checked);
                 setLogPreview("value", this.checked);
-            }
+            };
+
             addLogTimeInput.oninput = function() {
                 const unixTime = new Date(this.value).getTime();
+
                 addLogFormData.set("time", unixTime);
                 setLogPreview("time", unixTime);
-            }
+            };
 
             addLogPopover.open(element);
-        })
+        });
+    }
+
+    function setLogValueInput(type) {
+        const inputs = {
+            string: addLogValueStringInput,
+            number: addLogValueNumberInput,
+            boolean: addLogValueBooleanInput
+        };
+
+        Object.entries(inputs).forEach(([inputType, input]) => {
+            input.classList.toggle("hidden", inputType !== type);
+
+            if (inputType === "boolean") {
+                input.checked = false;
+            }
+            else {
+                input.value = "";
+            }
+        });
     }
 
     function setLogValueInputToString() {
-        addLogValueStringInput.classList.remove("hidden");
-        addLogValueNumberInput.classList.add("hidden");
-        addLogValueBooleanInput.classList.add("hidden");
-        addLogValueStringInput.value = "";
-    }
-    function setLogValueInputToNumber() {
-        addLogValueStringInput.classList.add("hidden");
-        addLogValueNumberInput.classList.remove("hidden");
-        addLogValueBooleanInput.classList.add("hidden");
-        addLogValueNumberInput.value = "";
-    }
-    function setLogValueInputToBoolean() {
-        addLogValueStringInput.classList.add("hidden");
-        addLogValueNumberInput.classList.add("hidden");
-        addLogValueBooleanInput.classList.remove("hidden");
-        addLogValueBooleanInput.checked = false;
-    }
-    function setLogValueInputToNone() {
-        addLogValueStringInput.classList.add("hidden");
-        addLogValueNumberInput.classList.add("hidden");
-        addLogValueBooleanInput.classList.add("hidden");
+        setLogValueInput("string");
     }
 
-    function setLogPreview(attribute, value) {
-        if (attribute == "name") {
-            addLogPreviewName.innerText = value;
-        }
-        if (attribute == "time") {
-            addLogPreviewTime.innerText = Formatter.Time(value);
-        }
-        if (attribute == "value") {
-            if (activeLogCategory && value) {
-                if (activeLogCategory.unit.includes("_")) {
-                    addLogPreviewValue.innerText = activeLogCategory.unit.replace("_", value);
-                }
-                else {
-                    addLogPreviewValue.innerText = value + " " + activeLogCategory.unit;
-                }
-            }
-            else {
-                addLogPreviewValue.innerText = value;
-            }
-        }
-        if (attribute == "image") {
-            addLogPreviewImage.src = value ?? "";
-        }
+    function setLogValueInputToNumber() {
+        setLogValueInput("number");
     }
+
+    function setLogValueInputToBoolean() {
+        setLogValueInput("boolean");
+    }
+
+    function setLogValueInputToNone() {
+        Object.values({
+            string: addLogValueStringInput,
+            number: addLogValueNumberInput,
+            boolean: addLogValueBooleanInput
+        }).forEach(input => {
+            input.classList.add("hidden");
+        });
+    }
+
 
     async function fetchLogCategories() {
         let url = new URL(location.origin + "/api/log-category");

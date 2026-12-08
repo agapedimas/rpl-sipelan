@@ -41,5 +41,10 @@
             "title": "Apakah Anda yakin ingin mengaktifkan {0}?",
             "description": "Kategori {0} dapat digunakan kembali seperti pada umumnya."
         }
+    },
+
+    "boolean": {
+        "true": "Ya",
+        "false": "Tidak"
     }
 }
