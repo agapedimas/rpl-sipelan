@@ -5,13 +5,32 @@
     const noticeButtonElement = noticeElement.children[2];
     const noticeDomicileNameElement = noticeElement.children[1].children[0];
     let searchInputElement = null;
+    
     let filterByQuery = null;
     let filterByDistrictId = null;
+    let filterByVerificationStatus = null;
+    let filterByDisasterTypeId = null;
+
     let onitemclick = null;
+
+    let verificationStatuses = [
+        { id: null, name: "<%= language('general.all') %>" },
+        { id: "waiting", name: "<%= language('verification.status.waiting') %>" },
+        { id: "rejected", name: "<%= language('verification.status.rejected') %>" },
+        { id: "verified", name: "<%= language('verification.status.verified') %>" }
+    ];
+
+    let disasterTypes = [
+        { id: null, name: "<%= language('general.all') %>" }
+    ];
 
     noticeButtonElement.onclick = function() {
         setFilter(null);
     }
+
+    document.addEventListener("DOMContentLoaded", async function() {
+        disasterTypes = [...disasterTypes, ...await fetchDisasterTypes()];
+    })
 
     async function fetchSubmissions() {
         let url = new URL(location.origin + "/api/submission?districtId=<%= account.districtId %>");
@@ -20,11 +39,25 @@
         
         if (filterByQuery !== null)
             url.searchParams.append("query", filterByQuery);
+        if (filterByDistrictId)
+            url.searchParams.set("districtId", filterByDistrictId);
+        if (filterByVerificationStatus)
+            url.searchParams.set("verificationStatus", filterByVerificationStatus);
+        if (filterByDisasterTypeId)
+            url.searchParams.set("disasterTypeId", filterByDisasterTypeId);
         
         const response = await fetch(url.href);
         const responseBody = await response.json();
         const data = responseBody?.data;
         return data?.submissions || [];
+    }
+
+    async function fetchDisasterTypes() {
+        let url = new URL(location.origin + "/api/disaster-type");
+        const response = await fetch(url.href);
+        const responseBody = await response.json();
+        const data = responseBody?.data;
+        return data?.disasterTypes || [];
     }
 
     function resetAndAppendItems(listElement, itemsData) {
@@ -181,6 +214,49 @@
         refreshSubmissionList();
     }
 
+    function getVerificationStatusSubmenus() {
+        const items = verificationStatuses.map(function(verificationStatus) {
+            return {
+                label: verificationStatus.name,
+                isChecked: verificationStatus.id == filterByVerificationStatus,
+                onclick: function() {
+                    filterByVerificationStatus = verificationStatus.id;
+                    refreshSubmissionList();
+                }
+            }
+        });
+        return items;
+    }
+
+    function getDisasterTypeSubmenus() {
+        const items = disasterTypes.map(function(disasterType) {
+            return {
+                label: disasterType.name,
+                isChecked: disasterType.id == filterByDisasterTypeId,
+                onclick: function() {
+                    filterByDisasterTypeId = disasterType.id;
+                    refreshSubmissionList();
+                }
+            }
+        });
+        return items;
+    }
+
+    function showFilterOptions(event) {
+        showContextMenu([
+            {
+                icon: "f47f",
+                label: "<%= language('verification.status.title') %>",
+                submenu: getVerificationStatusSubmenus()
+            },
+            {
+                icon: "fdf8",
+                label: "<%= language('disaster_type.title') %>",
+                submenu: getDisasterTypeSubmenus()
+            }
+        ], this, event);
+    }
+
     function setItemClickAction(clickAction) {
         onitemclick = clickAction;
     }
@@ -188,6 +264,7 @@
 
     // Export methods
     listElement.refreshList = refreshSubmissionList;
+    listElement.showFilterOptions = showFilterOptions;
     listElement.setFilter = setFilter;
     listElement.setSearchBox = setSearchBox;
     listElement.setItemClickAction = setItemClickAction;

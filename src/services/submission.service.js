@@ -13,6 +13,18 @@ async function findAllByCitizenId(citizenId) {
 }
 
 /**
+ * @param { typeof SubmissionListItem.prototype.citizenId } citizenId 
+ * @param { string? } query 
+ * @param { typeof SubmissionListItem.prototype.verificationStatus? } verificationStatus 
+ * @param { typeof SubmissionListItem.prototype.disasterTypeId? } disasterTypeId 
+ * @returns { Promise<Array<SubmissionListItem>> }
+ */
+async function findAllByCitizenIdAndQueryOrVerificationStatusOrDisasterTypeId(citizenId, query, verificationStatus, disasterTypeId){
+    const submissions = await SubmissionRepository.findAllByCitizenIdAndQueryOrVerificationStatusOrDisasterTypeId(citizenId, query, verificationStatus, disasterTypeId);
+    return submissions;
+}
+
+/**
  * @param { typeof Submission.prototype.districtId } districtId
  * @returns { Promise<Array<Submission>> }
  */
@@ -198,8 +210,9 @@ async function cancel(submissionId) {
 
 module.exports = {
     findAllByCitizenId,
-    findAllByDistrictIdAndQueryOrVerificationStatusOrDisasterTypeId,
     findAllByDistrictId,
+    findAllByCitizenIdAndQueryOrVerificationStatusOrDisasterTypeId,
+    findAllByDistrictIdAndQueryOrVerificationStatusOrDisasterTypeId,
     findAllByReportId,
     findAllForConsolidationByDistrictIdAndDisasterTypeId,
     findBySubmissionId,

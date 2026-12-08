@@ -140,13 +140,13 @@
             itemContainer.oncontextmenu = function(event) {
                 showContextMenu([
                     {
-                        title: "<%= language('general.view') %>",
+                        label: "<%= language('general.view') %>",
                         icon: "f1e2",
                         isHidden: isImageAvailable == false,
                         onclick: o => itemContainer.click()
                     },
                     {
-                        title: "<%= language('general.delete') %>",
+                        label: "<%= language('general.delete') %>",
                         icon: "fd3c",
                         type: "critical",
                         onclick: o => openDeleteDialog(itemData.id)

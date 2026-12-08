@@ -53,6 +53,10 @@
         });
         setSectionAsSecondActivity(reportViewSection, logViewSection);
     });
+
+    filterReportButton.onclick = function(event) {
+        reportList.showFilterOptions(event);
+    }
 </script>
 <% if (typeof report !== "undefined" && report) { %>
     <script id="report-data" type="application/json"><%- JSON.stringify(report).replace(/</g, "\\u003c") %></script>

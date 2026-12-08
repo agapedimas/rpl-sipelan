@@ -16,8 +16,9 @@ async function find(req, res) {
 /** @type {import("express").RequestHandler} */
 async function findAllByCitizenId(req, res) {
     const citizenId = req.session.accountId;
+    const { query, verificationStatus, disasterTypeId } = req.query;
 
-    const submissions = await SubmissionService.findAllByCitizenId(citizenId);
+    const submissions = await SubmissionService.findAllByCitizenIdAndQueryOrVerificationStatusOrDisasterTypeId(citizenId, query, verificationStatus, disasterTypeId);
 
     return ResponseUtil.sendApiResponse(
         res, 200, null, { submissions: submissions }

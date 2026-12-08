@@ -49,4 +49,8 @@
         await addSubmissionAsync();
         submissionList.refreshList();
     }
+
+    filterSubmissionButton.onclick = function(event) {
+        submissionList.showFilterOptions(event);
+    }
 </script>

@@ -24,6 +24,39 @@ async function findAllByCitizenId(citizenId) {
 }
 
 /**
+ * @param { typeof SubmissionListItem.prototype.citizenId } citizenId 
+ * @param { string? } query 
+ * @param { typeof SubmissionListItem.prototype.verificationStatus? } verificationStatus 
+ * @param { typeof SubmissionListItem.prototype.disasterTypeId? } disasterTypeId 
+ * @returns { Promise<Array<SubmissionListItem>> }
+ */
+async function findAllByCitizenIdAndQueryOrVerificationStatusOrDisasterTypeId(citizenId, query, verificationStatus, disasterTypeId){
+    const queries = ["citizenId = ?"]
+    const values = [citizenId];
+
+    if (query) {
+        queries.push("LOWER(description) LIKE LOWER(?)");
+        values.push("%" + query + "%");
+    }
+    if (verificationStatus) {
+        queries.push("verificationStatus = ?");
+        values.push(verificationStatus);
+    }
+    if (disasterTypeId) {
+        queries.push("disasterTypeId = ?");
+        values.push(disasterTypeId);
+    }
+
+    const queryResult = 
+        await Database.doQuery(
+            "SELECT * FROM SubmissionListItem WHERE " + queries.join(" AND ") + " ORDER BY time DESC", 
+            values
+        ); 
+    const dataResults = SqlUtil.convertRowToClass(queryResult.rows, SubmissionListItem);
+    return dataResults || [];
+}
+
+/**
  * @param { typeof Submission.prototype.districtId } districtId
  * @returns { Promise<Array<SubmissionListItem>> }
  */
@@ -262,6 +295,7 @@ async function remove(submissionId) {
 module.exports = {
     findAllByCitizenId,
     findAllByDistrictId,
+    findAllByCitizenIdAndQueryOrVerificationStatusOrDisasterTypeId,
     findAllByDistrictIdAndQueryOrVerificationStatusOrDisasterTypeId,
     findBySubmissionId,
     findAllByReportId,
