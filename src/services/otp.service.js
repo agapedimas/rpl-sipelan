@@ -56,10 +56,8 @@ async function sendOtpToApi(otpCode) {
             body: JSON.stringify({ otpCode })
         });
 
-        if (!response.ok) {
-            throw new Error("HTTP " + response.status);
-        }
-        console.log("OTP successfully sent to debug API.");
+        if (!response.ok)
+            throw new Error("HTTP " + response.status)
     }
     catch (error) {
         console.error("Failed to send OTP to debug API:", error.message);

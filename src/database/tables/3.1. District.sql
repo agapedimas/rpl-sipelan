@@ -10,6 +10,8 @@ CREATE TABLE IF NOT EXISTS District (
         ON DELETE RESTRICT,
         
     PRIMARY KEY (id),
+    UNIQUE KEY (name, cityId),
+    UNIQUE KEY (postalCode),
     INDEX (cityId)
 )
 ENGINE=InnoDB

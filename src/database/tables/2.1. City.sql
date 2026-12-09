@@ -9,6 +9,7 @@ CREATE TABLE IF NOT EXISTS City (
         ON DELETE RESTRICT,
 
     PRIMARY KEY (id),
+    UNIQUE KEY (name, provinceId),
     INDEX (provinceId)
 )
 ENGINE=InnoDB
