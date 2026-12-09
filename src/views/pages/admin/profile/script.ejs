@@ -5,11 +5,11 @@
 
     signOutButton.onclick = function() {
         Components.ActionSheet.Open({
-            Title: "<%= language('auth.signout.confirmation.title') %>",
-            Description: "<%= language('auth.signout.confirmation.description') %>",
+            Title: "<%= language('authentication.signout.confirmation.title') %>",
+            Description: "<%= language('authentication.signout.confirmation.description') %>",
             Actions: [
                 { 
-                    Title: "<%= language('auth.signout.title') %>", Type: "Options.Critical", 
+                    Title: "<%= language('authentication.signout.title') %>", Type: "Options.Critical", 
                     Action: function() {
                         return new Promise(function() {
                             location.href = "/signout";

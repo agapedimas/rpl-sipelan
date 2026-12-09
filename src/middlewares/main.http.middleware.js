@@ -1,5 +1,6 @@
 const Account = require("../models/account.model");
 const AccountService = require("../services/account.service");
+const AuthenticationService = require("../services/authentication.service");
 
 const PageController = require("../controllers/page.http.controller");
 const ResponseUtil = require("../utils/response.util");
@@ -12,10 +13,21 @@ const ResponseUtil = require("../utils/response.util");
  * @param {*} next 
  */
 async function viewAs(allowedRole, req, res, next) {
-    const accountId = req.session.accountId;
+    const authenticationId = req.session.authenticationId;
 
-    if (accountId == null)
+    if (await AuthenticationService.isSignedIn(authenticationId) === false)
         return res.redirect("/signin?continue=" + decodeURIComponent(req.url));
+
+    // Check if account still exists
+    const accountId = req.session.accountId;
+    const account = await AccountService.findByAccountId(accountId);
+
+    // If Account is deleted but Authentication ID still saved on 
+    // client's browser, sign it out.
+    if (account == null) {
+        await AuthenticationService.signOut(authenticationId);
+        return res.redirect("/signin?continue=" + decodeURIComponent(req.url));
+    }
 
     const accountRole = await AccountService.getRole(accountId);
 
@@ -33,14 +45,23 @@ async function viewAs(allowedRole, req, res, next) {
  * @param {*} next 
  */
 async function accessAs(allowedRoles, req, res, next) {
+    const authenticationId = req.session.authenticationId;
+
+    if (await AuthenticationService.isSignedIn(authenticationId) === false)
+        return ResponseUtil.sendApiResponse(res, 403, "Please sign in to continue.");
+
+    // Check if account still exists
     const accountId = req.session.accountId;
+    const account = await AccountService.findByAccountId(accountId);
 
-    if (accountId == null) 
-        return ResponseUtil.sendApiResponse(res, 403, "You do not have required access to perform this action.");
+    // If Account is deleted but Authentication ID still saved on 
+    // client's browser, sign it out.
+    if (account == null) {
+        await AuthenticationService.signOut(authenticationId);
+        return ResponseUtil.sendApiResponse(res, 403, "Please sign in to continue.");
+    }
 
-    const accountRole = await AccountService.getRole(accountId);
-
-    if (allowedRoles.includes(accountRole))
+    if (allowedRoles.includes(account.role))
         return next();
     else
         return ResponseUtil.sendApiResponse(res, 403, "You do not have required access to perform this action.");
@@ -63,24 +84,6 @@ async function viewAsOfficer(req, res, next) {
 /** @type {import("express").RequestHandler} */
 async function viewAsAdmin(req, res, next) {
     return viewAs("admin", req, res, next);
-}
-/** 
- * Viewing page of their own data
- * @type {import("express").RequestHandler} 
- */
-async function viewTheirOwn(req, res, next) {
-    const requestedAccountId = req.params.accountId;
-    if (requestedAccountId == null)
-        throw new Error("Account ID should be specified on path, e.g. '/api/dataABC/:accountId'.");
-
-    const sessionAccountId = req.session.accountId;
-    if (sessionAccountId == null) 
-        return res.redirect("/signin?continue=" + decodeURIComponent(req.url));
-
-    if (sessionAccountId === requestedAccountId)
-        return next();
-    else
-        return PageController.sendErrorPage(403)(req, res, next);
 }
 
 
@@ -126,10 +129,23 @@ async function accessTheirOwn(req, res, next) {
     if (requestedAccountId == null)
         throw new Error("Account ID should be specified on path, e.g. '/api/dataABC/:accountId'.");
 
-    const sessionAccountId = req.session.accountId;
-    if (sessionAccountId == null) 
-        return ResponseUtil.sendApiResponse(res, 403, "You do not have required access to perform this action.");
 
+    const authenticationId = req.session.authenticationId;
+
+    if (await AuthenticationService.isSignedIn(authenticationId) === false)
+        return ResponseUtil.sendApiResponse(res, 403, "Please sign in to continue.");
+
+    // Check if account still exists
+    const sessionAccountId = req.session.accountId;
+    const account = await AccountService.findByAccountId(sessionAccountId);
+
+    // If Account is deleted but Authentication ID still saved on 
+    // client's browser, sign it out.
+    if (account == null) {
+        await AuthenticationService.signOut(authenticationId);
+        return ResponseUtil.sendApiResponse(res, 403, "Please sign in to continue.");
+    }
+    
     if (sessionAccountId == requestedAccountId)
         return next();
     else
@@ -140,7 +156,7 @@ async function accessTheirOwn(req, res, next) {
 
 
 module.exports = {
-    viewAsCitizen, viewAsVolunteer, viewAsOfficer, viewAsAdmin, viewTheirOwn,
+    viewAsCitizen, viewAsVolunteer, viewAsOfficer, viewAsAdmin,
     accessAsCitizen, accessAsVolunteer, accessAsOfficer, accessAsAdmin, accessTheirOwn,
     accessAsAdminOrOfficer,
     accessAsVolunteerOrOfficer,

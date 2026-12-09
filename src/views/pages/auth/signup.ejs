@@ -1,12 +1,12 @@
 <% 
-    data.page.title = language('auth.signup.title');
+    data.page.title = language('authentication.signup.title');
     data.page.description = null;
     data.page.keywords = null;
     data.page.thumbnailUrl = null;
 %>
 
-<div class="title"><%= language('auth.signup.title') %></div>
-<div class="subtitle"><%= language('auth.signup.description') %></div>
+<div class="title"><%= language('authentication.signup.title') %></div>
+<div class="subtitle"><%= language('authentication.signup.description') %></div>
 <div class="inputs">
     <input type="tel" id="phoneInput" ad-text="<%= language('account.phone.title') %>"/>
     <span class="error hidden" id="phoneError"></span>
@@ -21,7 +21,7 @@
     <span class="error hidden" id="generalError"></span>
     <button class="accent" id="signUpButton" disabled>
         <div class="progressring"></div>
-        <span><%= language('auth.signup.title') %></span>
+        <span><%= language('authentication.signup.title') %></span>
     </button>
 </div>
 
@@ -64,7 +64,7 @@
                     resolve(true);
                 },
                 error: function(result) {
-                    generalError.innerText = result.responseJSON?.message || "<%= language('auth.errors.something_went_wrong') %>";
+                    generalError.innerText = result.responseJSON?.message || "<%= language('authentication.errors.something_went_wrong') %>";
                     generalError.classList.remove("hidden");
                     resolve(false);
                 }

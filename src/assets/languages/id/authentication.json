@@ -1,5 +1,33 @@
 {
-    "title": "Autentikasi",
-    "ipAddress": "Alamat IP",
-    "time": "Waktu"
+    "signin": {
+        "title": "Masuk",
+        "description": "Masuk untuk mengakses laporan kejadian di sekitar Anda.",
+        "verify": "Verifikasi"
+    },
+    "signup": {
+        "title": "Daftar",
+        "description": "Sepertinya nomor teleponmu belum terdaftar ke akun. Yuk, lengkapi formulir berikut untuk membuat akun."
+    },
+    "signout": {
+        "title": "Keluar",
+        "confirmation": {
+            "title": "Apakah Anda yakin ingin keluar?",
+            "description": "Anda dapat masuk kembali kapan saja."
+        }
+    },
+    "verify": {
+        "title": "Halo, {0}!",
+        "description": "Sebelum lanjut, masukkan kode OTP yang sudah kami kirimkan ke {0}."
+    },
+    "otpCode": { 
+        "title": "Kode OTP",
+        "errors": {
+            "invalid": "Kode OTP salah."
+        }
+    },
+    "change_phone_suggestion": "Salah nomor?",
+    "errors": {
+        "incorrect_credentials": "Email atau kata sandi salah.",
+        "something_went_wrong": "Terjadi kesalahan. Coba lagi nanti."
+    }
 }
