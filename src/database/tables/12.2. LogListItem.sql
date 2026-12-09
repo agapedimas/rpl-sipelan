@@ -6,10 +6,10 @@ SELECT
     time,
     reporterId,
     logCategoryId,
-    logCategory.name AS logCategoryName,
-    logCategory.unit AS logCategoryUnit,
-    logCategory.type AS logCategoryType,
+    LogCategory.name AS logCategoryName,
+    LogCategory.unit AS logCategoryUnit,
+    LogCategory.type AS logCategoryType,
     reportId
 FROM
     Log
-    LEFT JOIN logCategory ON logCategory.id = logCategoryId;
+    LEFT JOIN LogCategory ON LogCategory.id = logCategoryId;
