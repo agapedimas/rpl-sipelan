@@ -24,6 +24,7 @@
         for (const itemData of itemsData || []) {
             const itemElement = renderItem(itemData);
             itemElement.onclick = onitemclick.bind(itemElement, itemData);
+            itemElement.oncontextmenu = onitemcontextmenu.bind(itemElement, itemData);
             listElement.append(itemElement);
             // Check if current item is currently showing
             if (window["matchActiveProvinceView"])
@@ -94,6 +95,79 @@
         onitemclick = clickAction;
     }
 
+    function onitemcontextmenu(itemData, event) {
+        showContextMenu([
+            {
+                label: "<%= language('general.edit') %>",
+                icon: "\uf7cf",
+                onclick: async function(element) {
+                    await editProvinceAsync(element, itemData);
+                }
+            },
+            {
+                type: "separator"
+            },
+            {
+                label: "<%= language('general.delete') %>",
+                icon: "\ufd3c",
+                type: "critical",
+                isHidden: itemData.isDeleteable === false,
+                onclick: async function(element) {
+                    await confirmDeleteItem(itemData);
+                }
+            },
+        ], this, event);
+    }
+
+    function confirmDeleteItem(itemData) {
+        showAlert(
+            "<%= language('domicile.province.delete_dialog.confirmation.title') %>".format(itemData.name),
+            "<%= language('domicile.province.delete_dialog.confirmation.description') %>".format(itemData.name),
+            [
+                new AlertOption(
+                    "<%= language('general.delete') %>", 
+                    "Options.Critical", 
+                    async function() {
+                        const isSuccess = await deleteItem(itemData.id);
+                        if (isSuccess) {
+                            itemData.isActive = false;
+                            listElement.refreshList();
+                        }
+                    }
+                ),
+                new AlertOption(
+                    "<%= language('general.cancel') %>", 
+                    "Footer"
+                )
+            ]
+        );
+    }
+
+    async function deleteItem(itemId) {
+        try {
+            let path = "/api/province/" + itemId;
+            const submitRequest = await fetch(path, { method: "DELETE" });
+
+            const responseBody = await submitRequest.json();
+            const data = responseBody?.data;
+
+            if (submitRequest.ok) {
+                return true;
+            }
+            else {
+                throw new Error(responseBody.message, { cause: { details: submitRequest.status } });
+            }
+        }
+        catch (error) {
+            showNotification(
+                "delete_province_failed", 
+                "<%= language('profile.errors.title') %>", 
+                error.message || "<%= language('profile.errors.UNKNOWN') %>".format(error.cause.details), 
+                "\ufe64"
+            ); 
+            return false;
+        }
+    }
 
     // Export methods
     listElement.refreshList = refreshProvinceList;

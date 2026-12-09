@@ -1,5 +1,10 @@
 <style>
-    .activity:has(section > #districtViewContent.show) {
+    .root > .main, #mainActivity {
+        background: inherit;
+    }
+    
+    #secondaryActivity:has(section > #districtViewContent.show),
+    section:has(> #districtViewContent.show) {
         background: var(--background-activity-grid);
     }
 
@@ -34,7 +39,6 @@
     }
 
     section:has(> #districtViewContent.show) {
-        background: inherit;
 
         .content > .noSelectionView {
             display: none;

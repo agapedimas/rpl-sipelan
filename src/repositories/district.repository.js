@@ -12,7 +12,7 @@ const District = require("../models/district.model");
 async function findAllByQueryAndCityId(query, cityId) {
     const queryResult = 
         await Database.doQuery(
-            "SELECT * FROM District WHERE LOWER(name) LIKE LOWER(?) AND cityId = ? ORDER BY LOWER(name)", 
+            "SELECT * FROM DistrictView WHERE LOWER(name) LIKE LOWER(?) AND cityId = ? ORDER BY LOWER(name)", 
             ["%" + query + "%", cityId]
         );
     const dataResults = SqlUtil.convertRowToClass(queryResult.rows, District);
@@ -54,7 +54,7 @@ async function findByPostalCode(postalCode) {
 async function findAllByCityId(cityId) {
     const queryResult = 
         await Database.doQuery(
-            "SELECT * FROM District WHERE cityId = ? ORDER BY LOWER(name)", 
+            "SELECT * FROM DistrictView WHERE cityId = ? ORDER BY LOWER(name)", 
             cityId
         );
     const dataResults = SqlUtil.convertRowToClass(queryResult.rows, District);

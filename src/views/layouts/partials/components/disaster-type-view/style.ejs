@@ -1,5 +1,6 @@
 <style>
-    .activity:has(section > #disasterTypeViewContent.show) {
+    #secondaryActivity:has(section > #disasterTypeViewContent.show),
+    section:has(> #disasterTypeViewContent.show) {
         background: var(--background-activity-grid);
     }
 
@@ -34,8 +35,6 @@
     }
 
     section:has(> #disasterTypeViewContent.show) {
-        background: inherit;
-
         .content > .noSelectionView {
             display: none;
         }
