@@ -54,7 +54,17 @@ async function findAllByVerifierId(verifierId) {
     return verifications;
 }
 
+/**
+ * @param { typeof Verification.prototype.submissionId } submissionId 
+ * @returns { Promise<boolean> }
+ */
+async function isSubmissionVerifiedOrRejected(submissionId) {
+    const verification = await VerificationRepository.findBySubmissionId(submissionId);
+    return verification !== null;
+}
+
 module.exports = {
     findAll, findAllByStatus, findBySubmissionId, findAllByVerifierId,
+    isSubmissionVerifiedOrRejected,
     add
 };

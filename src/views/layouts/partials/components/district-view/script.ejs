@@ -29,7 +29,7 @@
         districtViewContent.parentElement.scrollTop = 0;
 
         if (districtViewActivity == mainActivity)
-            mainActivity.navigateTo(1);
+            mainActivity.navigateTo(3);
     }
 
     async function assignDistrictInfo(district) {
@@ -43,7 +43,7 @@
         districtVolunteersCount.innerText = "";
         districtCitizensCount.innerText = "";
 
-        if (district.isDeletable) {
+        if (district.isDeleteable) {
             deleteDistrictButton.disabled = false;
         }
         else {
@@ -84,7 +84,9 @@
                         const isSuccess = await deleteDistrict();
                         if (isSuccess) {
                             activeDistrict.isActive = false;
-                            assignDistrictInfo(null);
+                            setDistrictView(null);
+                            if (window['districtList'])
+                                districtList.refreshList();
                         }
                     }
                 },
@@ -124,13 +126,7 @@
                 return true;
             }
             else {
-                throw new Error(
-                    responseBody.message, { 
-                        cause: { 
-                            details: submitRequest.status 
-                        }
-                    }
-                );
+                throw new Error(responseBody.message, { cause: { details: submitRequest.status } });
             }
         }
         catch (error) {

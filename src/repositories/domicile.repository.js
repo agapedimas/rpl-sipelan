@@ -10,7 +10,7 @@ const Domicile = require("../models/domicile.model");
 async function findAll() {
     const queryResult = 
         await Database.doQuery(
-            "SELECT * FROM Domicile"
+            "SELECT * FROM Domicile ORDER BY LOWER(districtName)"
         );
     const dataResults = SqlUtil.convertRowToClass(queryResult.rows, Domicile);
     return dataResults || [];
@@ -37,7 +37,7 @@ async function findByDistrictId(districtId) {
 async function findAllByCityId(cityId) {
     const queryResult = 
         await Database.doQuery(
-            "SELECT * FROM Domicile WHERE cityId = ?", 
+            "SELECT * FROM Domicile WHERE cityId = ? ORDER BY LOWER(districtName)", 
             cityId
         );
     const dataResults = SqlUtil.convertRowToClass(queryResult.rows, Domicile);

@@ -2,16 +2,12 @@ const Routes = require("../routes");
 
 const MainMiddleware = require("../middlewares/main.http.middleware");
 const AccountMiddleware = require("../middlewares/account.middleware");
+const DisasterTypeMiddleware = require("../middlewares/disasterType.middleware");
 
-const PageController = require("../controllers/page.http.controller");
 const DisasterTypeController = require("../controllers/disasterType.controller");
 
 Routes.getMapping("/api/disaster-type",
     DisasterTypeController.find
-);
-
-Routes.getMapping("/api/disaster-type/active",
-    DisasterTypeController.findActive
 );
 
 Routes.getMapping("/api/disaster-type/:disasterTypeId",
@@ -20,22 +16,20 @@ Routes.getMapping("/api/disaster-type/:disasterTypeId",
 
 Routes.postMapping("/api/disaster-type",
     MainMiddleware.accessAsAdmin,
+    DisasterTypeMiddleware.checkRequiredFields,
+    DisasterTypeMiddleware.checkValidity,
     DisasterTypeController.add
 );
 
 Routes.patchMapping("/api/disaster-type/:disasterTypeId",
     MainMiddleware.accessAsAdmin,
-    DisasterTypeController.deactivate
+    DisasterTypeMiddleware.checkValidity,
+    DisasterTypeMiddleware.checkExistence,
+    DisasterTypeController.updateName
 );
 
 Routes.deleteMapping("/api/disaster-type/:disasterTypeId",
     MainMiddleware.accessAsAdmin,
+    DisasterTypeMiddleware.checkExistence,
     DisasterTypeController.remove
-);
-
-// Frontend
-Routes.getMapping("/admin/disaster-types",
-    MainMiddleware.viewAsAdmin,
-    AccountMiddleware.assignAccountInfo,
-    PageController.sendRenderedPage("disaster-types", "admin")
 );

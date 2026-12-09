@@ -13,7 +13,13 @@
             </div>
         </div>
         <div class="content">
-            <div class="list form">
+            <div class="list">
+                <div class="stack">
+                    <span><%= language('log_category.isSummarized.title') %></span>
+                    <input id="<%= component.type %>SummaryInput" type="toggle"/>
+                </div>
+            </div>
+            <div class="list form" ad-footer="<%= language('log_category.unit.tips') %>">
                 <div class="stack">
                     <span><%= language('log_category.name.title') %></span>
                     <input id="<%= component.type %>NameInput" type="text" class="plain"/>
@@ -22,14 +28,25 @@
                     <span><%= language('log_category.type.title') %></span>
                     <select id="<%= component.type %>TypeInput" class="plain">
                         <option value=""><%= language('general.choose_ellipsis') %></option>
-                        <option value="boolean">Boolean</option>
-                        <option value="number">Number</option>
-                        <option value="string">String</option>
+                        <option value="boolean"><%= language('log_category.type.boolean') %></option>
+                        <option value="number"><%= language('log_category.type.number') %></option>
+                        <option value="string"><%= language('log_category.type.string') %></option>
                     </select>
                 </div>
                 <div class="stack">
                     <span><%= language('log_category.unit.title') %></span>
                     <input id="<%= component.type %>UnitInput" type="text" class="plain"/>
+                </div>
+            </div>
+            <div class="list" ad-header="<%= language('general.preview') %>">
+                <div class="preview stack" id="<%= component.type %>LogCategoryPreview">
+                    <div class="text-group">
+                        <div class="header">
+                            <span class="name" id="<%= component.type %>LogCategoryPreviewName"></span>
+                            <span class="time" id="<%= component.type %>LogCategoryPreviewTime"></span>
+                        </div>
+                        <span class="value" id="<%= component.type %>LogCategoryPreviewValue"></span>
+                    </div>
                 </div>
             </div>
         </div>

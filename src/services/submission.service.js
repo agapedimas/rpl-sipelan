@@ -13,11 +13,35 @@ async function findAllByCitizenId(citizenId) {
 }
 
 /**
+ * @param { typeof SubmissionListItem.prototype.citizenId } citizenId 
+ * @param { string? } query 
+ * @param { typeof SubmissionListItem.prototype.verificationStatus? } verificationStatus 
+ * @param { typeof SubmissionListItem.prototype.disasterTypeId? } disasterTypeId 
+ * @returns { Promise<Array<SubmissionListItem>> }
+ */
+async function findAllByCitizenIdAndQueryOrVerificationStatusOrDisasterTypeId(citizenId, query, verificationStatus, disasterTypeId){
+    const submissions = await SubmissionRepository.findAllByCitizenIdAndQueryOrVerificationStatusOrDisasterTypeId(citizenId, query, verificationStatus, disasterTypeId);
+    return submissions;
+}
+
+/**
  * @param { typeof Submission.prototype.districtId } districtId
  * @returns { Promise<Array<Submission>> }
  */
 async function findAllByDistrictId(districtId) {
     const submissions = await SubmissionRepository.findAllByDistrictId(districtId);
+    return submissions;
+}
+
+/**
+ * @param { typeof SubmissionListItem.prototype.districtId } districtId 
+ * @param { string? } query 
+ * @param { typeof SubmissionListItem.prototype.verificationStatus? } verificationStatus 
+ * @param { typeof SubmissionListItem.prototype.disasterTypeId? } disasterTypeId 
+ * @returns { Promise<Array<SubmissionListItem>> }
+ */
+async function findAllByDistrictIdAndQueryOrVerificationStatusOrDisasterTypeId(districtId, query, verificationStatus, disasterTypeId){
+    const submissions = await SubmissionRepository.findAllByDistrictIdAndQueryOrVerificationStatusOrDisasterTypeId(districtId, query, verificationStatus, disasterTypeId);
     return submissions;
 }
 
@@ -46,6 +70,42 @@ async function findAllForConsolidationByDistrictIdAndDisasterTypeId(districtId, 
  */
 async function findBySubmissionId(submissionId) {
     const submission = await SubmissionRepository.findBySubmissionId(submissionId);
+    return submission;
+}
+
+/**
+ * @param { typeof Submission.prototype.id } submissionId
+ * @returns { Promise<boolean> }
+ */
+async function doesSubmissionExist(submissionId) {
+    const submission = await SubmissionRepository.findBySubmissionId(submissionId);
+    return submission !== null;
+}
+
+/**
+ * @param { typeof Submission.prototype.id } submissionId
+ * @returns { Promise<boolean> }
+ */
+async function isSubmissionArchived(submissionId) {
+    const submission = await SubmissionRepository.findBySubmissionId(submissionId);
+    return submission.isArchived;
+}
+
+/**
+ * @param { typeof Submission.prototype.id } submissionId
+ * @returns { Promise<typeof Submission.prototype.districtId?> }
+ */
+async function getDistrictId(submissionId) {
+    const submission = await SubmissionRepository.getDistrictId(submissionId);
+    return submission;
+}
+
+/**
+ * @param { typeof Submission.prototype.id } submissionId
+ * @returns { Promise<typeof Submission.prototype.citizenId?> }
+ */
+async function getCitizenId(submissionId) {
+    const submission = await SubmissionRepository.getCitizenId(submissionId);
     return submission;
 }
 
@@ -98,6 +158,24 @@ async function updateInfo(submissionId, description, districtId, disasterTypeId)
 
 /**
  * @param { typeof Submission.prototype.id } submissionId
+ * @returns { Promise<boolean> }
+ */
+async function archive(submissionId) {
+    const isSuccess = await SubmissionRepository.updateArchivedState(submissionId, true);
+    return isSuccess;
+}
+
+/**
+ * @param { typeof Submission.prototype.id } submissionId
+ * @returns { Promise<boolean> }
+ */
+async function unarchive(submissionId) {
+    const isSuccess = await SubmissionRepository.updateArchivedState(submissionId, false);
+    return isSuccess;
+}
+
+/**
+ * @param { typeof Submission.prototype.id } submissionId
  * @param { Buffer } pictureBuffer
  * @returns { Promise<boolean> }
  */
@@ -126,21 +204,25 @@ async function removePicture(submissionId) {
  * @returns { Promise<boolean> }
  */
 async function cancel(submissionId) {
-    const isSuccess = await SubmissionRepository.updateArchivedState(
-        submissionId, true);
-
+    const isSuccess = await SubmissionRepository.remove(submissionId);
     return isSuccess;
 }
 
 module.exports = {
     findAllByCitizenId,
     findAllByDistrictId,
+    findAllByCitizenIdAndQueryOrVerificationStatusOrDisasterTypeId,
+    findAllByDistrictIdAndQueryOrVerificationStatusOrDisasterTypeId,
     findAllByReportId,
     findAllForConsolidationByDistrictIdAndDisasterTypeId,
     findBySubmissionId,
+    doesSubmissionExist, isSubmissionArchived,
+    getDistrictId,
+    getCitizenId,
     getPicture,
     add,
     updateInfo,
+    archive, unarchive,
     setPicture,
     removePicture,
     cancel

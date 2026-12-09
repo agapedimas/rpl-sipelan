@@ -113,6 +113,15 @@ async function deactivate(accountId) {
 
 /**
  * @param { typeof Account.prototype.id } accountId 
+ * @returns { Promise<boolean> }
+ */
+async function remove(accountId) {
+    const isSuccess = await AccountRepository.remove(accountId);
+    return isSuccess;
+}
+
+/**
+ * @param { typeof Account.prototype.id } accountId 
  * @returns { Promise<typeof Account.prototype.districtId> }
  */
 async function getDistrictId(accountId) {
@@ -212,6 +221,7 @@ async function findByNik(nik) {
 module.exports = {
     add, 
     updateInfo, 
+    remove,
     getPicture, setPicture, removePicture,
     activate, deactivate,
     doesRoleExist,

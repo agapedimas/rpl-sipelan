@@ -187,5 +187,43 @@ const Formatter = {
         inputNik = String(inputNik).replace(/\D/g, "");
 
         return inputNik.replace(/(\d{4})(?=\d)/g, "$1 ");
+    },
+    BooleanUnit: function(value, unit = "", yesWord = "Yes", noWord = "No") {
+        if (value === "true")
+            value = true;
+        else if (value === "false")
+            value = false;
+        else if (typeof value !== "boolean")
+            return value;
+
+        let result;
+
+        function capitalize(text) {
+            text = text.trim();
+            
+            if (text.length > 1)
+                return text.charAt(0).toUpperCase() + text.substring(1);
+            else
+                return text.charAt(0).toUpperCase();
+        }
+
+        unit = unit.trim();
+
+        if (unit) {
+            if (unit.includes("_")) {
+                if (value == true)
+                    result = unit.replace("_", "").replace("  ", " ");
+                else
+                    result = unit.replace("_", noWord.toLowerCase());
+            }
+            else {
+                result = value ? (unit) : (noWord + " " + unit);
+            }
+        }
+        else {
+            result = value ? yesWord : noWord
+        }
+
+        return capitalize(result);
     }
 }

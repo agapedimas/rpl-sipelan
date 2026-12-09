@@ -8,7 +8,7 @@ const SubmissionController = require("../controllers/submission.controller");
 // GET
 Routes.getMapping("/api/report",
     MainMiddleware.accessAsCitizenOrVolunteerOrOfficer,
-    ReportController.findAllByDistrictId
+    ReportController.find
 );
 Routes.getMapping("/api/report/:reportId",
     MainMiddleware.accessAsCitizenOrVolunteerOrOfficer,
@@ -21,7 +21,7 @@ Routes.getMapping("/api/report/:reportId/submission",
 
 // POST
 Routes.postMapping("/api/report",
-    MainMiddleware.accessAsVolunteerOrOfficer,
+    MainMiddleware.accessAsOfficer,
     ReportMiddleware.checkDistrictAccess,
     ReportMiddleware.checkRequiredFields,
     ReportMiddleware.checkValidity,
@@ -31,15 +31,21 @@ Routes.postMapping("/api/report",
 
 // Patch
 Routes.patchMapping("/api/report/:reportId/archive",
-    MainMiddleware.accessAsVolunteerOrOfficer,
+    MainMiddleware.accessAsOfficer,
     ReportMiddleware.checkDistrictAccess,
-    ReportMiddleware.checkValidity,
     ReportMiddleware.checkExistence,
-    ReportController.updateIsArchived
+    ReportController.archive
+);
+
+Routes.patchMapping("/api/report/:reportId/unarchive",
+    MainMiddleware.accessAsOfficer,
+    ReportMiddleware.checkDistrictAccess,
+    ReportMiddleware.checkExistence,
+    ReportController.unarchive
 );
 
 Routes.patchMapping("/api/report/:reportId",
-    MainMiddleware.accessAsVolunteerOrOfficer,
+    MainMiddleware.accessAsOfficer,
     ReportMiddleware.checkValidity,
     ReportMiddleware.checkExistence,
     ReportController.updateInfo
@@ -47,7 +53,7 @@ Routes.patchMapping("/api/report/:reportId",
 
 // DELETE
 Routes.deleteMapping("/api/report/:reportId",
-    MainMiddleware.accessAsVolunteerOrOfficer,
+    MainMiddleware.accessAsOfficer,
     ReportMiddleware.checkDistrictAccess,
     ReportController.remove
 );

@@ -27,5 +27,17 @@
         label:has(select):active {
             opacity: 0.45;
         }
+
+        .actions {
+            display: grid;
+            grid-auto-flow: column;
+            grid-auto-columns: 1fr;
+            gap: 7px;
+
+            button {
+                padding: 0.75em 1.25em;
+                border-radius: 12px;
+            }
+        }
     }
 </style>

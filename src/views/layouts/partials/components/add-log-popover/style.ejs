@@ -1,0 +1,158 @@
+<style>
+    #addLogPopover{
+        width: 400px;
+        --input-label-width: 5.5em;
+        
+        select {
+            width: 100%;
+            text-align: left;
+            text-align-last: left;
+        }
+
+        label:has(select) {
+            opacity: 1;
+        }
+        label:has(select):hover {
+            opacity: 0.6;
+        }
+        label:has(select):active {
+            opacity: 0.45;
+        }
+        label:has(input.hidden) {
+            display: none;
+        }
+
+        .picture {
+            position: relative;
+            display: grid;
+            grid-auto-rows: 100%;
+            width: 100%;
+            aspect-ratio: 16/9;
+            background-color: var(--gray-5);
+            transition: 0.15s background-color;
+            border-radius: 12px;
+            overflow: hidden;
+            margin: 0.5em 0 2em;
+
+            .placeholder {
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                display: grid;
+                gap: 0.25em;
+                justify-content: center;
+                text-align: center;
+                transform: translate(-50%, -50%);
+                transition: 
+                    0.15s opacity,
+                    0.15s filter;
+                color: white;
+                opacity: 0;
+                z-index: 1;
+
+                .icon {
+                    font-size: 3em;
+                }
+
+                .text {
+                    font-size: 1.2em;
+                    font-weight: 500;
+                }
+            }
+
+            img {
+                width: 100%;
+                height: 100%;
+                object-fit: contain;
+                background: inherit;
+                transition: 0.15s filter;
+            }
+            img:not([src]), img[src=""] {
+                display: none;
+            }
+
+            &:hover {
+                img {
+                    filter: brightness(0.6);
+                }
+                .placeholder {
+                    opacity: 1;
+                }
+            }
+            &:active {
+                img {
+                    filter: brightness(0.6);
+                }
+                .placeholder {
+                    filter: brightness(0.6);
+                    opacity: 1;
+                }
+            }
+            &:has(img:not([src]), img[src=""]) {
+                &:hover {
+                    background-color: var(--background-list-hover);
+                }
+                &:active {
+                    background-color: var(--background-list-active);
+                }
+                .placeholder {
+                    color: var(--foreground-description);
+                    opacity: 1;
+                }
+            }
+        }
+
+        .stack:has(#addLogValueStringInput:not(.hidden)) {
+            display: grid;
+            grid-auto-flow: row;
+            grid-auto-columns: auto;
+        }
+        #addLogValueStringInput {
+            height: calc(1.2em * 5);
+        }
+
+        #logPreview {
+            padding: 0.7em 0.75em;
+            grid-auto-columns: 50px auto;
+            align-items: start;
+            gap: 0.75em;
+
+            &:has(img[src=""]) {
+                grid-auto-columns: auto;
+            }
+    
+            img {
+                width: 100%;
+                aspect-ratio: 1;
+                border-radius: 7px;
+                object-fit: cover;
+            }
+            img[src=""] {
+                display: none;
+            }
+
+            .text-group {
+                display: grid;
+                grid-auto-flow: row;
+    
+                .header {
+                    display: grid;
+                    grid-auto-flow: column;
+                    grid-auto-columns: auto max-content;
+                    align-items: baseline;
+                    gap: 0.35em;
+    
+                    .time {
+                        font-size: 0.9em;
+                        font-weight: 500;
+                        color: var(--foreground-description);
+                    }
+                }
+    
+                .value {
+                    color: var(--foreground-description);
+                }
+            }
+        }
+    }
+</style>

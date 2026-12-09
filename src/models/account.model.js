@@ -19,6 +19,8 @@ class Account extends Model {
     #domicile;
     /** @type {boolean} */
     #isActive;
+    /** @type {boolean} */
+    #isDeleteable;
 
     /**
      * @param {number} id
@@ -30,8 +32,9 @@ class Account extends Model {
      * @param {number} districtId
      * @param {string} domicile
      * @param {boolean} isActive
+     * @param {boolean} isDeleteable
      */
-    constructor(id, name, nik, picture, phone, role, districtId, domicile, isActive) {
+    constructor(id, name, nik, picture, phone, role, districtId, domicile, isActive, isDeleteable) {
         super();
         this.#id = id;
         this.#name = name;
@@ -42,6 +45,7 @@ class Account extends Model {
         this.#districtId = districtId;
         this.#domicile = domicile;
         this.#isActive = isActive == 1;
+        this.#isDeleteable = isDeleteable == 1;
     }
 
     get id() {
@@ -78,6 +82,10 @@ class Account extends Model {
 
     get isActive() {
         return this.#isActive;
+    }
+
+    get isDeleteable() {
+        return this.#isDeleteable;
     }
 }
 

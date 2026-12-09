@@ -24,7 +24,10 @@
     "deactivate": "Nonaktifkan",
     "archived": "Diarsipkan",
     "archive": "Arsipkan",
-    "unarchive": "Batal Arsip",
+    "unarchive": "Keluarkan dari Arsip",
+    "preview": "Pratinjau",
+    "view": "Lihat",
+    "all": "Semua",
 
     "errors": {
         "page_not_found": {

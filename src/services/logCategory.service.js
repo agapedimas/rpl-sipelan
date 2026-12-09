@@ -1,47 +1,20 @@
 const LogCategoryRepository = require("../repositories/logCategory.repository");
 const LogCategory = require("../models/logCategory.model");
 
-const ALLOWED_TYPES = ["string", "number", "boolean"];
-
-/**
- * @param { typeof LogCategory.prototype.type } type 
- * @returns { typeof ALLOWED_TYPES }
- */
-function isValidType(type) {
-    return ALLOWED_TYPES.includes(type);
-}
-
-function validateName(name) {
-    if (typeof name !== "string" || name.trim() === "") {
-        throw new Error("Log category name is required.");
-    }
-
-    if (name.trim().length > 128) {
-        throw new Error("Log category name must not exceed 128 characters.");
-    }
-
-    return name.trim();
-}
-
-function validateUnit(unit) {
-    if (unit == null) return unit;
-
-    if (typeof unit !== "string") {
-        throw new Error("Log category unit must be a string.");
-    }
-
-    if (unit.length > 64) {
-        throw new Error("Log category unit must not exceed 64 characters.");
-    }
-
-    return unit;
-}
-
 /**
  * @returns { Promise<Array<LogCategory>> }
  */
 async function findAll() {
-    return await LogCategoryRepository.findAll();
+    const logCategories = await LogCategoryRepository.findAll();
+    return logCategories;
+}
+/**
+ * @param { string } query
+ * @returns { Promise<Array<LogCategory>> }
+ */
+async function findAllByQuery(query) {
+    const logCategories = await LogCategoryRepository.findAllByQuery(query);
+    return logCategories;
 }
 
 /**
@@ -49,25 +22,28 @@ async function findAll() {
  * @returns { Promise<LogCategory> }
  */
 async function findById(categoryId) {
-    return await LogCategoryRepository.findById(categoryId);
+    const logCategory = await LogCategoryRepository.findById(categoryId);
+    return logCategory;
+}
+/**
+ * @param { typeof LogCategory.prototype.id } logCategoryId 
+ * @returns { Promise<boolean> }
+ */
+async function doesLogCategoryExist(logCategoryId) {
+    const logCategory = await LogCategoryRepository.findById(logCategoryId);
+    return logCategory !== null;
 }
 
 /**
  * @param { typeof LogCategory.prototype.name } name
  * @param { typeof LogCategory.prototype.type } type
  * @param { typeof LogCategory.prototype.unit } unit
+ * @param { typeof LogCategory.prototype.isSummarized } isSummarized
  * @returns { typeof LogCategory.prototype.id } 
  */
-async function add(name, type, unit) {
-    name = validateName(name);
-
-    if (!isValidType(type)) {
-        throw new Error(`Invalid log category type. Allowed types: ${ALLOWED_TYPES.join(", ")}`);
-    }
-
-    unit = validateUnit(unit);
-
-    return await LogCategoryRepository.add(name, type, unit);
+async function add(name, type, unit, isSummarized) {
+    const logCategoryId = await LogCategoryRepository.add(name, type, unit, isSummarized);
+    return logCategoryId;
 }
 
 /**
@@ -75,49 +51,20 @@ async function add(name, type, unit) {
  * @param {{ 
  *      name: LogCategory.prototype.name, 
  *      type: LogCategory.prototype.type, 
- *      unit: LogCategory.prototype.unit 
+ *      unit: LogCategory.prototype.unit,
+ *      isSummarized: LogCategory.prototype.isSummarized
  * }} updatedInfo
  * @returns { Promise<boolean> }
  */
 async function updateInfo(categoryId, updatedInfo) {
-    if (
-        updatedInfo.name === undefined &&
-        updatedInfo.type === undefined &&
-        updatedInfo.unit === undefined
-    ) {
-        throw new Error("At least one field must be provided.");
-    }
-
-    if (updatedInfo.name !== undefined) {
-        updatedInfo.name = validateName(updatedInfo.name);
-    }
-
-    if (
-        updatedInfo.type !== undefined &&
-        updatedInfo.type !== null &&
-        !isValidType(updatedInfo.type)
-    ) {
-        throw new Error(
-            `Invalid log category type. Allowed types: ${ALLOWED_TYPES.join(", ")}`
-        );
-    }
-
-    if (updatedInfo.unit !== undefined) {
-        updatedInfo.unit = validateUnit(updatedInfo.unit);
-    }
-
-    const existingCategory = await LogCategoryRepository.findById(categoryId);
-
-    if (existingCategory == null) {
-        return null;
-    }
-
-    return await LogCategoryRepository.updateInfo(
+    const isSuccess = await LogCategoryRepository.updateInfo(
         categoryId,
         updatedInfo.name,
         updatedInfo.type,
-        updatedInfo.unit
+        updatedInfo.unit,
+        updatedInfo.isSummarized
     );
+    return isSuccess;
 }
 
 /**
@@ -125,19 +72,14 @@ async function updateInfo(categoryId, updatedInfo) {
  * @returns { Promise<boolean> }
  */
 async function remove(categoryId) {
-    const existingCategory = await LogCategoryRepository.findById(categoryId);
-
-    if (existingCategory == null) {
-        return null;
-    }
-
-    return await LogCategoryRepository.remove(categoryId);
+    const isSuccess = await LogCategoryRepository.remove(categoryId);
+    return isSuccess
 }
 
 module.exports = {
-    findAll, findById,
+    findAll, findAllByQuery, findById,
+    doesLogCategoryExist,
     add,
     updateInfo,
-    remove,
-    isValidType
+    remove
 };

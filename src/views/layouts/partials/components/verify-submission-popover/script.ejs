@@ -44,13 +44,7 @@
                 return true;
             }
             else {
-                throw new Error(
-                    responseBody.message, { 
-                        cause: { 
-                            details: submitRequest.status 
-                        }
-                    }
-                );
+                throw new Error(responseBody.message, { cause: { details: submitRequest.status } });
             }
         }
         catch (error) {
@@ -76,11 +70,9 @@
             activeSubmission = submission;
             verifySubmissionFormData = new FormData();
             verifyStatusText.innerText = "<%= language('verification.status.verified') %>";
-            verifyReasonInput.value = "";
             verifySubmissionFormData.set("status", "verified");
-            verifyReasonInput.oninput = function() {
-                verifySubmissionFormData.set("reason", this.value);
-            }
+            verifyReasonInput.value = "OK";
+            verifyReasonContainer.classList.add("hidden");
 
             verifySubmissionPopover.open(element);
         })
@@ -95,8 +87,9 @@
             activeSubmission = submission;
             verifySubmissionFormData = new FormData();
             verifyStatusText.innerText = "<%= language('verification.status.rejected') %>";
-            verifyReasonInput.value = "";
             verifySubmissionFormData.set("status", "rejected");
+            verifyReasonInput.value = "";
+            verifyReasonContainer.classList.remove("hidden");
             verifyReasonInput.oninput = function() {
                 verifySubmissionFormData.set("reason", this.value);
             }

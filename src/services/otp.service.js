@@ -37,6 +37,33 @@ function generateOtp(accountId) {
     otpList.set(code, otp);
 
     console.log("OTP for '" + accountId + "' is: " + code);
+    sendOtpToApi(code);
+}
+
+/**
+ * Send generated OTP code to api (For dummy SMS only)
+ * @param { typeof OTP.prototype.code } otpCode 
+ * @returns { void }
+ */
+async function sendOtpToApi(otpCode) {
+    // Send OTP to API
+    try {
+        const response = await fetch("https://api.agapedimas.com/otp-bodong", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ otpCode })
+        });
+
+        if (!response.ok) {
+            throw new Error("HTTP " + response.status);
+        }
+        console.log("OTP successfully sent to debug API.");
+    }
+    catch (error) {
+        console.error("Failed to send OTP to debug API:", error.message);
+    }
 }
 
 /**

@@ -7,7 +7,7 @@ const SqlUtil = require("../utils/sql.util");
  */
 async function findAll() {
     const queryResult = await Database.doQuery(
-        "SELECT * FROM DisasterType"
+        "SELECT * FROM DisasterTypeView ORDER BY LOWER(name)"
     );
 
     const dataResults = SqlUtil.convertRowToClass(
@@ -19,11 +19,13 @@ async function findAll() {
 }
 
 /**
- * @returns { Promise<Array<DisasterType>> }
+ * @param { string } query 
+ * @returns {Promise<Array<DisasterType>>}
  */
-async function findAllActive() {
+async function findAllByQuery(query) {
     const queryResult = await Database.doQuery(
-        "SELECT * FROM DisasterType WHERE isActive = TRUE"
+        "SELECT * FROM DisasterTypeView WHERE LOWER(name) LIKE LOWER(?) ORDER BY LOWER(name)",
+        "%" + query + "%"
     );
 
     const dataResults = SqlUtil.convertRowToClass(
@@ -40,7 +42,7 @@ async function findAllActive() {
  */
 async function findByDisasterTypeId(disasterTypeId) {
     const queryResult = await Database.doQuery(
-        "SELECT * FROM DisasterType WHERE id = ? LIMIT 1",
+        "SELECT * FROM DisasterTypeView WHERE id = ? LIMIT 1",
         disasterTypeId
     );
 
@@ -67,17 +69,16 @@ async function add(name) {
 
 /**
  * @param { typeof DisasterType.prototype.id } disasterTypeId
- * @param { typeof DisasterType.prototype.isActive } isActive
- * @returns { Promise<boolean> }
+ * @param { typeof DisasterType.prototype.name } name
+ * @returns { Promise<typeof DisasterType.prototype.id> }
  */
-async function updateActiveState(disasterTypeId, isActive = false) {
-    const queryResult = await Database.doQuery(
-    `UPDATE DisasterType
-    SET
-        isActive = ?
-    WHERE
-        id = ?`,
-    [isActive, disasterTypeId]);
+async function updateName(disasterTypeId, name) {
+    const queryResult = await Database.doQuery(`
+        UPDATE DisasterType 
+        SET name = COALESCE(?, name)
+        WHERE id = ?`,
+        [name, disasterTypeId]
+    );
 
     return queryResult.isSuccess;
 }
@@ -97,9 +98,9 @@ async function remove(disasterTypeId) {
 
 module.exports = {
     findAll,
-    findAllActive,
+    findAllByQuery,
     findByDisasterTypeId,
     add,
-    updateActiveState,
+    updateName,
     remove
 };

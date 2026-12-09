@@ -1,6 +1,5 @@
 const Routes = require("../routes");
 
-const PageController = require("../controllers/page.http.controller");
 const AccountController = require("../controllers/account.controller");
 const AccountMiddleware = require("../middlewares/account.middleware");
 const MainMiddleware = require("../middlewares/main.http.middleware");
@@ -22,6 +21,7 @@ Routes.getMapping("/api/account/volunteer",
     AccountMiddleware.setDistrictIdQuerySameAsOfficer,
     AccountController.findAllVolunteers
 );
+
 // Create account
 Routes.postMapping("/api/account/officer", 
     MainMiddleware.accessAsAdmin,
@@ -93,32 +93,14 @@ Routes.patchMapping("/api/account/volunteer/:accountId/activate",
     AccountController.activate
 );
 
-// Front-end
-Routes.getMapping("/profile",
-    MainMiddleware.viewAsCitizen,
-    AccountMiddleware.assignAccountInfo,
-    PageController.sendRenderedPage("profile", "citizen"));
-
-// Admin
-Routes.getMapping("/admin/profile",
-    MainMiddleware.viewAsAdmin,
-    AccountMiddleware.assignAccountInfo,
-    PageController.sendRenderedPage("profile", "admin"));
-Routes.getMapping("/admin/officers",
-    MainMiddleware.viewAsAdmin,
-    AccountMiddleware.assignAccountInfo,
-    PageController.sendRenderedPage("officers", "admin"));
-Routes.getMapping("/admin/volunteers",
-    MainMiddleware.viewAsAdmin,
-    AccountMiddleware.assignAccountInfo,
-    PageController.sendRenderedPage("volunteers", "admin"));
-
-// Officer
-Routes.getMapping("/officer/profile",
-    MainMiddleware.viewAsOfficer,
-    AccountMiddleware.assignAccountInfo,
-    PageController.sendRenderedPage("profile", "officer"));
-Routes.getMapping("/officer/volunteers",
-    MainMiddleware.viewAsOfficer,
-    AccountMiddleware.assignAccountInfo,
-    PageController.sendRenderedPage("volunteers", "officer"));
+// Delete account
+Routes.deleteMapping("/api/account/officer/:accountId", 
+    MainMiddleware.accessAsAdmin,
+    AccountController.remove
+);
+Routes.deleteMapping("/api/account/volunteer/:accountId", 
+    MainMiddleware.accessAsAdminOrOfficer,
+    // Delete volunteers on officer's district only
+    AccountMiddleware.checkIfSameDistrictIdForOfficer,
+    AccountController.remove
+);

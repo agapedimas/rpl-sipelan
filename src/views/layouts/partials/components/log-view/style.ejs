@@ -1,124 +1,49 @@
 <style>
-    .activity:has(section > #reportViewContent.show) {
-        background: var(--background-activity-grid);
-    }
-
-    section:has(> #reportViewContent:not(.show)) 
-    > .header > .buttons {
-        opacity: 0;
-        pointer-events: none;
-    }
-
-    section:has(> #reportViewContent:not(.show)) {
-        display: grid;
-        grid-auto-rows: 0 auto;
-
-        .content {
-            display: grid;
-            text-align: center;
-            align-items: center;
-            justify-content: center;
-            grid-auto-rows: auto;
-        }
-        
-        .content > .noSelectionView {
-            display: block;
-        }
-            .content > .noSelectionView > span{
-                font-size: 1.5em;
-                color: var(--foreground-description);
-            }
-        .content > .noSelectionView ~ * {
-            display: none;
-        }
-    }
-
-    section:has(> #reportViewContent.show) {
+    section:has(> #logViewContent) {
         background: inherit;
 
-        .content > .noSelectionView {
-            display: none;
-        }
-        .content {
-            #reportDetailsSection .list .stack {
-                display: grid;
-                grid-auto-flow: row;
-                grid-auto-rows: max-content;
-                gap: 0.5em;
-                padding: 1.25em;
+        .list .stack {
+            padding: 0.7em 0.75em;
+            grid-auto-columns: 50px auto;
+            align-items: start;
+            gap: 0.75em;
 
-                .row {
-                    display: grid;
-                    grid-auto-flow: column;
-                    grid-auto-columns: max-content auto;
-                    gap: 1em;
-
-                    .icon {
-                        color: var(--accent);
-                    }
-                }
+            &:has(img[src=""]) {
+                grid-auto-columns: auto;
             }
-            #reportDetailsSection .list .stack#reportTrackRecordButton {
-                grid-auto-flow: column;
-                grid-auto-columns: max-content auto max-content;
-                gap: 0;
-
-                img {
-                    width: 40px;
-                    aspect-ratio: 1;
-                    border-radius: 5px;
-                    object-fit: cover;
-                }
-                .title {
-                    color: var(--foreground-description);
-                    font-size: 0.9em;
-                    font-weight: 600;
-                    text-transform: uppercase;
-                    letter-spacing: 0.025em;
-                }
-            }
-
-            .list:not(.plain) .stack > span:last-child {
-                color: var(--foreground-description);
-            }
-        
-            .actions {
-                display: grid;
-                grid-auto-flow: column;
-                grid-auto-columns: 1fr;
-                gap: 7px;
-            }
-                .actions button {
-                    padding: 0.75em 1.25em;
-                    border-radius: 12px;
-                }
-                    .actions button .progressring {
-                        width: 1em;
-                    }
-        }
-
-        section[ad-header] {
-            margin-bottom: var(--padding);
-        }
-
-        #reportBriefSection {
-            display: grid;
-            gap: var(--padding);
-            margin-bottom: var(--padding);
-
-            #reportPicture {
+    
+            img {
                 width: 100%;
-                max-width: 800px;
-                aspect-ratio: 16/9;
-                border-radius: 12px;
+                aspect-ratio: 1;
+                border-radius: 7px;
                 object-fit: cover;
             }
+            img[src=""] {
+                display: none;
+            }
+
+            .text-group {
+                display: grid;
+                grid-auto-flow: row;
     
-            #reportDescription {
-                font-size: 1.15em;
+                .header {
+                    display: grid;
+                    grid-auto-flow: column;
+                    grid-auto-columns: auto max-content;
+                    align-items: baseline;
+                    gap: 0.35em;
+    
+                    .time {
+                        font-size: 0.9em;
+                        font-weight: 500;
+                        color: var(--foreground-description);
+                    }
+                }
+    
+                .value {
+                    color: var(--foreground-description);
+                }
             }
         }
-
     }
-    
 </style>

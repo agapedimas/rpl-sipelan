@@ -8,7 +8,7 @@ const SubmissionController = require("../controllers/submission.controller");
 Routes.getMapping("/api/submission/",
     MainMiddleware.accessAsVolunteerOrOfficer,
     SubmissionMiddleware.checkDistrictAccess,
-    SubmissionController.findAllByDistrictId
+    SubmissionController.find
 );
 
 Routes.getMapping("/api/submission/my",
@@ -23,45 +23,73 @@ Routes.getMapping("/api/submission/consolidate",
 
 Routes.getMapping("/api/submission/:submissionId/picture",
     MainMiddleware.accessAsCitizenOrVolunteerOrOfficer,
-    SubmissionMiddleware.checkSubmissionAccess,
     SubmissionController.getPicture
 );
 
 Routes.getMapping("/api/submission/:submissionId",
-    MainMiddleware.accessAsCitizenOrVolunteerOrOfficer,
-    SubmissionMiddleware.checkSubmissionAccess,
+    MainMiddleware.accessAsVolunteerOrOfficer,
     SubmissionController.findBySubmissionId
 );
 
 // Add Submission
 Routes.postMapping("/api/submission",
     MainMiddleware.accessAsCitizen,
+    SubmissionMiddleware.checkRequiredFields,
+    SubmissionMiddleware.checkValidity,
+    SubmissionMiddleware.checkExistence,
     SubmissionController.add
 );
 
 // Update Submission information
 Routes.patchMapping("/api/submission/:submissionId",
     MainMiddleware.accessAsCitizen,
-    SubmissionMiddleware.checkCitizenSubmissionModification,
+    SubmissionMiddleware.checkValidity,
+    SubmissionMiddleware.checkExistence,
+    SubmissionMiddleware.checkOwnershipAccess,
+    SubmissionMiddleware.checkEditAccess,
     SubmissionController.updateInfo
+);
+Routes.patchMapping("/api/submission/:submissionId/archive",
+    MainMiddleware.accessAsCitizen,
+    SubmissionMiddleware.checkExistence,
+    SubmissionMiddleware.checkOwnershipAccess,
+    SubmissionController.archive
+);
+Routes.patchMapping("/api/submission/:submissionId/unarchive",
+    MainMiddleware.accessAsCitizen,
+    SubmissionMiddleware.checkExistence,
+    SubmissionMiddleware.checkOwnershipAccess,
+    SubmissionController.unarchive
+);
+Routes.patchMapping("/api/submission/:submissionId/cancel",
+    MainMiddleware.accessAsCitizen,
+    SubmissionMiddleware.checkExistence,
+    SubmissionMiddleware.checkOwnershipAccess,
+    SubmissionController.cancel
 );
 
 // Cancel Submission
 Routes.deleteMapping("/api/submission/:submissionId",
     MainMiddleware.accessAsCitizen,
-    SubmissionMiddleware.checkCitizenSubmissionModification,
+    SubmissionMiddleware.checkExistence,
+    SubmissionMiddleware.checkOwnershipAccess,
+    SubmissionMiddleware.checkEditAccess,
     SubmissionController.cancel
 );
 
 // Manage Submission picture
 Routes.postMapping("/api/submission/:submissionId/picture",
     MainMiddleware.accessAsCitizen,
-    SubmissionMiddleware.checkCitizenSubmissionModification,
+    SubmissionMiddleware.checkExistence,
+    SubmissionMiddleware.checkOwnershipAccess,
+    SubmissionMiddleware.checkEditAccess,
     SubmissionController.setPicture
 );
 
 Routes.deleteMapping("/api/submission/:submissionId/picture",
     MainMiddleware.accessAsCitizen,
-    SubmissionMiddleware.checkCitizenSubmissionModification,
+    SubmissionMiddleware.checkExistence,
+    SubmissionMiddleware.checkOwnershipAccess,
+    SubmissionMiddleware.checkEditAccess,
     SubmissionController.removePicture
 );

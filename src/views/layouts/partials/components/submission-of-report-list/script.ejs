@@ -51,6 +51,7 @@
         pictureElement.classList.add("picture");
         pictureElement.onerror = o => pictureElement.src = "";
         pictureElement.src = "/api/submission/" + itemData.id + "/picture";
+        pictureElement.onclick = o => viewPictureAsync(pictureElement.src, pictureElement);
 
         const itemContainer = document.createElement("div");
         itemContainer.classList.add("stack");

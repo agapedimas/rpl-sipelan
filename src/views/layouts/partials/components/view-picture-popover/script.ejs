@@ -1,0 +1,23 @@
+<script type="module">
+    let viewPictureCallback = null;
+
+    async function viewPictureAsync(imageSource, element) {
+        return new Promise(function(resolve) {
+            viewPictureCallback = function() {
+                viewPictureCallback = null;
+                resolve();
+                viewPicturePopover.close();
+            }
+
+            viewPictureImage.src = "";
+            viewPictureImage.src = imageSource;
+            viewPicturePopover.open(element);
+            viewPicturePopover.onclosed = function() {
+                if (viewPictureCallback)
+                    viewPictureCallback();
+            };
+        })
+    }
+
+    window.viewPictureAsync = viewPictureAsync;
+</script>

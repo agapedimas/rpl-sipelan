@@ -5,18 +5,15 @@ const DisasterTypeService = require("../services/disasterType.service");
 
 /** @type {import("express").RequestHandler} */
 async function find(req, res) {
-    const disasterTypes = await DisasterTypeService.findAll();
+    const { query } = req.query;
+    let disasterTypes;
+
+    if (query)
+        disasterTypes = await DisasterTypeService.findAllByQuery(query);
+    else
+        disasterTypes = await DisasterTypeService.findAll();
 
     return ResponseUtil.sendApiResponse(res, 200, null, { disasterTypes: disasterTypes });
-}
-
-/** @type {import("express").RequestHandler} */
-async function findActive(req, res) {
-    const disasterTypes = await DisasterTypeService.findAllActive();
-
-    return ResponseUtil.sendApiResponse(
-        res, 200, null, { disasterTypes: disasterTypes }
-    );
 }
 
 /** @type {import("express").RequestHandler} */
@@ -34,26 +31,7 @@ async function findByDisasterTypeId(req, res) {
 /** @type {import("express").RequestHandler} */
 async function add(req, res) {
     let { name } = req.body;
-
-    // field yang diperlukan harus ada
-    if (ValidatorUtil.areFieldsEmpty([name])) {
-        return ResponseUtil.sendApiResponse(res, 422, "Name is required.");
-    }
-
-    switch (ValidatorUtil.checkEntityNameValidity(name)) {
-        case "TOO_LONG":
-            return ResponseUtil.sendApiResponse(res, 400, "Name is too long.");
-        case "TOO_SHORT":
-            return ResponseUtil.sendApiResponse(res, 400, "Name is too short.");
-        case "INVALID":
-            return ResponseUtil.sendApiResponse(res, 400, "Name is invalid.");
-    }
-
-    // max lengthnya 128 mengikuti tabel di database
-    if (name.length > 128) {
-        return ResponseUtil.sendApiResponse(res, 400, "Name is too long.");
-    }
-
+    
     const disasterTypeId = await DisasterTypeService.add(name);
 
     if (disasterTypeId != null)
@@ -62,36 +40,12 @@ async function add(req, res) {
         return ResponseUtil.sendApiResponse(res, 500, "Something went wrong.");
 }
 
-
 /** @type {import("express").RequestHandler} */
-async function activate(req, res) {
+async function updateName(req, res) {
     const { disasterTypeId } = req.params;
+    const { name } = req.body;
 
-    const disasterType = await DisasterTypeService.findByDisasterTypeId(disasterTypeId);
-
-    if (disasterType == null) {
-        return ResponseUtil.sendApiResponse(res, 404, "Disaster Type is not found.");
-    }
-
-    const isSuccess = await DisasterTypeService.activate(disasterTypeId);
-
-    if (isSuccess)
-        return ResponseUtil.sendApiResponse(res, 200);
-    else
-        return ResponseUtil.sendApiResponse(res, 500, "Something went wrong.");
-}
-
-/** @type {import("express").RequestHandler} */
-async function deactivate(req, res) {
-    const { disasterTypeId } = req.params;
-
-    const disasterType = await DisasterTypeService.findByDisasterTypeId(disasterTypeId);
-
-    if (disasterType == null) {
-        return ResponseUtil.sendApiResponse(res, 404, "Disaster Type is not found.");
-    }
-
-    const isSuccess = await DisasterTypeService.deactivate(disasterTypeId);
+    const isSuccess = await DisasterTypeService.updateName(disasterTypeId, name);
 
     if (isSuccess)
         return ResponseUtil.sendApiResponse(res, 200);
@@ -103,26 +57,18 @@ async function deactivate(req, res) {
 async function remove(req, res) {
     const { disasterTypeId } = req.params;
 
-    const disasterType = await DisasterTypeService.findByDisasterTypeId(disasterTypeId);
-
-    if (disasterType == null) {
-        return ResponseUtil.sendApiResponse(res, 404, "Disaster Type is not found.");
-    }
-
     const isSuccess = await DisasterTypeService.remove(disasterTypeId);
 
     if (isSuccess)
-        return ResponseUtil.sendApiResponse(res, 204);
+        return ResponseUtil.sendApiResponse(res, 200);
     else
         return ResponseUtil.sendApiResponse(res, 500, "Something went wrong.");
 }
 
 module.exports = {
     find,
-    findActive,
     findByDisasterTypeId,
     add,
-    activate,
-    deactivate,
+    updateName,
     remove
 };

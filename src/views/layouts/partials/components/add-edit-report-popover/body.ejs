@@ -51,6 +51,12 @@
                     <textarea id="<%= component.type %>DescriptionInput" class="plain" placeholder="<%= language('report.description.message') %>"></textarea>
                 </div>
             </div>
+            <% if (component.type === "edit") { %>
+                <div class="actions">
+                    <button id="archiveReportButton" class="critical plain"><%= language('general.archive') %></button>
+                    <button id="unarchiveReportButton"><%= language('general.unarchive') %></button>
+                </div>
+            <% } %>
         </div>
     </div>
 </div>

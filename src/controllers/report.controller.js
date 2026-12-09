@@ -21,9 +21,9 @@ async function add(req, res) {
  * Bertindak sebagai dispatcher /api/report
  * @type {import("express").RequestHandler} 
  * */
-async function findAllByDistrictId(req, res) {
-    const { districtId, status } = req.query;
-    const reports = await ReportService.findAllByDistrictId(districtId);
+async function find(req, res) {
+    const { districtId, query, status, disasterTypeId } = req.query;
+    const reports = await ReportService.findAllByDistrictIdAndQueryOrStatusOrDisasterTypeId(districtId, query, status, disasterTypeId);
     return ResponseUtil.sendApiResponse(res, 200, null, { reports });
 }
 
@@ -52,12 +52,22 @@ async function getPicture(req, res) {
 }
 
 /** @type {import("express").RequestHandler} */
-async function updateIsArchived(req, res) {
+async function archive(req, res) {
     const reportId = req.params.reportId;
-    const isSuccess = await ReportService.updateIsArchived(reportId, isArchived);
+    const isSuccess = await ReportService.updateIsArchived(reportId, true);
 
     if (isSuccess)
-        return ResponseUtil.sendApiResponse(res, 200, "Report updated");
+        return ResponseUtil.sendApiResponse(res, 200);
+    else
+        return ResponseUtil.sendApiResponse(res, 500, "Something went wrong");
+}
+/** @type {import("express").RequestHandler} */
+async function unarchive(req, res) {
+    const reportId = req.params.reportId;
+    const isSuccess = await ReportService.updateIsArchived(reportId, false);
+
+    if (isSuccess)
+        return ResponseUtil.sendApiResponse(res, 200);
     else
         return ResponseUtil.sendApiResponse(res, 500, "Something went wrong");
 }
@@ -94,7 +104,8 @@ async function remove(req, res) {
 module.exports = {
     add,
     getPicture,
-    findAllByDistrictId, findByReportId, 
-    updateIsArchived, updateInfo,
+    find, findByReportId, 
+    archive, unarchive, 
+    updateInfo,
     remove
 };

@@ -11,7 +11,7 @@
         background: var(--gray-7);
         box-shadow: inset -10px 0 5px -10px var(--border-sidebar);
     }
-    .root .main > #secondaryActivity .header > .buttons > .back {
+    .root .main > #secondaryActivity section:first-child .header > .buttons > .back {
         visibility: hidden;
     }
 }

@@ -13,8 +13,14 @@ const DisasterTypeService = require("../services/disasterType.service");
  * @type {import("express").RequestHandler}
  */
 async function checkDistrictAccess(req, res, next) {
+    const { reportId } = req.params;
     const accountId = req.session.accountId;
-    const districtId = req.query.districtId ?? req.body.districtId;
+    let districtId;
+    
+    if (reportId)
+        districtId = await ReportService.getDistrictId(reportId);
+    else 
+        districtId = req.query.districtId ?? req.body.districtId;
 
     const account = await AccountService.findByAccountId(accountId);
 
@@ -107,9 +113,21 @@ async function checkExistence(req, res, next) {
     return next();
 }
 
+/** 
+ * Make sure given City ID and District ID exist
+ * @type {import("express").RequestHandler} 
+ */
+async function assignReportInfo(req, res, next) {
+    const { reportId } = req.params;
+    const report = await ReportService.findByReportId(reportId);
+    res.locals.report = report;
+    return next();
+}
+
 module.exports = {
     checkDistrictAccess,
     checkRequiredFields,
     checkValidity,
-    checkExistence
+    checkExistence,
+    assignReportInfo
 };

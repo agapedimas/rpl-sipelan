@@ -25,19 +25,27 @@ async function initialize() {
     require("./routes/language.http.route");
     require("./routes/authentication.route");
     require("./routes/dashboard.route");
-    require("./routes/account.route");
+    require("./routes/account.api.route");
+    require("./routes/account.page.route");
+    
     require("./routes/province.route");
     require("./routes/city.route");
     require("./routes/district.route");
     require("./routes/domicile.route");
-    require("./routes/disasterType.route");
-    require("./routes/report.route");
+    require("./routes/disasterType.api.route");
+    require("./routes/disasterType.page.route");
+    
+    require("./routes/report.api.route");
     require("./routes/report.page.route");
+    
     require("./routes/verification.route");
     require("./routes/log.route");
-    require("./routes/logCategory.route");
-    require("./routes/submission.route");
+    require("./routes/logCategory.api.route");
+    require("./routes/logCategory.page.route");
+    
+    require("./routes/submission.api.route");
     require("./routes/submission.page.route");
+    
     require("./routes/static.http.route");
 
 	const appPort = Configurations.get("app").port;

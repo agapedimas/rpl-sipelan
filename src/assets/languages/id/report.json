@@ -42,6 +42,19 @@
     },
     "edit_dialog": {
         "title": "Edit Laporan Resmi"
+    },
+    "unarchive_dialog": {
+        "title": "Keluarkan Laporan Resmi dari Arsipkan",
+        "confirmation": {
+            "title": "Apakah Anda yakin ingin mengeluarkan laporan resmi dari arsip?",
+            "description": "Setelahnya, warga dan relawan dapat kembali mengakses laporan resmi ini."
+        }
+    },
+    "archive_dialog": {
+        "title": "Arsipkan Laporan Resmi",
+        "confirmation": {
+            "title": "Apakah Anda yakin ingin mengarsipkan laporan resmi ini?",
+            "description": "Warga dan relawan tidak dapat mengakses laporan resmi ini lagi sampai dikeluarkan kembali dari arsip."
+        }
     }
-
 }

@@ -75,6 +75,13 @@
             </div>
         </div>
     </section>
+    <% if (component.role === "citizen") { %> 
+        <div class="actions">
+            <button id="archiveSubmissionButton" class="critical plain"><%= language('general.archive') %></button>
+            <button id="unarchiveSubmissionButton"><%= language('general.unarchive') %></button>
+            <button id="cancelSubmissionButton" class="critical plain"><%= language('general.cancel') %></button>
+        </div>
+    <% } %>
 </div>
 <%- include('./script.ejs', { component }) %>
 <% if (component.role === "citizen") { %> 
@@ -100,3 +107,6 @@
         }) 
     %>
 <% } %>
+<%- 
+    include('/layouts/partials/components/view-picture-popover/body') 
+%>

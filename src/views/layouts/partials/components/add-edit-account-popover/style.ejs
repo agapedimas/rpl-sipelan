@@ -3,5 +3,21 @@
     #editAccountPopover {
         width: 500px;
         --input-label-width: 8em;
+
+        .actions {
+            display: grid;
+            grid-auto-flow: column;
+            grid-auto-columns: 1fr;
+            gap: 7px;
+
+            button {
+                padding: 0.75em 1.25em;
+                border-radius: 12px;
+
+                .icon {
+                    font-size: 1.1em;
+                }
+            }
+        }
     }
 </style>
