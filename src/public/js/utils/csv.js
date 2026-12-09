@@ -20,13 +20,13 @@ function parseCsv(content) {
             value = "";
         }
         else if ((character === "\n" || character === "\r") && !isQuoted) {
-            if (character === "\r" && nextCharacter === "\n") i++;
+            if (character === "\r" && nextCharacter === "\n") 
+                i++;
 
             row.push(value.trim());
 
-            if (row.some(value => value !== "")) {
+            if (row.some(value => value !== ""))
                 rows.push(row);
-            }
 
             row = [];
             value = "";
@@ -38,13 +38,43 @@ function parseCsv(content) {
 
     row.push(value.trim());
 
-    if (row.some(value => value !== "")) {
+    if (row.some(value => value !== ""))
         rows.push(row);
-    }
 
-    if (isQuoted) {
+    if (isQuoted)
         throw new Error("Invalid CSV: Unclosed quoted value.");
+
+    return csvRowsToObjectArray(rows);
+}
+
+function csvRowsToObjectArray(rows) {
+    if (Array.isArray(rows) == false)
+        throw new Error("Rows should be an array.");
+
+    if (rows.length < 2)
+        throw new Error("CSV file contains zero data.");
+
+    const firstRow = rows.shift();
+    const headers = [];
+    const objectArray = [];
+
+    for (let headerName of firstRow) {
+        headerName = headerName.trim();
+        headerName = headerName.toLowerCase();
+        headers.push(headerName);
     }
 
-    return rows;
+    for (const row of rows) {
+        const object = {};
+
+        for (let i = 0; i < headers.length; i++) {
+            const header = headers[i];
+            const value = row[i];
+            object[header] = value;
+        }
+
+        objectArray.push(object);
+    }
+
+    return objectArray;
 }

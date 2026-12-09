@@ -28,6 +28,7 @@
     "preview": "Pratinjau",
     "view": "Lihat",
     "all": "Semua",
+    "close": "Tutup",
 
     "errors": {
         "page_not_found": {

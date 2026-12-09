@@ -1,0 +1,31 @@
+<style>
+    #bulkImportAccountPopover {
+        --input-label-width: 5em;
+
+        #bulkImportAccountList {
+            .text-group {
+                display: grid;
+                margin: 0.5em 0;
+
+                .nik, .phone {
+                    color: var(--foreground-description);
+                }
+
+                .error {
+                    margin-top: 0.5em;
+                    color: var(--border-warning);
+                }
+            }
+
+            .status {
+                font-size: 1.25em;
+            }
+            .status.success {
+                color: var(--border-ok);
+            }
+            .status.failed {
+                color: var(--border-warning);
+            }
+        }
+    }
+</style>

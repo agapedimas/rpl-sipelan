@@ -1,0 +1,32 @@
+<%- include('./style') %>
+
+<div class="popover" id="bulkImportAccountPopover">
+    <div class="activity">
+        <div class="header cascaded">
+            <span class="title"><%= language('account.bulk_import.title') %></span>
+            <div class="buttons">
+                <button id="cancelBulkImportAccountButton"><%= language('general.cancel') %></button>
+                <button id="closeBulkImportAccountButton" class="hidden"><%= language('general.close') %></button>
+                <button id="submitBulkImportAccountButton">
+                    <div class="progressring"></div>
+                    <span><%= language('general.submit') %></span>
+                </button>
+            </div>
+        </div>
+        <div class="content">
+            <div class="list form">
+                <% if (!component.isFilteredByDistrict) { %>
+                    <div id="bulkImportSelectDomicileButton" class="stack clickable">
+                        <span><%= language('domicile.title') %></span>
+                        <span id="bulkImportDomicileText"></span>
+                        <span class="icon">&#xef59;</span>
+                    </div>
+                <% } %>
+            </div>
+            <div class="list" id="bulkImportAccountList"></div>
+        </div>
+    </div>
+</div>
+
+<%- include('./script') %>
+<%- include('../select-domicile-popover/body') %>

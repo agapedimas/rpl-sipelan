@@ -34,7 +34,7 @@
                     </div>
                 <% } %>
             </div>
-            <% if (component.type === "add" && component.role === "volunteer") { %>
+            <% if (component.type === "add") { %>
                 <div class="actions">
                     <button id="<%= component.type %>AccountBulkImportButton">
                         <span class="icon">&#xf823;</span>
@@ -48,3 +48,4 @@
 
 <%- include('./script') %>
 <%- include('../select-domicile-popover/body') %>
+<%- include('../bulk-import-account-popover/body', { component }) %>

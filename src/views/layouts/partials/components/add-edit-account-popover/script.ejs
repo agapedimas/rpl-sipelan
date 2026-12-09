@@ -60,23 +60,9 @@
         })
     }
 
-    addAccountBulkImportButton.onclick = function() {
-        const fileInput = document.createElement("input");
-        fileInput.classList.add("hidden");
-        fileInput.type = "file";
-        fileInput.accept = ".csv";
-        fileInput.onchange = async function() {
-            const files = Array.from(this.files);
-
-            if (files.length == 0)
-                return;
-
-            await importAccountsFromCsv(files[0]);
-            addEditAccountCallback();
-            fileInput.remove();
-        }
-        this.parentNode.append(fileInput);
-        fileInput.click();
+    addAccountBulkImportButton.onclick = async function() {
+        await bulkImportAccountAsync();
+        addEditAccountCallback();
     }
 
     async function submitAddAccount() {
@@ -206,70 +192,6 @@
         })
     }
     
-    async function importAccountsFromCsv(file) {
-        if (!(file instanceof File)) {
-            throw new Error("Invalid CSV file.");
-        }
-
-        const content = await file.text();
-        const rows = parseCsv(content);
-
-        if (rows.length < 2) {
-            throw new Error("CSV file contains no account data.");
-        }
-
-        const headers = rows.shift().map((header, index) => {
-            return index === 0
-                ? header.replace(/^\uFEFF/, "").toLowerCase()
-                : header.toLowerCase();
-        });
-
-        const requiredHeaders = ["name", "phone", "nik"];
-
-        for (const header of requiredHeaders) {
-            if (!headers.includes(header)) {
-                throw new Error(`Missing required CSV column: ${header}`);
-            }
-        }
-
-        const nameIndex = headers.indexOf("name");
-        const phoneIndex = headers.indexOf("phone");
-        const nikIndex = headers.indexOf("nik");
-
-        let successCount = 0;
-        let failedCount = 0;
-
-        for (let i = 0; i < rows.length; i++) {
-            const row = rows[i];
-
-            const name = row[nameIndex] ?? "";
-            const phone = row[phoneIndex] ?? "";
-            const nik = row[nikIndex] ?? "";
-
-            if (!name || !phone) {
-                failedCount++;
-                continue;
-            }
-
-            // Preserve additional fields, such as domicile.
-            for (const [key, value] of addEditAccountFormData.entries()) {
-                if (!["name", "phone", "nik"].includes(key)) {
-                    addEditAccountFormData.set(key, value);
-                }
-            }
-
-            addEditAccountFormData.set("name", name);
-            addEditAccountFormData.set("phone", Formatter.PhoneNumber(phone));
-            addEditAccountFormData.set("nik", nik);
-
-            const isSuccess = await submitAddAccount();
-            if (isSuccess == false)
-                return false;
-        }
-
-        return true;
-    }
-
     if (component.type === "add") {
         window.addAccountAsync = addAccountAsync;
     }
