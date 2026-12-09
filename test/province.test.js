@@ -3,7 +3,7 @@ const {
     assert,
     getRequest,
     postRequest,
-    putRequest,
+    patchRequest,
     deleteRequest
 } = require("./main.test");
 
@@ -118,7 +118,7 @@ test("Province API", async function(t) {
 
     // Menguji apakah perubahan Province memerlukan akses Admin.
     await t.test("PUT province requires Admin access", async function() {
-        const response = await putRequest("/api/province/1", {
+        const response = await patchRequest("/api/province/1", {
             body: {
                 provinceId: 1,
                 name: "Provinsi Tanpa Hak"
@@ -150,7 +150,7 @@ test("Province API", async function(t) {
 
         // Menguji apakah Citizen dilarang mengubah Province.
         await t.test("Citizen cannot update a province", async function() {
-            const response = await putRequest("/api/province/1", {
+            const response = await patchRequest("/api/province/1", {
                 ...citizenOptions,
                 body: {
                     provinceId: 1,
@@ -290,7 +290,7 @@ test("Province API", async function(t) {
                 return t.skip("Test tambah Province belum berhasil.");
             }
 
-            const response = await putRequest(
+            const response = await patchRequest(
                 `/api/province/${createdProvinceId}`,
                 {
                     ...adminOptions,

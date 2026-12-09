@@ -6,7 +6,6 @@ const {
     assert,
     getRequest,
     postRequest,
-    putRequest,
     patchRequest,
     deleteRequest
 } = require("./main.test");
@@ -44,7 +43,7 @@ test("Submission API", async function(t) {
     const updatedDescription = `Laporan testing diperbarui ${Date.now()}`;
 
     await t.test("GET own submissions requires Citizen access", async function() {
-        const response = await getRequest("/api/submission");
+        const response = await getRequest("/api/submission/my");
         assert.equal(response.status, 403);
     });
 
@@ -61,14 +60,14 @@ test("Submission API", async function(t) {
     });
 
     await t.test("GET district submissions requires Officer or Volunteer access", async function() {
-        const response = await getRequest("/api/submission/district/1");
+        const response = await getRequest("/api/submission/?districtId=1");
         assert.equal(response.status, 403);
     });
 
     if (citizenOptions != null) {
         await t.test("Citizen cannot access the staff district submission list", async function() {
             const response = await getRequest(
-                "/api/submission/district/1",
+                "/api/submission/?districtId=1",
                 citizenOptions
             );
 
@@ -84,7 +83,7 @@ test("Submission API", async function(t) {
     if (adminOptions != null) {
         await t.test("Admin cannot access Citizen submission list", async function() {
             const response = await getRequest(
-                "/api/submission",
+                "/api/submission/my",
                 adminOptions
             );
 
@@ -188,6 +187,7 @@ test("Submission API", async function(t) {
     if (citizenOptions == null) {
         const skippedTests = [
             "Citizen can create a submission",
+            "Citizen can create a submission with supporting picture",
             "Citizen can view their submission list and detail",
             "Citizen cannot create submission with missing fields",
             "Citizen cannot create submission with invalid fields",
@@ -248,7 +248,6 @@ test("Submission API", async function(t) {
                 String(selectedDisasterTypeId)
             );
             assert.equal(detail.data.submission.isArchived, false);
-            assert.equal(detail.data.submission.picture, null);
         });
 
         await t.test("Citizen can view their submission list and detail", async function(t) {
@@ -257,7 +256,7 @@ test("Submission API", async function(t) {
             }
 
             const listResponse = await getRequest(
-                "/api/submission",
+                "/api/submission/my",
                 citizenOptions
             );
 
@@ -444,7 +443,7 @@ test("Submission API", async function(t) {
 
                 if (createdSubmissionId != null) {
                     updateAttempted = true;
-                    const updateResponse = await putRequest(
+                    const updateResponse = await patchRequest(
                         `/api/submission/${createdSubmissionId}`,
                         {
                             ...citizenOptions,
@@ -458,7 +457,7 @@ test("Submission API", async function(t) {
                 // recover referensi Submission jika implementasi secara tidak sengaja
                 // dapat tipe nonaktif, biat cleanup tipe uji tetep mungkin 
                 if (updateAttempted && createdSubmissionId != null) {
-                    await putRequest(
+                    await patchRequest(
                         `/api/submission/${createdSubmissionId}`,
                         {
                             ...citizenOptions,
@@ -552,7 +551,7 @@ test("Submission API", async function(t) {
                 return t.skip("Test tambah belum berhasil.");
             }
 
-            const response = await putRequest(
+            const response = await patchRequest(
                 `/api/submission/${createdSubmissionId}`,
                 {
                     ...citizenOptions,
@@ -568,7 +567,7 @@ test("Submission API", async function(t) {
                 return t.skip("Test tambah belum berhasil.");
             }
 
-            const response = await putRequest(
+            const response = await patchRequest(
                 `/api/submission/${createdSubmissionId}`,
                 {
                     ...citizenOptions,
@@ -584,7 +583,7 @@ test("Submission API", async function(t) {
                 return t.skip("Test tambah belum berhasil.");
             }
 
-            const response = await putRequest(
+            const response = await patchRequest(
                 `/api/submission/${createdSubmissionId}`,
                 {
                     ...citizenOptions,
@@ -600,7 +599,7 @@ test("Submission API", async function(t) {
                 return t.skip("Test tambah belum berhasil.");
             }
 
-            const response = await putRequest(
+            const response = await patchRequest(
                 `/api/submission/${createdSubmissionId}`,
                 {
                     ...citizenOptions,
@@ -616,7 +615,7 @@ test("Submission API", async function(t) {
                 return t.skip("Test tambah belum berhasil.");
             }
 
-            const response = await putRequest(
+            const response = await patchRequest(
                 `/api/submission/${createdSubmissionId}`,
                 {
                     ...citizenOptions,
@@ -628,7 +627,7 @@ test("Submission API", async function(t) {
         });
 
         await t.test("Citizen cannot update an unknown submission", async function() {
-            const response = await putRequest(
+            const response = await patchRequest(
                 `/api/submission/${NON_EXISTENT_ID}`,
                 {
                     ...citizenOptions,
@@ -644,7 +643,7 @@ test("Submission API", async function(t) {
                 return t.skip("Test tambah belum berhasil.");
             }
 
-            const response = await putRequest(
+            const response = await patchRequest(
                 `/api/submission/${createdSubmissionId}`,
                 {
                     ...citizenOptions,
@@ -695,7 +694,7 @@ test("Submission API", async function(t) {
                 return t.skip("Submission belum berhasil dibatalkan.");
             }
 
-            const updateResponse = await putRequest(
+            const updateResponse = await patchRequest(
                 `/api/submission/${createdSubmissionId}`,
                 {
                     ...citizenOptions,
