@@ -14,15 +14,15 @@
             </div>
         </div>
         <div class="content">
-            <div class="list form">
-                <% if (!component.isFilteredByDistrict) { %>
+            <% if (!component.isFilteredByDistrict) { %>
+                <div class="list form">
                     <div id="bulkImportSelectDomicileButton" class="stack clickable">
                         <span><%= language('domicile.title') %></span>
                         <span id="bulkImportDomicileText"></span>
                         <span class="icon">&#xef59;</span>
                     </div>
-                <% } %>
-            </div>
+                </div>
+            <% } %>
             <div class="list" id="bulkImportAccountList"></div>
         </div>
     </div>

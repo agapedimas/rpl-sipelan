@@ -28,7 +28,7 @@
     );
 
     closeBulkImportAccountButton.onclick = function() {
-        cancelBulkImportAccountButton.click();
+        bulkImportAccountCallback();
     }
 
     submitBulkImportAccountButton.onaction = function() {
@@ -51,8 +51,8 @@
                     account.status = "success";
                 }
                 catch (error) {
-                    account.status = "failed";
                     account.error = error;
+                    account.status = "failed";
                     isError = true;
                 }
             }
@@ -84,7 +84,8 @@
             return null;
         }
         else {
-            throw new Error(responseBody.message, { cause: { details: submitRequest.status } });
+            const message = responseBody?.message;
+            throw message || "Something went wrong (" + submitRequest.status + ")";
         }
     }
 
@@ -132,38 +133,32 @@
         nikElement.classList.add("nik");
         nikElement.innerText = Formatter.Nik(itemData.nik);
 
-        const errorElement = document.createElement("span");
-        errorElement.classList.add("error");
-        
-        itemData.error = "";
-        addObjectBinding(itemData, "error", function(newValue) {
-            errorElement.innerText = newValue;
-        });
-
         const textGroupElement = document.createElement("div");
         textGroupElement.classList.add("text-group");
-        textGroupElement.append(nameElement, phoneElement, nikElement, errorElement);
+        textGroupElement.append(nameElement, phoneElement, nikElement);
 
-        const statusElement = document.createElement("span");
-        statusElement.classList.add("icon", "status");
+        const statusElement = document.createElement("div");
+        statusElement.classList.add("status");
 
         itemData.status = "waiting";
         addObjectBinding(itemData, "status", function(newValue) {
+            const iconElement = document.createElement("span");
+            iconElement.classList.add("icon");
+            
+            const labelElement = document.createElement("span");
+            
             if (newValue === "success") {
-                statusElement.classList.remove("failed");
-                statusElement.classList.add("success");
-                statusElement.innerText = "\uef1c";
+                iconElement.innerText = "\uef1c";
+                labelElement.innerText = "<%= language('general.success') %>";
             }
             else if (newValue === "failed") {
-                statusElement.classList.add("failed");
-                statusElement.classList.remove("success");
-                statusElement.innerText = "\ufe60";
+                iconElement.innerText = "\ufe60";
+                labelElement.innerText = itemData.error;
             }
-            else {
-                statusElement.classList.remove("failed");
-                statusElement.classList.remove("success");
-                statusElement.innerText = "";
-            }
+            
+            statusElement.classList.add(itemData.status);
+            statusElement.append(iconElement);
+            statusElement.append(labelElement);
         });
 
         const itemContainer = document.createElement("div");

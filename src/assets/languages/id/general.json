@@ -29,6 +29,8 @@
     "view": "Lihat",
     "all": "Semua",
     "close": "Tutup",
+    "success": "Berhasil",
+    "failed": "Gagal",
 
     "errors": {
         "page_not_found": {
