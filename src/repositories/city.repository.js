@@ -48,6 +48,21 @@ async function findByCityId(cityId) {
 }
 
 /**
+ * @param { typeof City.prototype.name } cityName
+ * @param { typeof City.prototype.provinceId } provinceId
+ * @returns { Promise<City?> }
+ */
+async function findByCityNameAndProvinceId(cityName, provinceId) {
+    const queryResult = 
+        await Database.doQuery(
+            "SELECT * FROM City WHERE name = ? AND provinceId = ? LIMIT 1", 
+            [cityName, provinceId]
+        );
+    const dataResults = SqlUtil.convertRowToClass(queryResult.rows, City);
+    return dataResults?.at(0) || null;
+}
+
+/**
  * @param { typeof City.prototype.phone } name
  * @param { typeof Province.prototype.id } provinceId
  * @returns { Promise<typeof City.prototype.id> } City id
@@ -101,7 +116,7 @@ async function remove(cityId) {
 }
 
 module.exports = {
-    findAllByQueryAndProvinceId, findAllByProvinceId, findByCityId,
+    findAllByQueryAndProvinceId, findAllByProvinceId, findByCityId, findByCityNameAndProvinceId,
     add, 
     updateInfo,
     remove

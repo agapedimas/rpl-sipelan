@@ -34,6 +34,21 @@ async function findByDistrictId(districtId) {
 }
 
 /**
+ * @param { typeof District.prototype.name } districtName
+ * @param { typeof District.prototype.cityId } cityId
+ * @returns { Promise<District?> }
+ */
+async function findByDistrictNameAndCityId(districtName, cityId) {
+    const queryResult = 
+        await Database.doQuery(
+            "SELECT * FROM District WHERE name = ? AND cityId = ? LIMIT 1", 
+            [districtName, cityId]
+        );
+    const dataResults = SqlUtil.convertRowToClass(queryResult.rows, District);
+    return dataResults?.at(0) || null;
+}
+
+/**
  * @param { typeof District.prototype.postalCode } postalCode
  * @returns { Promise<District?> }
  */
@@ -118,7 +133,7 @@ async function remove(districtId) {
 }
 
 module.exports = {
-    findAllByQueryAndCityId, findAllByCityId, findByDistrictId, findByPostalCode,
+    findAllByQueryAndCityId, findAllByCityId, findByDistrictId, findByDistrictNameAndCityId, findByPostalCode,
     add, 
     updateInfo,
     remove

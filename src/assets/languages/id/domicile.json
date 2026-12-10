@@ -140,5 +140,9 @@
     },
     "active_citizens_count": {
         "title": "Total Warga"
+    },
+
+    "bulk_import": {
+        "title": "Impor domisili sekaligus..."
     }
 }

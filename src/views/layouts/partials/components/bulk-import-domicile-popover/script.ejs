@@ -1,0 +1,249 @@
+<script type="module">
+    let bulkImportDomicileCallback = null;
+    
+    const bulkImportDomicilePopover = document.getElementById("bulkImportDomicilePopover");
+    const bulkImportDomicileList = document.getElementById("bulkImportDomicileList");
+    const submitBulkImportDomicileButton = document.getElementById("submitBulkImportDomicileButton");
+    const cancelBulkImportDomicileButton = document.getElementById("cancelBulkImportDomicileButton");
+    const closeBulkImportDomicileButton = document.getElementById("closeBulkImportDomicileButton");
+
+    let selectedDomiciles = [];
+
+    const bulkImportDomicileForm = new PopOverForm(
+        [],
+        submitBulkImportDomicileButton,
+        cancelBulkImportDomicileButton,
+        bulkImportDomicilePopover
+    );
+
+    closeBulkImportDomicileButton.onclick = function() {
+        bulkImportDomicileCallback();
+    }
+
+    submitBulkImportDomicileButton.onaction = function() {
+        return new Promise(async function(resolve) {
+            let isError = false;
+
+            for (const province of selectedDomiciles) {
+                let provinceId = null;
+                try {
+                    const formData = new FormData();
+                    formData.set("name", province.name);
+                    provinceId = await submitAddProvince(formData);
+                    province.status = "success";
+                }
+                catch (error) {
+                    province.error = error;
+                    province.status = "failed";
+                    isError = true;
+                    // Don't add cities if new province cannot be added
+                    continue;
+                }
+
+                for (const city of province.cities) {
+                    let cityId = null;
+                    try {
+                        const formData = new FormData();
+                        formData.set("name", city.name);
+                        formData.set("provinceId", provinceId);
+                        cityId = await submitAddCity(formData);
+                        city.status = "success";
+                    }
+                    catch (error) {
+                        city.error = error;
+                        city.status = "failed";
+                        isError = true;
+                        // Don't add districts if new city cannot be added
+                        continue;
+                    }
+
+                    for (const district of city.districts) {
+                        try {
+                            const formData = new FormData();
+                            formData.set("name", district.name);
+                            formData.set("postalCode", district.postalCode);
+                            formData.set("cityId", cityId);
+                            await submitAddDistrict(formData);
+                            district.status = "success";
+                        }
+                        catch (error) {
+                            district.error = error;
+                            district.status = "failed";
+                            isError = true;
+                        }
+                    }
+                }
+            }
+            
+            if (isError === true) {
+                submitBulkImportDomicileButton.classList.add("hidden");
+                closeBulkImportDomicileButton.classList.remove("hidden");
+                return resolve(false);
+            }
+            else {
+                bulkImportDomicileCallback();
+                return resolve(true);
+            }
+        })
+    }
+    
+    async function submitAddProvince(formData) {
+        let path = "/api/province/bulk";
+        const submitRequest = 
+            await fetch(path, {
+                method: "POST",
+                body: formData
+            });
+
+        const responseBody = await submitRequest.json();
+        const data = responseBody?.data;
+
+        if (submitRequest.ok) {
+            return data.provinceId;
+        }
+        else {
+            const message = responseBody?.message;
+            throw message || "Something went wrong (" + submitRequest.status + ")";
+        }
+    }
+    async function submitAddCity(formData) {
+        let path = "/api/city/bulk";
+        const submitRequest = 
+            await fetch(path, {
+                method: "POST",
+                body: formData
+            });
+
+        const responseBody = await submitRequest.json();
+        const data = responseBody?.data;
+
+        if (submitRequest.ok) {
+            return data.cityId;
+        }
+        else {
+            const message = responseBody?.message;
+            throw message || "Something went wrong (" + submitRequest.status + ")";
+        }
+    }
+    async function submitAddDistrict(formData) {
+        let path = "/api/district/";
+        const submitRequest = 
+            await fetch(path, {
+                method: "POST",
+                body: formData
+            });
+
+        const responseBody = await submitRequest.json();
+        const data = responseBody?.data;
+
+        if (submitRequest.ok) {
+            return null;
+        }
+        else {
+            const message = responseBody?.message;
+            throw message || "Something went wrong (" + submitRequest.status + ")";
+        }
+    }
+
+    async function bulkImportDomicileAsync(element) {
+        return new Promise(async function(resolve) {
+            bulkImportDomicileCallback = function() {
+                resolve();
+                bulkImportDomicilePopover.close();
+            }
+            // Ask user to pick csv file
+            const file = await pickSingleFileAsync(".csv");
+            // Parse from selected file
+            selectedDomiciles = parseCsv(await file.text());
+            selectedDomiciles = groupByRecursive(
+                selectedDomiciles, 
+                [
+                    { key: "province", childrenKey: "cities" },
+                    { key: "city", childrenKey: "districts" },
+                    { key: "district", valueKeys: ["postalCode"] }
+                ]
+            )
+            // Give preview
+            resetAndAppendItems(bulkImportDomicileList, selectedDomiciles, "province");
+            submitBulkImportDomicileButton.classList.remove("hidden");
+            closeBulkImportDomicileButton.classList.add("hidden");
+            bulkImportDomicilePopover.open(element);
+        })
+    }
+
+    function resetAndAppendItems(listElement, itemsData, type) {
+        // Reset items
+        if (listElement.clearItems)
+            listElement.clearItems();
+        else 
+            listElement.innerHTML = "";
+
+        // Append items
+        for (const itemData of itemsData || []) {
+            const itemElement = renderItem(itemData, type);
+            listElement.append(itemElement);
+        }
+    }
+
+    function renderItem(itemData, type) {
+        const statusElement = document.createElement("div");
+        statusElement.classList.add("status");
+
+        itemData.status = "waiting";
+        addObjectBinding(itemData, "status", function(newValue) {
+            const iconElement = document.createElement("span");
+            iconElement.classList.add("icon");
+            
+            const labelElement = document.createElement("span");
+            
+            if (newValue === "success") {
+                iconElement.innerText = "\uef1c";
+                labelElement.innerText = "<%= language('general.success') %>";
+            }
+            else if (newValue === "failed") {
+                iconElement.innerText = "\ufe60";
+                labelElement.innerText = itemData.error;
+            }
+            
+            statusElement.classList.add(itemData.status);
+            statusElement.append(iconElement);
+            statusElement.append(labelElement);
+        });
+
+        const nameElement = document.createElement("span");
+        nameElement.classList.add("name");
+        nameElement.innerText = itemData.name;
+
+        const textGroupElement = document.createElement("div");
+        textGroupElement.classList.add("text-group");
+        textGroupElement.append(nameElement);
+
+        const itemContainer = document.createElement("div");
+        itemContainer.classList.add("stack");
+        itemContainer.append(textGroupElement, statusElement);
+
+        if (type === "district") {
+            const postalCodeElement = document.createElement("span");
+            postalCodeElement.classList.add("postal-code");
+            postalCodeElement.innerText = itemData.postalCode;
+            textGroupElement.append(postalCodeElement);
+        }
+        else {
+            const childrenList = document.createElement("div");
+            childrenList.classList.add("list");
+            
+            if (type == "province") {
+                resetAndAppendItems(childrenList, itemData.cities, "city");
+            }
+            else if (type == "city") {
+                resetAndAppendItems(childrenList, itemData.districts, "district");
+            }
+
+            itemContainer.append(childrenList);
+        }
+
+        return itemContainer;
+    }
+
+    window.bulkImportDomicileAsync = bulkImportDomicileAsync;
+</script>

@@ -74,6 +74,16 @@ async function findByCityId(cityId) {
 }
 
 /**
+ * @param { typeof City.prototype.name } cityName
+ * @param { typeof City.prototype.provinceId } provinceId
+ * @returns { Promise<City?> }
+*/
+async function findByCityNameAndProvinceId(cityName, provinceId) {
+    const city = await CityRepository.findByCityNameAndProvinceId(cityName, provinceId);
+    return city;
+}
+
+/**
  * @param { typeof City.prototype.id } cityId
  * @returns { Promise<boolean> }
  */
@@ -98,7 +108,7 @@ async function getProvince(cityId) {
 
 module.exports = {
     add, updateInfo, remove,
-    findAllByQueryAndProvinceId, findAllByProvinceId, findByCityId,
+    findAllByQueryAndProvinceId, findAllByProvinceId, findByCityId, findByCityNameAndProvinceId,
     getProvince,
     doesCityExist
 }

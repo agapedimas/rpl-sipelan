@@ -61,7 +61,7 @@
     }
 
     addAccountBulkImportButton.onclick = async function() {
-        await bulkImportAccountAsync();
+        await bulkImportAccountAsync(this);
         addEditAccountCallback();
     }
 

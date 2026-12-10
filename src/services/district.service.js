@@ -79,6 +79,16 @@ async function findByDistrictId(districtId) {
 }
 
 /**
+ * @param { typeof District.prototype.name } districtName 
+ * @param { typeof District.prototype.cityId } cityId
+ * @returns { Promise<District?> }
+ */
+async function findByDistrictNameAndCityId(districtName, cityId) {
+    const district = await DistrictRepository.findByDistrictNameAndCityId(districtName, cityId);
+    return district;
+}
+
+/**
  * @param { typeof District.prototype.postalCode } postalCode 
  * @returns { Promise<District?> }
  */
@@ -112,7 +122,7 @@ async function getCity(districtId) {
 
 module.exports = {
     add, updateInfo, remove,
-    findAllByQueryAndCityId, findAllByCityId, findByPostalCode, findByDistrictId,
+    findAllByQueryAndCityId, findAllByCityId, findByPostalCode, findByDistrictNameAndCityId, findByDistrictId,
     getCity,
     doesDistrictExist
 }

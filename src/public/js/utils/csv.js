@@ -60,7 +60,6 @@ function csvRowsToObjectArray(rows) {
 
     for (let headerName of firstRow) {
         headerName = headerName.trim();
-        headerName = headerName.toLowerCase();
         headers.push(headerName);
     }
 
@@ -77,4 +76,29 @@ function csvRowsToObjectArray(rows) {
     }
 
     return objectArray;
+}
+
+function groupByRecursive(items, levels) {
+    // Base case: at the leaf level, return the remaining items (or map them)
+    if (levels.length === 0) {
+        return items;
+    }
+
+    const [{ key, childrenKey, valueKeys }, ...remainingLevels] = levels;
+    const grouped = Object.groupBy(items, item => item[key]);
+
+    return Object.entries(grouped).map(([name, groupItems]) => {
+        const result = { name };
+
+        if (remainingLevels.length > 0) {
+            result[childrenKey] = groupByRecursive(groupItems, remainingLevels);
+        }
+        else {
+            for (const valueKey of valueKeys || []) {
+                result[valueKey] = groupItems[0][valueKey];
+            }
+        }
+
+        return result;
+    });
 }

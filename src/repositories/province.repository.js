@@ -44,6 +44,20 @@ async function findByProvinceId(provinceId) {
 }
 
 /**
+ * @param { typeof Province.prototype.name } provinceName
+ * @returns { Promise<Province?> }
+ */
+async function findByProvinceName(provinceName) {
+    const queryResult = 
+        await Database.doQuery(
+            "SELECT * FROM Province WHERE name = ? LIMIT 1", 
+            provinceName
+        );
+    const dataResults = SqlUtil.convertRowToClass(queryResult.rows, Province);
+    return dataResults?.at(0) || null;
+}
+
+/**
  * @param { typeof Province.prototype.phone } name
  * @returns { Promise<typeof Province.prototype.id> } Province id
  */
@@ -94,7 +108,7 @@ async function remove(provinceId) {
 }
 
 module.exports = {
-    findAll, findAllByQuery, findByProvinceId,
+    findAll, findAllByQuery, findByProvinceId, findByProvinceName,
     add, 
     updateInfo,
     remove

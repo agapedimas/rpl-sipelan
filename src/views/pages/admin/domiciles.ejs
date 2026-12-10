@@ -6,7 +6,7 @@
 <section id="provinceListSection">
     <div class="header">
         <div class="buttons">
-            <button></button>
+            <button id="bulkImportDomicileButton" class="icon">&#xeb9f;</button>
             <button id="addProvinceButton"><%= language('general.add') %></button>
         </div>
         <span class="title"><%= language('domicile.province.title') %></span>
@@ -98,6 +98,12 @@
         navigateToProvince();
     });
 
+    bulkImportDomicileButton.onclick = async function() {
+        await bulkImportDomicileAsync(this);
+        provinceList.refreshList();
+        navigateToProvince();
+    }
+
     function navigateToProvince() {
         mainActivity.navigateTo(0);
         addProvinceButton.onclick = async function() {
@@ -126,3 +132,5 @@
         }
     }
 </script>
+
+<%- include('/layouts/partials/components/bulk-import-domicile-popover/body') %>
