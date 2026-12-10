@@ -11,10 +11,11 @@ Routes.getMapping("/api/report",
 );
 Routes.getMapping("/api/report/:reportId",
     MainMiddleware.accessAsCitizenOrVolunteerOrOfficer,
+    ReportMiddleware.checkExistence,
     ReportController.findByReportId
 );
 Routes.getMapping("/api/report/:reportId/submission",
-    MainMiddleware.accessAsCitizenOrVolunteerOrOfficer,
+    ReportMiddleware.checkExistence,
     SubmissionController.findAllByReportId
 );
 
@@ -54,11 +55,12 @@ Routes.patchMapping("/api/report/:reportId",
 Routes.deleteMapping("/api/report/:reportId",
     MainMiddleware.accessAsOfficer,
     ReportMiddleware.checkDistrictAccess,
+    ReportMiddleware.checkExistence,
     ReportController.remove
 );
 
 // Manage Report picture
 Routes.getMapping("/api/report/:reportId/picture",
-    MainMiddleware.accessAsCitizenOrVolunteerOrOfficer,
+    ReportMiddleware.checkExistence,
     ReportController.getPicture
 );

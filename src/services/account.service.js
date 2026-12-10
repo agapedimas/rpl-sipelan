@@ -141,7 +141,7 @@ async function doesRoleExist(role) {
 
 /**
  * @param { typeof Account.prototype.id } accountId 
- * @returns { Promise<typeof Account.prototype.role> }
+ * @returns { Promise<typeof Account.prototype.role?> }
  */
 async function getRole(accountId) {
     if (accountId == null)

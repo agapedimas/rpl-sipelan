@@ -36,6 +36,17 @@
         }
     },
 
+    "add_to_report": {
+        "title": "Tambahkan ke Laporan Resmi"
+    },
+    "remove_from_report": {
+        "title": "Hapus dari Laporan Resmi",
+        "confirmation": {
+            "title": "Apakah Anda yakin ingin menghapus submisi laporan ini dari laporan resmi?",
+            "description": "Submisi laporan tidak akan lagi ditampilkan ke laporan resmi dan tidak dihapus."
+        }
+    },
+
     "new_button": {
         "title": "Buat Submisi Baru"
     },
@@ -49,15 +60,15 @@
     "unarchive_dialog": {
         "title": "Keluarkan Submisi Laporan dari Arsipkan",
         "confirmation": {
-            "title": "Apakah Anda yakin ingin mengeluarkan laporan resmi dari arsip?",
-            "description": "Setelahnya, warga dan relawan dapat kembali melihat submisi laporan ini."
+            "title": "Apakah Anda yakin ingin mengeluarkan submisi laporan dari arsip?",
+            "description": "Setelahnya, warga lain dapat kembali melihat submisi laporan ini."
         }
     },
     "archive_dialog": {
         "title": "Arsipkan Submisi Laporan",
         "confirmation": {
             "title": "Apakah Anda yakin ingin mengarsipkan submisi laporan ini?",
-            "description": "Warga dan relawan tidak dapat melihat submisi laporan ini lagi sampai dikeluarkan kembali dari arsip."
+            "description": "Warga lain, kecuali petugas dan relawan, tidak dapat melihat submisi laporan ini lagi sampai dikeluarkan kembali dari arsip."
         }
     },
     "cancel_dialog": {

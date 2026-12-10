@@ -26,9 +26,10 @@ async function findAllByDistrictId(districtId){
  * @param { string? } query 
  * @param { typeof Report.prototype.status? } status 
  * @param { typeof Report.prototype.disasterTypeId? } disasterTypeId 
+ * @param { boolean } includesArchived 
  * @returns { Promise<Array<ReportListItem>> }
  */
-async function findAllByDistrictIdAndQueryOrStatusOrDisasterTypeId(districtId, query, status, disasterTypeId){
+async function findAllByDistrictIdAndQueryOrStatusOrDisasterTypeId(districtId, query, status, disasterTypeId, includesArchived = false){
     const queries = ["districtId = ?"]
     const values = [districtId];
 
@@ -44,6 +45,9 @@ async function findAllByDistrictIdAndQueryOrStatusOrDisasterTypeId(districtId, q
     if (disasterTypeId) {
         queries.push("disasterTypeId = ?");
         values.push(disasterTypeId);
+    }
+    if (includesArchived !== true) {
+        queries.push("isArchived = FALSE");
     }
 
     const queryResult = 
@@ -135,14 +139,15 @@ async function getDistrictId(reportId) {
  * @param { typeof Report.prototype.description } description 
  * @param { typeof Report.prototype.time } time 
  * @param { typeof Report.prototype.disasterTypeId } disasterTypeId
+ * @param { typeof Report.prototype.districtId } disadistrictIdsterTypeId
  * @returns { Promise<typeof Report.prototype.id> }
  */
-async function add(status, title, description, time, disasterTypeId) {
+async function add(status, title, description, time, disasterTypeId, districtId) {
     const queryResult = 
         await Database.doQuery(`
-            INSERT INTO Report(isArchived, status, title, description, time, disasterTypeId)
-            VALUES(FALSE, ?, ?, ?, ?, ?)
-            `, [status, title, description, time, disasterTypeId]);
+            INSERT INTO Report(isArchived, status, title, description, time, disasterTypeId, districtId)
+            VALUES(FALSE, ?, ?, ?, ?, ?, ?)
+            `, [status, title, description, time, disasterTypeId, districtId]);
     
     const reportId = queryResult.insertId;
     return reportId;
@@ -163,8 +168,7 @@ async function setSubmissionToBePartOfReport(reportId, submissionIds) {
             [reportId]
         );
 
-        if (submissionIds.length > 0) {
-
+        if (submissionIds?.length > 0) {
             const placeholders = submissionIds
                 .map(() => "(?, ?)")
                 .join(", ");

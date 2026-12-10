@@ -86,6 +86,15 @@ async function doesSubmissionExist(submissionId) {
  * @param { typeof Submission.prototype.id } submissionId
  * @returns { Promise<boolean> }
  */
+async function doesSubmissionExistOrNotArchived(submissionId) {
+    const submission = await SubmissionRepository.findBySubmissionId(submissionId);
+    return submission?.isArchived !== true;
+}
+
+/**
+ * @param { typeof Submission.prototype.id } submissionId
+ * @returns { Promise<boolean> }
+ */
 async function isSubmissionArchived(submissionId) {
     const submission = await SubmissionRepository.findBySubmissionId(submissionId);
     return submission.isArchived;
@@ -116,6 +125,35 @@ async function getCitizenId(submissionId) {
 async function getPicture(submissionId) {
     const picture = await SubmissionRepository.getPicture(submissionId);
     return picture;
+}
+
+/**
+ * @param { typeof Submission.prototype.id } submissionId
+ * @param { typeof Report.prototype.id } reportId
+ * @returns { Promise<boolean> }
+ */
+async function isSubmissionAlreadyAddedToReport(submissionId, reportId) {
+    const result = await SubmissionRepository.getSubmissionIdAndReportIdPair(submissionId, reportId);
+    return result != null;
+}
+
+/**
+ * @param { typeof Submission.prototype.id } submissionId
+ * @param { typeof Report.prototype.id } reportId
+ * @returns { Promise<boolean> }
+ */
+async function addSubmissionToReport(submissionId, reportId) {
+    const isSuccess = await SubmissionRepository.addSubmissionToReport(submissionId, reportId);
+    return isSuccess;
+}
+
+/**
+ * @param { typeof Submission.prototype.id } submissionId
+ * @returns { Promise<boolean> }
+ */
+async function removeSubmissionFromReport(submissionId) {
+    const isSuccess = await SubmissionRepository.removeSubmissionFromReport(submissionId);
+    return isSuccess;
 }
 
 /**
@@ -161,7 +199,7 @@ async function updateInfo(submissionId, description, districtId, disasterTypeId)
  * @returns { Promise<boolean> }
  */
 async function archive(submissionId) {
-    const isSuccess = await SubmissionRepository.updateArchivedState(submissionId, true);
+    const isSuccess = await SubmissionRepository.updateIsArchived(submissionId, true);
     return isSuccess;
 }
 
@@ -170,7 +208,7 @@ async function archive(submissionId) {
  * @returns { Promise<boolean> }
  */
 async function unarchive(submissionId) {
-    const isSuccess = await SubmissionRepository.updateArchivedState(submissionId, false);
+    const isSuccess = await SubmissionRepository.updateIsArchived(submissionId, false);
     return isSuccess;
 }
 
@@ -216,10 +254,12 @@ module.exports = {
     findAllByReportId,
     findAllForConsolidationByDistrictIdAndDisasterTypeId,
     findBySubmissionId,
-    doesSubmissionExist, isSubmissionArchived,
+    doesSubmissionExist, doesSubmissionExistOrNotArchived, isSubmissionArchived,
     getDistrictId,
     getCitizenId,
     getPicture,
+    isSubmissionAlreadyAddedToReport,
+    addSubmissionToReport, removeSubmissionFromReport,
     add,
     updateInfo,
     archive, unarchive,

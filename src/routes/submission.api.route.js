@@ -22,12 +22,13 @@ Routes.getMapping("/api/submission/consolidate",
 );
 
 Routes.getMapping("/api/submission/:submissionId/picture",
-    MainMiddleware.accessAsCitizenOrVolunteerOrOfficer,
+    SubmissionMiddleware.checkExistence,
     SubmissionController.getPicture
 );
 
 Routes.getMapping("/api/submission/:submissionId",
     MainMiddleware.accessAsVolunteerOrOfficer,
+    SubmissionMiddleware.checkExistence,
     SubmissionController.findBySubmissionId
 );
 
@@ -45,34 +46,47 @@ Routes.patchMapping("/api/submission/:submissionId",
     MainMiddleware.accessAsCitizen,
     SubmissionMiddleware.checkValidity,
     SubmissionMiddleware.checkExistence,
-    SubmissionMiddleware.checkOwnershipAccess,
+    SubmissionMiddleware.checkOwnershipAccessForCitizen,
     SubmissionMiddleware.checkEditAccess,
     SubmissionController.updateInfo
 );
 Routes.patchMapping("/api/submission/:submissionId/archive",
-    MainMiddleware.accessAsCitizen,
+    MainMiddleware.accessAsCitizenOrOfficer,
     SubmissionMiddleware.checkExistence,
-    SubmissionMiddleware.checkOwnershipAccess,
+    SubmissionMiddleware.checkOwnershipAccessForCitizen,
     SubmissionController.archive
 );
 Routes.patchMapping("/api/submission/:submissionId/unarchive",
-    MainMiddleware.accessAsCitizen,
+    MainMiddleware.accessAsCitizenOrOfficer,
     SubmissionMiddleware.checkExistence,
-    SubmissionMiddleware.checkOwnershipAccess,
+    SubmissionMiddleware.checkOwnershipAccessForCitizen,
     SubmissionController.unarchive
 );
 Routes.patchMapping("/api/submission/:submissionId/cancel",
     MainMiddleware.accessAsCitizen,
     SubmissionMiddleware.checkExistence,
-    SubmissionMiddleware.checkOwnershipAccess,
+    SubmissionMiddleware.checkOwnershipAccessForCitizen,
     SubmissionController.cancel
+);
+Routes.patchMapping("/api/submission/:submissionId/addToReport",
+    MainMiddleware.accessAsOfficer,
+    SubmissionMiddleware.checkExistence,
+    SubmissionMiddleware.checkDuplicates,
+    SubmissionMiddleware.checkDistrictAccess,
+    SubmissionController.addSubmissionToReport
+);
+Routes.patchMapping("/api/submission/:submissionId/removeFromReport",
+    MainMiddleware.accessAsOfficer,
+    SubmissionMiddleware.checkExistence,
+    SubmissionMiddleware.checkDistrictAccess,
+    SubmissionController.removeSubmissionFromReport
 );
 
 // Cancel Submission
 Routes.deleteMapping("/api/submission/:submissionId",
     MainMiddleware.accessAsCitizen,
     SubmissionMiddleware.checkExistence,
-    SubmissionMiddleware.checkOwnershipAccess,
+    SubmissionMiddleware.checkOwnershipAccessForCitizen,
     SubmissionMiddleware.checkEditAccess,
     SubmissionController.cancel
 );
@@ -81,7 +95,7 @@ Routes.deleteMapping("/api/submission/:submissionId",
 Routes.postMapping("/api/submission/:submissionId/picture",
     MainMiddleware.accessAsCitizen,
     SubmissionMiddleware.checkExistence,
-    SubmissionMiddleware.checkOwnershipAccess,
+    SubmissionMiddleware.checkOwnershipAccessForCitizen,
     SubmissionMiddleware.checkEditAccess,
     SubmissionController.setPicture
 );
@@ -89,7 +103,7 @@ Routes.postMapping("/api/submission/:submissionId/picture",
 Routes.deleteMapping("/api/submission/:submissionId/picture",
     MainMiddleware.accessAsCitizen,
     SubmissionMiddleware.checkExistence,
-    SubmissionMiddleware.checkOwnershipAccess,
+    SubmissionMiddleware.checkOwnershipAccessForCitizen,
     SubmissionMiddleware.checkEditAccess,
     SubmissionController.removePicture
 );

@@ -74,6 +74,29 @@ async function getPicture(req, res) {
 
 
 /** @type {import("express").RequestHandler} */
+async function addSubmissionToReport(req, res) {
+    const { submissionId } = req.params;
+    const { reportId } = req.body;
+    const isSuccess = await SubmissionService.addSubmissionToReport(submissionId, reportId);
+
+    if (isSuccess)
+        return ResponseUtil.sendApiResponse(res, 201);
+    else
+        return ResponseUtil.sendApiResponse(res, 500, "Something went wrong.");
+}
+
+/** @type {import("express").RequestHandler} */
+async function removeSubmissionFromReport(req, res) {
+    const { submissionId } = req.params;
+    const isSuccess = await SubmissionService.removeSubmissionFromReport(submissionId);
+
+    if (isSuccess)
+        return ResponseUtil.sendApiResponse(res, 200);
+    else
+        return ResponseUtil.sendApiResponse(res, 500, "Something went wrong.");
+}
+
+/** @type {import("express").RequestHandler} */
 async function add(req, res) {
     const citizenId = req.session.accountId;
     let { description, districtId, disasterTypeId } = req.body;
@@ -172,10 +195,10 @@ module.exports = {
     findAllForConsolidationByDistrictIdAndDisasterTypeId,
     findBySubmissionId,
     getPicture,
+    addSubmissionToReport, removeSubmissionFromReport,
     add,
     updateInfo,
     archive, unarchive,
     cancel,
-    setPicture,
-    removePicture
+    setPicture, removePicture
 };

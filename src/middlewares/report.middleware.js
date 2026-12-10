@@ -3,6 +3,7 @@ const ValidatorUtil = require("../utils/validator.util");
 
 const AccountService = require("../services/account.service");
 const ReportService = require("../services/report.service");
+const SubmissionService = require("../services/submission.service");
 const DistrictService = require("../services/district.service");
 const DisasterTypeService = require("../services/disasterType.service");
 
@@ -41,8 +42,8 @@ async function checkRequiredFields(req, res, next) {
     let { reportId } = req.params;
     let { title, description, status, isArchived, time, disasterTypeId, submissionIds, districtId } = req.body;
 
-    if (ValidatorUtil.areFieldsEmpty([title, description, status, disasterTypeId, submissionIds]) === true) {
-        return ResponseUtil.sendApiResponse(res, 422, "Title, Description, Status, Disaster Type, and Submission IDs are required.");
+    if (ValidatorUtil.areFieldsEmpty([title, description, status, disasterTypeId]) === true) {
+        return ResponseUtil.sendApiResponse(res, 422, "Title, Description, Status, and Disaster Type are required.");
     }
 
     return next();
@@ -75,10 +76,7 @@ async function checkValidity(req, res, next) {
             submissionIds = String(submissionIds).split(",").filter(o => o !== "").map(Number);
         
         submissionIds = [...submissionIds];
-
-        if (submissionIds.length === 0)
-            return ResponseUtil.sendApiResponse(res, 422, "Submission IDs should not be empty.");
-
+        
         req.body.submissionIds = submissionIds;
     }
 
@@ -105,8 +103,27 @@ async function checkExistence(req, res, next) {
     }
 
     if (reportId != null) {
-        if (await ReportService.doesReportExist(reportId) === false) {
-            return ResponseUtil.sendApiResponse(res, 400, "Report is not found.");
+        const accountId = req.session.accountId;
+        const accountRole = await AccountService.getRole(accountId);
+
+        // Only Officers can accesss archived reports
+        if (accountRole == "officer") {
+            if (await ReportService.doesReportExist(reportId) === false) {
+                return ResponseUtil.sendApiResponse(res, 400, "Report is not found.");
+            }
+        }
+        else {
+            if (await ReportService.doesReportExistOrNotArchived(reportId) === false) {
+                return ResponseUtil.sendApiResponse(res, 400, "Report is not found.");
+            }
+        }
+    }
+    
+    if (submissionIds != null) {
+        for (const submissionId of submissionIds) {
+            if (await SubmissionService.doesSubmissionExist(submissionId) === false) {
+                return ResponseUtil.sendApiResponse(res, 400, "Submission with id '" + submissionId + "' is not found.");
+            }
         }
     }
 
@@ -120,6 +137,15 @@ async function checkExistence(req, res, next) {
 async function assignReportInfo(req, res, next) {
     const { reportId } = req.params;
     const report = await ReportService.findByReportId(reportId);
+    
+    // Only officers can view archived reports
+    if (report?.isArchived === true) {
+        const accountId = req.session.accountId;
+        const accountRole = await AccountService.getRole(accountId);
+        if (accountRole !== "offier")
+            return next();
+    }
+
     res.locals.report = report;
     return next();
 }

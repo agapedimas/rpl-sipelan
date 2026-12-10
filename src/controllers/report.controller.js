@@ -1,14 +1,18 @@
 const ResponseUtil = require("../utils/response.util");
 
 const ReportService = require("../services/report.service");
+const AccountService = require("../services/account.service");
 const SubmissionService = require("../services/submission.service");
+const VerificationService = require("../services/verification.service");
 
 /** @type {import("express").RequestHandler} */
 async function add(req, res) {
+    const accountId = req.session.accountId;
+    const districtId = await AccountService.getDistrictId(accountId);
     const { status, title, description, disasterTypeId, submissionIds } = req.body;
 
     // get the reportId that is added
-    const reportId = await ReportService.add(status, title, description, disasterTypeId, submissionIds);
+    const reportId = await ReportService.add(status, title, description, disasterTypeId, districtId, submissionIds);
 
     // Jangan kirim respons sukses jika report atau relasi submission gagal disimpan.
     if (reportId == null)
@@ -22,8 +26,17 @@ async function add(req, res) {
  * @type {import("express").RequestHandler} 
  * */
 async function find(req, res) {
+    const accountId = req.session.accountId;
+    const accountRole = await AccountService.getRole(accountId);
     const { districtId, query, status, disasterTypeId } = req.query;
-    const reports = await ReportService.findAllByDistrictIdAndQueryOrStatusOrDisasterTypeId(districtId, query, status, disasterTypeId);
+
+    const reports = 
+        await ReportService
+            .findAllByDistrictIdAndQueryOrStatusOrDisasterTypeId(
+                districtId, query, status, disasterTypeId,
+                // Only Officers can view archived reports
+                accountRole === "officer" ? true : false
+            );
     return ResponseUtil.sendApiResponse(res, 200, null, { reports });
 }
 
@@ -38,17 +51,25 @@ async function findByReportId(req, res) {
 async function getPicture(req, res) {
     const { reportId } = req.params;
 
-    // Get picture from first submission of report
+    // Get picture from first verified and unarchived submission of report
     const submissionIds = await ReportService.getSubmissionIds(reportId);
-    const pictureBuffer = await SubmissionService.getPicture(submissionIds[0]);
+    for (const submissionId of submissionIds) {
+        if (
+            await SubmissionService.isSubmissionArchived(submissionId) === true || 
+            await VerificationService.isSubmissionVerified(submissionId) === false
+        ) {
+            continue;
+        }
 
-    if (pictureBuffer != null) {
-        res.header("Content-Type", "image/png");
-        return ResponseUtil.sendBufferResponse(res, pictureBuffer);
+        const pictureBuffer = await SubmissionService.getPicture(submissionId);
+    
+        if (pictureBuffer != null) {
+            res.header("Content-Type", "image/png");
+            return ResponseUtil.sendBufferResponse(res, pictureBuffer);
+        }
     }
-    else {
-        return ResponseUtil.sendApiResponse(res, 404, "Report picture is not found.");
-    }
+    
+    return ResponseUtil.sendApiResponse(res, 404, "Report picture is not found.");
 }
 
 /** @type {import("express").RequestHandler} */
@@ -77,10 +98,10 @@ async function updateInfo(req, res) {
     const reportId = req.params.reportId;
     const { title, description, status, submissionIds } = req.body;
 
-    if (submissionIds?.length > 0) {
+    if (submissionIds) {
         const isSubmissionsUpdated = await ReportService.setSubmissionToBePartOfReport(reportId, submissionIds);
         if (isSubmissionsUpdated == false)
-            return ResponseUtil.sendApiResponse(res, 500, "Unable to consolidate submissions.");
+            return ResponseUtil.sendApiResponse(res, 500, "Unable to update submission consolidation.");
     }
     const isUpdateSuccess = await ReportService.updateInfo(reportId, { title, description, status });
 

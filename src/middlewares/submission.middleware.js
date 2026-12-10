@@ -3,6 +3,7 @@ const ValidatorUtil = require("../utils/validator.util");
 
 const AccountService = require("../services/account.service");
 const SubmissionService = require("../services/submission.service");
+const ReportService = require("../services/report.service");
 const VerificationService = require("../services/verification.service");
 const DistrictService = require("../services/district.service");
 const DisasterTypeService = require("../services/disasterType.service");
@@ -73,7 +74,7 @@ async function checkValidity(req, res, next) {
  */
 async function checkExistence(req, res, next) {
     let { submissionId } = req.params;
-    let { description, districtId, disasterTypeId } = req.body;
+    let { description, districtId, disasterTypeId, reportId } = req.body;
 
     if (districtId != null) {
         if (await DistrictService.doesDistrictExist(districtId) === false) {
@@ -87,9 +88,43 @@ async function checkExistence(req, res, next) {
         }
     }
 
+    if (reportId != null) {
+        // Archived reports already checked on ReportMiddleware
+        if (await ReportService.doesReportExist(reportId) === false) {
+            return ResponseUtil.sendApiResponse(res, 400, "Report with id '" + reportId + "' is not found.");
+        }
+    }
+
     if (submissionId != null) {
         if (await SubmissionService.doesSubmissionExist(submissionId) === false) {
             return ResponseUtil.sendApiResponse(res, 400, "Submission is not found.");
+        }
+
+        if (await SubmissionService.isSubmissionArchived(submissionId) === true || await VerificationService.isSubmissionVerified(submissionId) === false) {
+            const accountId = req.session.accountId;
+            const accountRole = await AccountService.getRole(accountId);
+            const submissionOwnerId = await SubmissionService.getCitizenId(submissionId);
+            
+            // Only Officers, Volunteers, and submission's owner can access archived or unverified submissions
+            if (["officer", "volunteer"].includes(accountRole) === false && submissionOwnerId !== accountId) {
+                return ResponseUtil.sendApiResponse(res, 400, "Submission is not found.");
+            }
+        }
+    }
+
+    return next();
+}
+/** 
+ * Make sure given City ID and District ID exist
+ * @type {import("express").RequestHandler} 
+ */
+async function checkDuplicates(req, res, next) {
+    let { submissionId } = req.params;
+    let { description, districtId, disasterTypeId, reportId } = req.body;
+
+    if (reportId != null && submissionId != null) {
+        if (await SubmissionService.isSubmissionAlreadyAddedToReport(submissionId, reportId) == true) {
+                return ResponseUtil.sendApiResponse(res, 409, "This submission is already added to that report.");
         }
     }
 
@@ -100,14 +135,17 @@ async function checkExistence(req, res, next) {
  * Cek apakah peng request bisa akses submisi yang diminta
  * @type {import("express").RequestHandler}
  */
-async function checkOwnershipAccess(req, res, next) {
+async function checkOwnershipAccessForCitizen(req, res, next) {
     const accountId = req.session.accountId;
+    const accountRole = await AccountService.getRole(accountId);
     const { submissionId } = req.params;
 
-    const citizenId = await SubmissionService.getCitizenId(submissionId);
-
-    if (citizenId !== accountId)
-        return ResponseUtil.sendApiResponse(res, 403, "You do not own this submission.");
+    if (accountRole === "citizen") {
+        const citizenId = await SubmissionService.getCitizenId(submissionId);
+    
+        if (citizenId !== accountId)
+            return ResponseUtil.sendApiResponse(res, 403, "You do not own this submission.");
+    }
 
     return next();
 }
@@ -138,8 +176,9 @@ module.exports = {
     checkDistrictAccess,
     checkRequiredFields,
     checkValidity,
+    checkDuplicates,
     checkExistence,
-    checkOwnershipAccess,
+    checkOwnershipAccessForCitizen,
     checkEditAccess,
     askNewSubmission
 };

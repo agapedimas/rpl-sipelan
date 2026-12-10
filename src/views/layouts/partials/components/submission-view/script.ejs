@@ -5,8 +5,9 @@
     const rejectSubmissionButton = window['rejectSubmissionButton'] ?? document.createElement("button");
     const archiveSubmissionButton = window['archiveSubmissionButton'] ?? document.createElement("button");
     const unarchiveSubmissionButton = window['unarchiveSubmissionButton'] ?? document.createElement("button");
+    const addSubmissionToReportButton = window['addSubmissionToReportButton'] ?? document.createElement("button");
+    const removeSubmissionFromReportButton = window['removeSubmissionFromReportButton'] ?? document.createElement("button");
     const cancelSubmissionButton = window['cancelSubmissionButton'] ?? document.createElement("button");
-    const verifySubmissionButtonContainer = acceptSubmissionButton.parentElement ?? document.createElement("div");
 
     let activeSubmission = null;
 
@@ -63,35 +64,65 @@
         submissionDomicileText.innerText = submission.domicile;
 
         if (submission.verificationStatus == "waiting") {
-            editSubmissionButton.disabled = false;
-            verifySubmissionButtonContainer.classList.remove("hidden");
-            archiveSubmissionButton.classList.add("hidden");
-            unarchiveSubmissionButton.classList.add("hidden");
-            cancelSubmissionButton.classList.remove("hidden");
             verificationStatusText.innerText = "<%= language('verification.status.waiting') %>";
+            editSubmissionButton.disabled = false;
+            setVerifyButtonsVisibility(true);
+            setCancelButtonVisibility(true);
+            setArchivalButtonsVisibility(false, false);
+            setAddToReportButtonsVisibility(false, false);
         }
         if (submission.verificationStatus == "rejected") {
-            editSubmissionButton.disabled = true;
-            verifySubmissionButtonContainer.classList.add("hidden");
-            archiveSubmissionButton.classList.add("hidden");
-            unarchiveSubmissionButton.classList.add("hidden");
-            cancelSubmissionButton.classList.add("hidden");
             verificationStatusText.innerText = "<%= language('verification.status.rejected') %>";
+            editSubmissionButton.disabled = true;
+            setVerifyButtonsVisibility(false);
+            setCancelButtonVisibility(false);
+            setArchivalButtonsVisibility(false, false);
+            setAddToReportButtonsVisibility(false, false);
         }
         if (submission.verificationStatus == "verified") {
-            editSubmissionButton.disabled = true;
-            verifySubmissionButtonContainer.classList.add("hidden");
-            if (submission.isArchived) {
-                archiveSubmissionButton.classList.add("hidden");
-                unarchiveSubmissionButton.classList.remove("hidden");
-            }
-            else {
-                archiveSubmissionButton.classList.remove("hidden");
-                unarchiveSubmissionButton.classList.add("hidden");
-            }
-            cancelSubmissionButton.classList.add("hidden");
             verificationStatusText.innerText = "<%= language('verification.status.verified') %>";
+            editSubmissionButton.disabled = true;
+            setVerifyButtonsVisibility(false);
+            setCancelButtonVisibility(false);
+            setArchivalButtonsVisibility(!submission.isArchived, submission.isArchived);
+            // Set Add to Report Buttons on assignReportInfo() method
         }
+    }
+
+    function setVerifyButtonsVisibility(isVisible) {
+        const verifySubmissionButtonContainer = acceptSubmissionButton.parentElement ?? document.createElement("div");
+        if (isVisible == true)
+            verifySubmissionButtonContainer.classList.remove("hidden");
+        else
+            verifySubmissionButtonContainer.classList.add("hidden");
+    }
+    function setCancelButtonVisibility(isVisible) {
+        if (isVisible == true)
+            cancelSubmissionButton.classList.remove("hidden");
+        else
+            cancelSubmissionButton.classList.add("hidden");
+    }
+    function setArchivalButtonsVisibility(isArchiveButtonVisible, isUnarchiveButtonVisible) {
+        if (isArchiveButtonVisible == true)
+            archiveSubmissionButton.classList.remove("hidden");
+        else
+            archiveSubmissionButton.classList.add("hidden");
+        
+        if (isUnarchiveButtonVisible == true)
+            unarchiveSubmissionButton.classList.remove("hidden");
+        else
+            unarchiveSubmissionButton.classList.add("hidden");
+    }
+    function setAddToReportButtonsVisibility(isAddButtonVisible, isRemoveButtonVisible) {
+        if (isAddButtonVisible == true && activeSubmission?.verificationStatus === "verified")
+            addSubmissionToReportButton.classList.remove("hidden");
+        else
+            addSubmissionToReportButton.classList.add("hidden");
+        
+        if (isRemoveButtonVisible == true && activeSubmission?.verificationStatus === "verified")
+            removeSubmissionFromReportButton.classList.remove("hidden");
+        else
+            removeSubmissionFromReportButton.classList.add("hidden");
     }
 
     async function fetchVerificationInfo(submissionId) {
@@ -142,12 +173,15 @@
     function assignReportInfo(report) {
         const itemContainer = submissionOfficialReportTitleText.parentElement;
         if (report == null) {
+            setAddToReportButtonsVisibility(true, false);
             submissionOfficialReportSection.classList.add("hidden");
         }
         else {
+            setAddToReportButtonsVisibility(false, true);
+            submissionOfficialReportSection.classList.remove("hidden");
+
             const reportUrl = location.pathname.replace("submissions", "reports") + "/" + report.id;
             itemContainer.onclick = o => location.href = reportUrl;
-            submissionOfficialReportSection.classList.remove("hidden");
             submissionOfficialReportTitleText.innerText = report.title;
             submissionOfficialReportDescriptionText.innerText = report.description;
             submissionOfficialReportTimeText.innerText = Formatter.Date(report.time);
@@ -179,9 +213,12 @@
                     Action: async function() {
                         const isSuccess = await cancelSubmission();
                         if (isSuccess) {
-                            // activeSubmission.isArchived = false;
-                            // assignSubmissionInfo(activeSubmission);
-                            window.location.reload();
+                            activeSubmission.isItemActive = false;
+                            setSubmissionView(null);
+                            if (component.listId) {
+                                const listElement = document.getElementById(component.listId);
+                                listElement.refreshList();
+                            }
                         }
                     }
                 },
@@ -228,6 +265,29 @@
                         if (isSuccess) {
                             activeSubmission.isArchived = true;
                             assignSubmissionInfo(activeSubmission);
+                        }
+                    }
+                },
+                { 
+                    Title: "<%= language('general.cancel') %>", 
+                    Type: "Footer"
+                }
+            ]
+        });
+    }
+    removeSubmissionFromReportButton.onclick = async function() {
+        Components.ActionSheet.Open({
+            Title: "<%= language('submission.remove_from_report.confirmation.title') %>",
+            Description: "<%= language('submission.remove_from_report.confirmation.description') %>",
+            Actions: [
+                { 
+                    Title: "<%= language('submission.remove_from_report.title') %>", 
+                    Type: "Options.Critical", 
+                    Action: async function() {
+                        const isSuccess = await removeSubmissionFromReport();
+                        if (isSuccess) {
+                            activeSubmission.reportId = null;
+                            assignReportInfo(null);
                         }
                     }
                 },
@@ -314,6 +374,34 @@
         catch (error) {
             Components.Notification.Send({ 
                 Id: "archive_failed", 
+                Title: "<%= language('profile.errors.title') %>", 
+                Message: error.message || "<%= language('profile.errors.UNKNOWN') %>".format(error.cause.details), 
+                Icon: "\ufe64", 
+                Buttons: [{Text: "<%= language('general.ok') %>"}] 
+            }); 
+
+            return false;
+        }
+    }
+
+    async function removeSubmissionFromReport() {
+        try {
+            let path = "/api/submission/" + activeSubmission.id + "/removeFromReport";
+            const submitRequest = await fetch(path, { method: "PATCH" });
+
+            const responseBody = await submitRequest.json();
+            const data = responseBody?.data;
+
+            if (submitRequest.ok) {
+                return true;
+            }
+            else {
+                throw new Error(responseBody.message, { cause: { details: submitRequest.status } });
+            }
+        }
+        catch (error) {
+            Components.Notification.Send({ 
+                Id: "remove_from_report_failed", 
                 Title: "<%= language('profile.errors.title') %>", 
                 Message: error.message || "<%= language('profile.errors.UNKNOWN') %>".format(error.cause.details), 
                 Icon: "\ufe64", 
