@@ -16,7 +16,7 @@ async function viewAs(allowedRole, req, res, next) {
     const authenticationId = req.session.authenticationId;
 
     if (await AuthenticationService.isSignedIn(authenticationId) === false)
-        return res.redirect("/signin?continue=" + decodeURIComponent(req.url));
+        return res.redirect("/signin");
 
     // Check if account still exists
     const accountId = req.session.accountId;
@@ -26,7 +26,7 @@ async function viewAs(allowedRole, req, res, next) {
     // client's browser, sign it out.
     if (account == null) {
         await AuthenticationService.signOut(authenticationId);
-        return res.redirect("/signin?continue=" + decodeURIComponent(req.url));
+        return res.redirect("/signin");
     }
 
     const accountRole = await AccountService.getRole(accountId);
