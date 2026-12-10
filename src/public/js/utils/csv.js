@@ -79,7 +79,7 @@ function csvRowsToObjectArray(rows) {
 }
 
 function groupByRecursive(items, levels) {
-    // Base case: at the leaf level, return the remaining items (or map them)
+    // Base case: Return the remaining items when all grouping levels have been processed.
     if (levels.length === 0) {
         return items;
     }
@@ -91,9 +91,25 @@ function groupByRecursive(items, levels) {
         const result = { name };
 
         if (remainingLevels.length > 0) {
-            result[childrenKey] = groupByRecursive(groupItems, remainingLevels);
+            // Identify the key used by the next grouping level.
+            const childKey = remainingLevels[0].key;
+
+            // Exclude items that do not have a valid child key.
+            const childItems = groupItems.filter(item =>
+                item[childKey] !== null &&
+                item[childKey] !== undefined
+            );
+
+            // Only create children when valid child items exist.
+            if (childItems.length > 0) {
+                result[childrenKey] = groupByRecursive(
+                    childItems,
+                    remainingLevels
+                );
+            }
         }
         else {
+            // Assign the requested values from the first item in the group.
             for (const valueKey of valueKeys || []) {
                 result[valueKey] = groupItems[0][valueKey];
             }
