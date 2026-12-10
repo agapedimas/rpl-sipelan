@@ -1,6 +1,10 @@
 {
     "title": "Submisi Laporan",
     
+    "my": {
+        "title": "Submisi Saya"
+    },
+
     "description": {
         "title": "Deskripsi",
         "message": "Coba ceritakan kejadian yang sedang kamu lihat atau alami..."
@@ -32,11 +36,38 @@
         }
     },
 
+    "new_button": {
+        "title": "Buat Submisi Baru"
+    },
+
     "add_dialog": {
         "title": "Submisi Laporan Baru"
     },
     "edit_dialog": {
         "title": "Edit Submisi Laporan"
+    },
+    "unarchive_dialog": {
+        "title": "Keluarkan Submisi Laporan dari Arsipkan",
+        "confirmation": {
+            "title": "Apakah Anda yakin ingin mengeluarkan laporan resmi dari arsip?",
+            "description": "Setelahnya, warga dan relawan dapat kembali melihat submisi laporan ini."
+        }
+    },
+    "archive_dialog": {
+        "title": "Arsipkan Submisi Laporan",
+        "confirmation": {
+            "title": "Apakah Anda yakin ingin mengarsipkan submisi laporan ini?",
+            "description": "Warga dan relawan tidak dapat melihat submisi laporan ini lagi sampai dikeluarkan kembali dari arsip."
+        }
+    },
+    "cancel_dialog": {
+        "title": "Batalkan Submisi Laporan",
+        "confirmation": {
+            "title": "Apakah Anda yakin ingin membatalkan submisi laporan ini?",
+            "description": "Submisi laporan Anda akan dihapus dan tidak akan dapat ditampilkan ke laporan resmi."
+        },
+        "confirm_button": "Batalkan",
+        "cancel_button": "Jangan Batalkan"
     },
 
     "verify": {

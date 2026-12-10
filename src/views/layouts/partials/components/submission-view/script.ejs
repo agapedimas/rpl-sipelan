@@ -31,9 +31,12 @@
         activeSubmission = submission;
         activeSubmission.isItemActive = true;
 
+        // Reset all states
         assignSubmissionInfo(submission);
         assignVerificationInfo(null);
         assignReportInfo(null);
+
+        // Fetch and append
         fetchVerificationInfo(submission.id).then(assignVerificationInfo);
         fetchReportInfo(submission.reportId).then(assignReportInfo);
 
@@ -167,12 +170,12 @@
     }
     cancelSubmissionButton.onclick = async function() {
         Components.ActionSheet.Open({
-            Title: "<%= language('submission.unarchive_dialog.confirmation.title') %>",
-            Description: "<%= language('submission.unarchive_dialog.confirmation.description') %>",
+            Title: "<%= language('submission.cancel_dialog.confirmation.title') %>",
+            Description: "<%= language('submission.cancel_dialog.confirmation.description') %>",
             Actions: [
                 { 
-                    Title: "<%= language('general.submit') %>", 
-                    Type: "Options.Accent", 
+                    Title: "<%= language('submission.cancel_dialog.confirm_button') %>", 
+                    Type: "Options.Critical", 
                     Action: async function() {
                         const isSuccess = await cancelSubmission();
                         if (isSuccess) {
@@ -183,7 +186,7 @@
                     }
                 },
                 { 
-                    Title: "<%= language('general.cancel') %>", 
+                    Title: "<%= language('submission.cancel_dialog.cancel_button') %>", 
                     Type: "Footer"
                 }
             ]

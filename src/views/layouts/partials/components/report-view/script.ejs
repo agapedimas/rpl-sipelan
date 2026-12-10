@@ -2,6 +2,7 @@
     const component = JSON.parse('<%- JSON.stringify(component) %>');
     const editReportButton = window['editReportButton'] ?? document.createElement("button");
     const logButton = window['logButton'] ?? document.createElement("button");
+    const addNewSubmissionButton = document.getElementById("addNewSubmissionButton") ?? document.createElement("button");
 
     let activeReport = null;
 
@@ -15,18 +16,28 @@
         }
 
         const reportViewActivity = reportViewContent.parentElement.parentElement;
-
+        
         if (activeReport == report && reportViewActivity == secondaryActivity) {
             return;
         }
-
+        
         if (activeReport)
             activeReport.isItemActive = false;
         activeReport = report;
         activeReport.isItemActive = true;
+        
+        const pathName = "<%= component.role == 'citizen' ? '/reports/' : '/' + component.role + '/reports/' %>";
+        history.replaceState(report, null, pathName + report.id);
+
+        // Reset all states
+        reportPictures.innerHTML = "";
+        logSummaryContainer.classList.add("hidden");
+        assignLatestLogInfo(null);
 
         assignReportInfo(report);
-        submissionOfReportList.refreshSubmissionList(report.id);
+        submissionOfReportList
+            .refreshSubmissionList(report.id)
+            .then(o => appendSubmissionPictures(submissionOfReportList.getPictureElements()));
         refreshLogList();
 
         reportViewContent.classList.add("show");
@@ -38,6 +49,17 @@
             mainActivity.navigateTo(0);
 
         secondaryActivity.navigateTo(0);
+    }
+
+    async function appendSubmissionPictures(pictureElements) {
+        for (const pictureElement of pictureElements) {
+            const clonedPictureElement = pictureElement.cloneNode();
+            clonedPictureElement.classList.add("hidden");
+            clonedPictureElement.onclick = o => viewPictureAsync(clonedPictureElement.src, clonedPictureElement);
+            clonedPictureElement.onerror = o => clonedPictureElement.remove();
+            clonedPictureElement.onload = o => clonedPictureElement.classList.remove("hidden");
+            reportPictures.append(clonedPictureElement);
+        }
     }
 
     async function refreshLogList() {
@@ -95,10 +117,6 @@
     }
 
     async function assignReportInfo(report) {
-        reportPicture.classList.add("hidden");
-        reportPicture.src = "";
-        reportPicture.src = "/api/report/" + report.id + "/picture";
-        reportPicture.onclick = o => viewPictureAsync(reportPicture.src, reportPicture);
         reportViewSection.name = report.title;
         reportDescription.innerText = report.description;
         reportDateText.innerText = Formatter.Date(report.time);
@@ -142,9 +160,10 @@
         setLogView(activeReport.id, activeReport.logs);
     }
 
-    reportPicture.addEventListener("load", function() {
-        this.classList.remove("hidden");
-    })
+    addNewSubmissionButton.onclick = async function() {
+        location.href = "/submissions/new";
+    }
+    
     logImage.addEventListener("load", function() {
         this.classList.remove("hidden");
     })

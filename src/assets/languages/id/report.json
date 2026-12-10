@@ -20,6 +20,11 @@
         "title": "Lokasi"
     },
 
+    "no_domicile_selected": "Pilih domisili untuk melihat laporan resmi",
+    "select_domicile_button": {
+        "title": "Pilih Domisili"
+    },
+
     "not_selected": "Belum ada laporan resmi yang dipilih",
     "details": {
         "title": "Detail"

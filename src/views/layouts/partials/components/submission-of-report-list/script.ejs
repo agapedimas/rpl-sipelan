@@ -1,6 +1,7 @@
 <script type="module">
     const component = JSON.parse('<%- JSON.stringify(component) %>');
     const listElement = document.getElementById(component.id);
+    const pictureElements = [];
 
     async function fetchSubmissions(reportId) {
         let url = new URL(location.origin + "/api/report/" + reportId + "/submission");
@@ -10,10 +11,7 @@
         return data?.submissions || [];
     }
 
-    function resetAndAppendItems(listElement, itemsData) {
-        // Reset items
-        listElement.clearItems();
-        // Append items
+    function appendItems(listElement, itemsData) {
         for (const itemData of itemsData || []) {
             const itemElement = renderItem(itemData);
             listElement.append(itemElement);
@@ -49,9 +47,10 @@
 
         const pictureElement = document.createElement("img");
         pictureElement.classList.add("picture");
-        pictureElement.onerror = o => pictureElement.src = "";
-        pictureElement.src = "/api/submission/" + itemData.id + "/picture";
+        pictureElement.onerror = o => pictureElement.remove();
         pictureElement.onclick = o => viewPictureAsync(pictureElement.src, pictureElement);
+        pictureElement.src = "/api/submission/" + itemData.id + "/picture";
+        pictureElements.push(pictureElement);
 
         const itemContainer = document.createElement("div");
         itemContainer.classList.add("stack");
@@ -65,11 +64,18 @@
     // Refresh list
     async function refreshSubmissionList(reportId) {
         listElement.classList.add("loading");
+        // Reset items
+        listElement.clearItems();
+        pictureElements.length = 0;
+        // Fetch and append
         const submissions = await fetchSubmissions(reportId);
-        resetAndAppendItems(listElement, submissions);
+        appendItems(listElement, submissions);
         listElement.classList.remove("loading");
     }
 
     // Export methods
     listElement.refreshSubmissionList = refreshSubmissionList;
+    listElement.getPictureElements = function() {
+        return pictureElements;
+    };
 </script>

@@ -7,7 +7,7 @@ CREATE TABLE IF NOT EXISTS District (
     FOREIGN KEY (cityId)
         REFERENCES City(id)
         ON UPDATE CASCADE
-        ON DELETE RESTRICT,
+        ON DELETE CASCADE,
         
     PRIMARY KEY (id),
     UNIQUE KEY (name, cityId),

@@ -40,7 +40,7 @@
                     continue;
                 }
 
-                for (const city of province.cities) {
+                for (const city of province.cities ?? []) {
                     let cityId = null;
                     try {
                         const formData = new FormData();
@@ -57,7 +57,7 @@
                         continue;
                     }
 
-                    for (const district of city.districts) {
+                    for (const district of city.districts ?? []) {
                         try {
                             const formData = new FormData();
                             formData.set("name", district.name);
