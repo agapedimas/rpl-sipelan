@@ -73,10 +73,10 @@
     }
 
     function renderItem(itemData) {
-        const thumbnailElement = document.createElement("img");
-        thumbnailElement.classList.add("thumbnail");
-        thumbnailElement.addEventListener("error", o => thumbnailElement.src = "");
-        thumbnailElement.src = "/api/report/" + itemData.id + "/picture";
+        const pictureElement = document.createElement("img");
+        pictureElement.classList.add("picture");
+        pictureElement.onerror = o => pictureElement.remove();
+        pictureElement.src = "/api/report/" + itemData.id + "/picture";
 
         const disasterTypeElement = document.createElement("span");
         disasterTypeElement.classList.add("disaster-type");
@@ -117,7 +117,10 @@
         const submissionCountElement = document.createElement("span");
         submissionCountElement.classList.add("submission-count");
         submissionCountElement.innerText = "<%= language('report.submission.count.title') %>".format(itemData.submissionCount);
-
+        addObjectBinding(itemData, "submissionCount", function(newValue) {
+        submissionCountElement.innerText = "<%= language('report.submission.count.title') %>".format(newValue);
+        });
+        
         const footerElement = document.createElement("div");
         footerElement.classList.add("footer");
         footerElement.append(timeElement);
@@ -132,7 +135,7 @@
 
         const itemContainer = document.createElement("div");
         itemContainer.classList.add("stack", "clickable");
-        itemContainer.append(thumbnailElement);
+        itemContainer.append(pictureElement);
         itemContainer.append(headerElement);
         itemContainer.append(descriptionElement);
         itemContainer.append(footerElement);

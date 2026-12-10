@@ -11,18 +11,21 @@ const ReportRepository = require("../repositories/report.repository");
  * @param { typeof Report.prototype.title } title 
  * @param { typeof Report.prototype.description } description 
  * @param { typeof Report.prototype.disasterTypeId } disasterTypeId 
+ * @param { typeof Report.prototype.districtId } districtId 
  * @param { typeof Submission.prototype.id[] } submissionIds 
  * @returns { Promise<typeof Report.prototype.id> }
  */
-async function add(status, title, description, disasterTypeId, submissionIds) {
+async function add(status, title, description, disasterTypeId, districtId, submissionIds) {
     const timeStampMs = Date.now();
 
-    const reportId = await ReportRepository.add(status, title, description, timeStampMs, disasterTypeId);
+    const reportId = await ReportRepository.add(status, title, description, timeStampMs, disasterTypeId, districtId);
     
     if (reportId == null)
         return null;
 
-    await ReportRepository.setSubmissionToBePartOfReport(reportId, submissionIds);
+    if (submissionIds)
+        await ReportRepository.setSubmissionToBePartOfReport(reportId, submissionIds);
+
     return reportId;
 }
 
@@ -52,10 +55,11 @@ async function findAllByDistrictId(districtId) {
  * @param { string? } query 
  * @param { typeof Report.prototype.status? } status 
  * @param { typeof Report.prototype.disasterTypeId? } disasterTypeId 
+ * @param { boolean } includesArchived
  * @returns { Promise<Array<ReportListItem>> }
  */
-async function findAllByDistrictIdAndQueryOrStatusOrDisasterTypeId(districtId, query, status, disasterTypeId) {
-    const reports = await ReportRepository.findAllByDistrictIdAndQueryOrStatusOrDisasterTypeId(districtId, query, status, disasterTypeId);
+async function findAllByDistrictIdAndQueryOrStatusOrDisasterTypeId(districtId, query, status, disasterTypeId, includesArchived) {
+    const reports = await ReportRepository.findAllByDistrictIdAndQueryOrStatusOrDisasterTypeId(districtId, query, status, disasterTypeId, includesArchived);
     return reports;
 }
 
@@ -78,14 +82,35 @@ async function findBySubmissionId(submissionId) {
     const report = await ReportRepository.findBySubmissionId(submissionId);
     return report;
 }
+
 /**
  * Get a single report record that matched with the given submission id
+ * @param { string } submissionId 
+ * @param { typeof Report.prototype.districtId } districtId 
+ * @param { typeof Report.prototype.disasterTypeId } disasterTypeId 
+ * @returns { Promise<Report?> }
+ */
+async function getSuggestion(query, districtId, disasterTypeId) {
+    const report = await ReportRepository.getSuggestion(query, districtId, disasterTypeId);
+    return report;
+}
+
+/**
  * @param { typeof Report.prototype.id } reportId 
  * @returns { Promise<boolean> }
  */
 async function doesReportExist(reportId) {
     const report = await ReportRepository.findByReportId(reportId);
     return report !== null;
+}
+
+/**
+ * @param { typeof Report.prototype.id } reportId 
+ * @returns { Promise<boolean> }
+ */
+async function doesReportExistOrNotArchived(reportId) {
+    const report = await ReportRepository.findByReportId(reportId);
+    return report?.isArchived === false;
 }
 
 /**
@@ -148,7 +173,9 @@ async function remove(id) {
 module.exports = {
     findAllByDistrictId, findAllByDistrictIdAndQueryOrStatusOrDisasterTypeId,
     findByReportId, findBySubmissionId,
+    getSuggestion,
     doesReportExist,
+    doesReportExistOrNotArchived,
     getSubmissionIds,
     getDistrictId,
     add,

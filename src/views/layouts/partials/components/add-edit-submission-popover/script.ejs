@@ -13,6 +13,15 @@
     const addEditPictureContainer = document.getElementById("<%= component.type %>PictureContainer");
     const submitAddEditSubmissionButton = document.getElementById("submit<%= component.type %>SubmissionButton");
     const cancelAddEditSubmissionButton = document.getElementById("cancel<%= component.type %>SubmissionButton");
+    
+    const relatedOfficialReportList = document.getElementById("relatedOfficialReportList");
+    const relatedOfficialReportTitleText = document.getElementById("relatedOfficialReportTitleText");
+    const relatedOfficialReportDescriptionText = document.getElementById("relatedOfficialReportDescriptionText");
+    const relatedOfficialReportTimeText = document.getElementById("relatedOfficialReportTimeText");
+    const suggestedOfficialReportList = document.getElementById("suggestedOfficialReportList");
+    const suggestedOfficialReportTitleText = document.getElementById("suggestedOfficialReportTitleText");
+    const suggestedOfficialReportDescriptionText = document.getElementById("suggestedOfficialReportDescriptionText");
+    const suggestedOfficialReportTimeText = document.getElementById("suggestedOfficialReportTimeText");
 
     document.addEventListener("DOMContentLoaded", async function() {
         const disasterTypes = await fetchDisasterTypes();
@@ -38,34 +47,25 @@
     let addEditSubmissionFormData = new FormData();
     let addEditSubmissionPictureFormData = new FormData();
 
-    addEditPictureContainer.onclick = function() {
-        const fileInput = document.createElement("input");
-        fileInput.classList.add("hidden");
-        fileInput.type = "file";
-        fileInput.accept = ".png, .jpg, .jpeg, .webp";
-        fileInput.onchange = function() {
-            // Reset form each input's value changes
-            addEditSubmissionPictureFormData = new FormData();
-            const files = Array.from(this.files);
+    addEditPictureContainer.onclick = async function() {
+        // Reset form each input's value changes
+        addEditSubmissionPictureFormData = new FormData();
+        const file = await pickSingleFileAsync( ".png, .jpg, .jpeg, .webp");
 
-            if (files.length == 0)
-                return;
+        if (file == null)
+            return;
 
-            if (files[0].size > 3000000)
-                return Components.Notification.Send({ 
-                    Id: "avatar_failed", 
-                    Title: "<%= language('profile.profile_picture.change.errors.title') %>", 
-                    Message: "<%= language('profile.profile_picture.change.errors.TOO_BIG') %>", 
-                    Icon: "\ufe64", 
-                    Buttons: [{Text: "<%= language('general.ok') %>"}] 
-                });
-                
-            addEditSubmissionPictureFormData.set("file", files[0]);
-            addEditPictureImage.src = URL.createObjectURL(files[0]);
-            fileInput.remove();
-        }
-        this.parentNode.append(fileInput);
-        fileInput.click();
+        if (file.size > 3_000_000)
+            return Components.Notification.Send({ 
+                Id: "avatar_failed", 
+                Title: "<%= language('profile.profile_picture.change.errors.title') %>", 
+                Message: "<%= language('profile.profile_picture.change.errors.TOO_BIG') %>", 
+                Icon: "\ufe64", 
+                Buttons: [{Text: "<%= language('general.ok') %>"}] 
+            });
+
+        addEditSubmissionPictureFormData.set("file", file);
+        addEditPictureImage.src = URL.createObjectURL(file);
     }
     addEditPictureImage.addEventListener("error", function() {
         this.src = "";
@@ -113,6 +113,81 @@
         for (const itemData of itemsData || []) {
             const optionElement = new Option(itemData.name, itemData.id);
             selectElement.append(optionElement);
+        }
+    }
+
+    let suggestionTimeout = null;
+    function suggestionInputListener(event) {
+        clearTimeout(suggestionTimeout);
+        suggestionTimeout = setTimeout(async function() {
+            const suggestedReport = await fetchSuggestedReportInfo(addEditDescriptionInput.value);
+            assignSuggestedReportInfo(suggestedReport);
+        }, 500);
+    }
+    function enableInputSuggestion() {
+        assignSuggestedReportInfo(null);
+        addEditDescriptionInput.addEventListener("input", suggestionInputListener);
+    }
+    function disableInputSuggestion() {
+        assignSuggestedReportInfo(null);
+        addEditDescriptionInput.removeEventListener("input", suggestionInputListener);
+    }
+
+    async function fetchReportInfo(reportId) {
+        let url = new URL(location.origin + "/api/report/" + reportId);
+        
+        const response = await fetch(url.href);
+        const responseBody = await response.json();
+        const data = responseBody?.data;
+        return data?.report;
+    }
+
+    async function fetchSuggestedReportInfo(query) {
+        const districtId = addEditSubmissionFormData.get("districtId");
+        const disasterTypeId = addEditSubmissionFormData.get("disasterTypeId");
+        if (!query.trim() || !districtId || !disasterTypeId)
+            return;
+
+        const url = new URL(location.origin + "/api/report/suggest");
+        url.searchParams.set("districtId", districtId);
+        url.searchParams.set("disasterTypeId", disasterTypeId);
+        url.searchParams.set("query", query);
+        
+        const response = await fetch(url.href);
+        const responseBody = await response.json();
+        const data = responseBody?.data;
+        return data?.report;
+    }
+
+    function assignRelatedReportInfo(report) {
+        if (report == null) {
+            relatedOfficialReportList.classList.add("hidden");
+        }
+        else {
+            relatedOfficialReportList.classList.remove("hidden");
+            relatedOfficialReportTitleText.innerText = report.title;
+            relatedOfficialReportDescriptionText.innerText = report.description;
+            relatedOfficialReportTimeText.innerText = Formatter.Date(report.time);
+        }
+    }
+    function assignSuggestedReportInfo(report) {
+        const suggestedOfficialReportButton = suggestedOfficialReportTimeText.parentElement.parentElement;
+        if (report == null) {
+            suggestedOfficialReportList.classList.add("hidden");
+            suggestedOfficialReportList.setAttribute("ad-action", "<%= language('general.hide') %>")
+            suggestedOfficialReportList.onaction = function() { 
+                suggestedOfficialReportList.classList.add("hidden");
+                disableInputSuggestion();
+            }
+        }
+        else {
+            suggestedOfficialReportList.classList.remove("hidden");
+            suggestedOfficialReportTitleText.innerText = report.title;
+            suggestedOfficialReportDescriptionText.innerText = report.description;
+            suggestedOfficialReportTimeText.innerText = Formatter.Date(report.time);
+            suggestedOfficialReportButton.onclick = function() {
+                location.href = "/reports/" + report.id;
+            }
         }
     }
 
@@ -218,13 +293,35 @@
         }
     }
 
-    async function addSubmissionAsync(element) {
+    async function addSubmissionAsync(reportId, element) {
         return new Promise(function(resolve) {
             addEditSubmissionCallback = function() {
                 resolve();
                 addEditSubmissionPopover.close();
             }
             addEditSubmissionFormData = new FormData();
+            addEditSubmissionPictureFormData = new FormData();
+
+            if (reportId) {
+                assignRelatedReportInfo(null);
+                addEditSubmissionFormData.set("reportId", reportId);
+                addEditSelectDomicileButton.classList.add("hidden");
+                addEditDisasterTypeInput.parentElement.parentElement.classList.add("hidden");
+                disableInputSuggestion();
+                fetchReportInfo(reportId).then(function(report) {
+                    assignRelatedReportInfo(report);
+                    addEditSubmissionFormData.set("districtId", report.districtId);
+                    addEditSubmissionFormData.set("disasterTypeId", report.disasterTypeId);
+                    addEditDisasterTypeInput.value = report.disasterTypeId;
+                });
+            }
+            else {
+                assignRelatedReportInfo(null);
+                addEditDescriptionInput.addEventListener("input", suggestionInputListener);
+                addEditSelectDomicileButton.classList.remove("hidden");
+                addEditDisasterTypeInput.parentElement.parentElement.classList.remove("hidden");
+                enableInputSuggestion();
+            }
 
             addEditDescriptionInput.value = "";
             addEditDisasterTypeInput.value = "";

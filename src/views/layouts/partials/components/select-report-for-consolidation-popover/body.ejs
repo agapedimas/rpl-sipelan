@@ -1,0 +1,17 @@
+<%- include('./style') %>
+
+<div class="popover" id="selectReportForConsolidationPopover">
+    <div class="activity">
+        <div class="header cascaded">
+            <span class="title"><%= language('submission.add_to_report.title') %></span>
+            <div class="buttons">
+                <button id="cancelSelectReportForConsolidationButton"><%= language('general.cancel') %></button>
+            </div>
+        </div>
+        <div class="content">
+            <div id="selectReportList" class="list plain"></div>
+        </div>
+    </div>
+</div>
+
+<%- include('./script') %>

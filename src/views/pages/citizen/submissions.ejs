@@ -29,7 +29,8 @@
         include('/layouts/partials/components/submission-view/body', {
             component: {
                 id: "submissionView",
-                role: "citizen"
+                role: "citizen",
+                listId: "submissionList"
             }
         }) 
     %>
@@ -54,12 +55,3 @@
         submissionList.showFilterOptions(event);
     }
 </script>
-
-<% if (typeof isRequestedForNewSubmission !== "undefined" && isRequestedForNewSubmission === true) { %>
-    <script>
-        history.replaceState(null, null, "/submissions");
-        document.addEventListener("DOMContentLoaded", async function() {
-            addSubmissionButton.click();
-        });
-    </script>
-<% } %>

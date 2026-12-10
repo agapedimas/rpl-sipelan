@@ -31,28 +31,16 @@ SELECT
     Report.time,
 
     Report.disasterTypeId,
-    DisasterType.name AS disasterTypeName,
+    (SELECT name FROM DisasterType WHERE DisasterType.id = Report.disasterTypeId) AS disasterTypeName,
 
-    Submission.districtId,
-    District.name AS districtName,
-    Domicile.displayName AS domicile,
+    Report.districtId,
+    (SELECT name FROM District WHERE id = Report.districtId) AS districtName,
+    (SELECT displayName FROM Domicile WHERE Domicile.districtId = Report.districtId) AS domicile,
 
     COALESCE(SubmissionSummary.submissionCount, 0) AS submissionCount,
     COALESCE(SubmissionSummary.submissionIds, JSON_ARRAY()) AS submissionIds
 
 FROM Report
 
-LEFT JOIN DisasterType
-    ON DisasterType.id = Report.disasterTypeId
-
 LEFT JOIN SubmissionSummary
-    ON SubmissionSummary.reportId = Report.id
-
-LEFT JOIN Submission
-    ON Submission.id = SubmissionSummary.submissionId
-
-LEFT JOIN District
-    ON District.id = Submission.districtId
-
-LEFT JOIN Domicile
-    ON Domicile.districtId = Submission.districtId;
+    ON SubmissionSummary.reportId = Report.id;

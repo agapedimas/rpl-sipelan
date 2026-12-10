@@ -113,7 +113,7 @@ async function findAllByDistrictIdAndQueryOrVerificationStatusOrDisasterTypeId(d
  */
 async function findAllByReportId(reportId) {
     const queryResult = await Database.doQuery(
-        "SELECT * FROM SubmissionListItem WHERE reportId = ? AND isArchived = FALSE ORDER BY time DESC",
+        "SELECT * FROM SubmissionListItem WHERE reportId = ? AND isArchived = FALSE AND verificationStatus = 'verified' ORDER BY time DESC",
         reportId);
 
     const dataResults = SqlUtil.convertRowToClass(
@@ -193,9 +193,47 @@ async function getCitizenId(submissionId) {
 async function getPicture(submissionId) {
     const queryResult = await Database.doQuery(
         "SELECT picture FROM Submission WHERE id = ? LIMIT 1",
-        submissionId);
+        [submissionId]);
 
     return queryResult.rows?.at(0)?.picture ?? null;
+}
+
+/**
+ * @param { typeof SubmissionListItem.prototype.id } submissionId
+ * @param { typeof SubmissionListItem.prototype.reportId } reportId
+ * @returns { Promise<{submissionId: number, reportId: number}> }
+ */
+async function getSubmissionIdAndReportIdPair(submissionId, reportId) {
+    const queryResult = await Database.doQuery(
+        "SELECT * FROM PartOfReport WHERE reportId = ? AND submissionId = ?",
+        [reportId, submissionId]
+    );
+    return queryResult.rows?.at(0) || null;
+}
+
+/**
+ * @param { typeof SubmissionListItem.prototype.id } submissionId
+ * @param { typeof SubmissionListItem.prototype.reportId } reportId
+ * @returns { Promise<boolean> }
+ */
+async function addSubmissionToReport(submissionId, reportId) {
+    const queryResult = await Database.doQuery(
+        "INSERT INTO PartOfReport(reportId, submissionId) VALUES (?, ?)",
+        [reportId, submissionId]
+    );
+    return queryResult.isSuccess;
+}
+
+/**
+ * @param { typeof SubmissionListItem.prototype.id } submissionId
+ * @returns { Promise<boolean> }
+ */
+async function removeSubmissionFromReport(submissionId) {
+    const queryResult = await Database.doQuery(
+        "DELETE FROM PartOfReport WHERE submissionId = ?",
+        [submissionId]
+    );
+    return queryResult.isSuccess;
 }
 
 /**
@@ -265,7 +303,7 @@ async function updatePicture(submissionId, pictureBuffer) {
  * @param { typeof Submission.prototype.isArchived } isArchived
  * @returns { Promise<boolean> }
  */
-async function updateArchivedState(submissionId, isArchived = true) {
+async function updateIsArchived(submissionId, isArchived = true) {
     const queryResult = await Database.doQuery(
         `
         UPDATE Submission
@@ -303,9 +341,12 @@ module.exports = {
     getDistrictId,
     getCitizenId,
     getPicture,
+    getSubmissionIdAndReportIdPair,
+    addSubmissionToReport,
+    removeSubmissionFromReport,
     add,
     updateInfo,
     updatePicture,
-    updateArchivedState,
+    updateIsArchived,
     remove
 };

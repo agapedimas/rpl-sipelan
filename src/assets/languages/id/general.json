@@ -31,6 +31,8 @@
     "close": "Tutup",
     "success": "Berhasil",
     "failed": "Gagal",
+    "hide": "Sembunyikan",
+    "show": "Tampilkan",
 
     "errors": {
         "page_not_found": {

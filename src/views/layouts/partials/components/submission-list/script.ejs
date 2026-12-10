@@ -151,12 +151,16 @@
         addObjectBinding(itemData, "description", function(newValue) {
             descriptionElement.innerText = newValue;
         });
+        
+        const pictureElement = document.createElement("img");
+        pictureElement.classList.add("picture", "hidden");
+        pictureElement.onerror = o => pictureElement.remove();
+        pictureElement.onload = o => pictureElement.classList.remove("hidden");
+        pictureElement.src = "/api/submission/" + itemData.id + "/picture";
 
         const itemContainer = document.createElement("div");
         itemContainer.classList.add("stack", "clickable");
-        itemContainer.append(headerElement);
-        itemContainer.append(descriptionElement);
-        itemContainer.append(footerElement);
+        itemContainer.append(headerElement, descriptionElement, footerElement, pictureElement);
 
         itemData.isItemActive = false;
         addObjectBinding(itemData, "isItemActive", function(newValue) {

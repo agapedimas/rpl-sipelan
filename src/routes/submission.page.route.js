@@ -10,12 +10,6 @@ Routes.getMapping("/submissions",
     AccountMiddleware.assignAccountInfo,
     PageController.sendRenderedPage("submissions", "citizen")
 );
-Routes.getMapping("/submissions/new",
-    MainMiddleware.viewAsCitizen,
-    AccountMiddleware.assignAccountInfo,
-    SubmissionMiddleware.askNewSubmission,
-    PageController.sendRenderedPage("submissions", "citizen")
-);
 Routes.getMapping("/officer/submissions",
     MainMiddleware.viewAsOfficer,
     AccountMiddleware.assignAccountInfo,

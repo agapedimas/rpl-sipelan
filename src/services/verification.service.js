@@ -63,8 +63,17 @@ async function isSubmissionVerifiedOrRejected(submissionId) {
     return verification !== null;
 }
 
+/**
+ * @param { typeof Verification.prototype.submissionId } submissionId 
+ * @returns { Promise<boolean> }
+ */
+async function isSubmissionVerified(submissionId) {
+    const verification = await VerificationRepository.findBySubmissionId(submissionId);
+    return verification?.status === "verified";
+}
+
 module.exports = {
     findAll, findAllByStatus, findBySubmissionId, findAllByVerifierId,
-    isSubmissionVerifiedOrRejected,
+    isSubmissionVerifiedOrRejected, isSubmissionVerified,
     add
 };

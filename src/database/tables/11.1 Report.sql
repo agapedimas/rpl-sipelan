@@ -10,8 +10,14 @@ CREATE TABLE IF NOT EXISTS Report (
     description TEXT NOT NULL,
     time BIGINT NOT NULL,
 
+    districtId INT UNSIGNED NOT NULL,
     disasterTypeId INT UNSIGNED NOT NULL,
 
+    FOREIGN KEY (districtId)
+        REFERENCES District(id)
+        ON UPDATE CASCADE
+        ON DELETE RESTRICT,
+        
     FOREIGN KEY (disasterTypeId)
         REFERENCES DisasterType(id)
         ON UPDATE CASCADE
