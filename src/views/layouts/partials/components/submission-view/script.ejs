@@ -275,6 +275,30 @@
             ]
         });
     }
+    addSubmissionToReportButton.onclick = async function() {
+        const report = await selectReportForConsolidationAsync(activeSubmission.districtId, activeSubmission.disasterTypeId, this);
+        Components.ActionSheet.Open({
+            Title: "<%= language('submission.add_to_report.confirmation.title') %>".format(report.title),
+            Description: "<%= language('submission.add_to_report.confirmation.description') %>",
+            Actions: [
+                { 
+                    Title: "<%= language('submission.add_to_report.title') %>", 
+                    Type: "Options.Accent", 
+                    Action: async function() {
+                        const isSuccess = await addSubmissionToReport(report.id);
+                        if (isSuccess) {
+                            activeSubmission.reportId = report.id;
+                            assignReportInfo(report);
+                        }
+                    }
+                },
+                { 
+                    Title: "<%= language('general.cancel') %>", 
+                    Type: "Footer"
+                }
+            ]
+        });
+    }
     removeSubmissionFromReportButton.onclick = async function() {
         Components.ActionSheet.Open({
             Title: "<%= language('submission.remove_from_report.confirmation.title') %>",
@@ -374,6 +398,37 @@
         catch (error) {
             Components.Notification.Send({ 
                 Id: "archive_failed", 
+                Title: "<%= language('profile.errors.title') %>", 
+                Message: error.message || "<%= language('profile.errors.UNKNOWN') %>".format(error.cause.details), 
+                Icon: "\ufe64", 
+                Buttons: [{Text: "<%= language('general.ok') %>"}] 
+            }); 
+
+            return false;
+        }
+    }
+
+    async function addSubmissionToReport(reportId) {
+        try {
+            const formData = new FormData();
+            formData.set("reportId", reportId);
+
+            let path = "/api/submission/" + activeSubmission.id + "/addToReport";
+            const submitRequest = await fetch(path, { method: "PATCH", body: formData });
+
+            const responseBody = await submitRequest.json();
+            const data = responseBody?.data;
+
+            if (submitRequest.ok) {
+                return true;
+            }
+            else {
+                throw new Error(responseBody.message, { cause: { details: submitRequest.status } });
+            }
+        }
+        catch (error) {
+            Components.Notification.Send({ 
+                Id: "remove_from_report_failed", 
                 Title: "<%= language('profile.errors.title') %>", 
                 Message: error.message || "<%= language('profile.errors.UNKNOWN') %>".format(error.cause.details), 
                 Icon: "\ufe64", 

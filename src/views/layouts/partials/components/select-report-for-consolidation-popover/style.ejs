@@ -1,5 +1,5 @@
 <style>
-    #selectSubmissionForConsolidationPopover .list {
+    #selectReportForConsolidationPopover .list {
         margin-top: calc(var(--padding) * -1 + 0.3em);
 
         .stack {
@@ -21,27 +21,11 @@
             display: grid;
             gap: 0.15em;
 
-            .author {
-                display: grid;
-                grid-auto-flow: column;
-                grid-auto-columns: max-content auto;
-                gap: 0.5em;
-                align-items: center;
-                font-weight: 500;
-                letter-spacing: 0.025em;    
-                margin-top: 0.5em;
-
-                img {
-                    width: 1.5em;
-                    border-radius: 100%;
-                    object-fit: cover;
-                }
-
-                .time {
-                    color: var(--foreground-description);
-                }
+            .title {
+                font-weight: 800;
+                font-size: 1.15rem;
             }
-
+            
             .description {
                 display: -webkit-box;
                 max-height: calc(3 * 1.2em);
@@ -55,13 +39,6 @@
             .time {
                 color: var(--foreground-description);
             }
-        }
-
-        .picture {
-            width: 100px;
-            aspect-ratio: 16/9;
-            object-fit: cover;
-            border-radius: 7px;
         }
     }
 </style>

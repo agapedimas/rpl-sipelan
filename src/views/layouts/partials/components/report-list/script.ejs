@@ -117,7 +117,10 @@
         const submissionCountElement = document.createElement("span");
         submissionCountElement.classList.add("submission-count");
         submissionCountElement.innerText = "<%= language('report.submission.count.title') %>".format(itemData.submissionCount);
-
+        addObjectBinding(itemData, "submissionCount", function(newValue) {
+        submissionCountElement.innerText = "<%= language('report.submission.count.title') %>".format(newValue);
+        });
+        
         const footerElement = document.createElement("div");
         footerElement.classList.add("footer");
         footerElement.append(timeElement);

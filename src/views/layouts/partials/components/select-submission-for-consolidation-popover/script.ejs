@@ -86,9 +86,7 @@
 
         const pictureElement = document.createElement("img");
         pictureElement.classList.add("picture");
-        pictureElement.onerror = function() {
-            pictureElement.src = "";
-        };
+        pictureElement.onerror = o => pictureElement.remove();
         pictureElement.src = "/api/submission/" + itemData.id + "/picture";
 
         const itemContainer = document.createElement("div");

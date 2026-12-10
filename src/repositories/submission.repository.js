@@ -208,7 +208,7 @@ async function getSubmissionIdAndReportIdPair(submissionId, reportId) {
         "SELECT * FROM PartOfReport WHERE reportId = ? AND submissionId = ?",
         [reportId, submissionId]
     );
-    return dataResults?.at(0) || null;
+    return queryResult.rows?.at(0) || null;
 }
 
 /**

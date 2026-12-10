@@ -37,7 +37,11 @@
     },
 
     "add_to_report": {
-        "title": "Tambahkan ke Laporan Resmi"
+        "title": "Tambahkan ke Laporan Resmi",
+        "confirmation": {
+            "title": "Tambahkan submisi laporan ini ke laporan resmi '{0}'?",
+            "description": "Submisi laporan ini akan tampil dan dapat dilihat oleh seluruh warga."
+        }
     },
     "remove_from_report": {
         "title": "Hapus dari Laporan Resmi",
