@@ -6,7 +6,7 @@ CREATE TABLE IF NOT EXISTS City (
     FOREIGN KEY (provinceId)
         REFERENCES Province(id)
         ON UPDATE CASCADE
-        ON DELETE RESTRICT,
+        ON DELETE CASCADE,
 
     PRIMARY KEY (id),
     UNIQUE KEY (name, provinceId),
