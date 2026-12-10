@@ -128,11 +128,18 @@ async function checkEditAccess(req, res, next) {
     return next();
 }
 
+/** @type {import("express").RequestHandler} */
+async function askNewSubmission(req, res, next) {
+    res.locals.isRequestedForNewSubmission = true;
+    next();
+}
+
 module.exports = {
     checkDistrictAccess,
     checkRequiredFields,
     checkValidity,
     checkExistence,
     checkOwnershipAccess,
-    checkEditAccess
+    checkEditAccess,
+    askNewSubmission
 };

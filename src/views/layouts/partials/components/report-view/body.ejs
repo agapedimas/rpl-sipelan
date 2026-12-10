@@ -14,7 +14,7 @@
         </span>
     </div>
     <section id="reportBriefSection">
-        <img id="reportPicture" class="hidden"/>
+        <div id="reportPictures"></div>
         <div id="reportDescription"></div>
     </section>
     <section id="reportDetailsSection" ad-header="<%= language('report.details.title') %>">
@@ -58,6 +58,11 @@
             }) 
         %>
     </section>
+    <% if (component.role === "citizen") { %> 
+        <div class="actions">
+            <button id="addNewSubmissionButton" class="accent"><%= language('submission.new_button.title' ) %></button>
+        </div>
+    <% } %>
 </div>
 <%- include('./script.ejs', { component }) %>
 <% if (component.role === "officer") { %> 

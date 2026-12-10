@@ -1,5 +1,5 @@
 <% 
-    data.page.title = language('submission.title');
+    data.page.title = language('submission.my.title');
     data.page.usesSecondaryActivity = true;
 %>
 
@@ -54,3 +54,12 @@
         submissionList.showFilterOptions(event);
     }
 </script>
+
+<% if (typeof isRequestedForNewSubmission !== "undefined" && isRequestedForNewSubmission === true) { %>
+    <script>
+        history.replaceState(null, null, "/submissions");
+        document.addEventListener("DOMContentLoaded", async function() {
+            addSubmissionButton.click();
+        });
+    </script>
+<% } %>
