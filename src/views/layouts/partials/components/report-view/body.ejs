@@ -60,8 +60,17 @@
     </section>
     <% if (component.role === "citizen") { %> 
         <div class="actions">
-            <button id="addNewSubmissionButton" class="accent"><%= language('submission.new_button.title' ) %></button>
+            <button id="addNewSubmissionButton" class="accent" <%= typeof account === "undefined" ? "disabled" : "" %>><%= language('submission.follow_up_button.title' ) %></button>
         </div>
+        <% if (typeof account !== "undefined") { %> 
+            <%- 
+                include('/layouts/partials/components/add-edit-submission-popover/body', { 
+                    component: {
+                        type: "add"
+                    }
+                }) 
+            %>
+        <% } %>
     <% } %>
 </div>
 <%- include('./script.ejs', { component }) %>

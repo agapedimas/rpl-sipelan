@@ -36,6 +36,15 @@
         }
     },
 
+    "report": {
+        "related": {
+            "title": "Laporan Resmi Terkait"
+        },
+        "suggestion": {
+            "title": "Laporan resmi yang mungkin berkaitan"
+        }
+    },
+
     "add_to_report": {
         "title": "Tambahkan ke Laporan Resmi",
         "confirmation": {
@@ -51,8 +60,8 @@
         }
     },
 
-    "new_button": {
-        "title": "Buat Submisi Baru"
+    "follow_up_button": {
+        "title": "Tambah Follow Up Laporan"
     },
 
     "add_dialog": {

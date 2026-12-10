@@ -113,7 +113,7 @@ async function findAllByDistrictIdAndQueryOrVerificationStatusOrDisasterTypeId(d
  */
 async function findAllByReportId(reportId) {
     const queryResult = await Database.doQuery(
-        "SELECT * FROM SubmissionListItem WHERE reportId = ? AND isArchived = FALSE ORDER BY time DESC",
+        "SELECT * FROM SubmissionListItem WHERE reportId = ? AND isArchived = FALSE AND verificationStatus = 'verified' ORDER BY time DESC",
         reportId);
 
     const dataResults = SqlUtil.convertRowToClass(

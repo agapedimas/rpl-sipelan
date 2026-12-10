@@ -84,6 +84,18 @@ async function findBySubmissionId(submissionId) {
 }
 
 /**
+ * Get a single report record that matched with the given submission id
+ * @param { string } submissionId 
+ * @param { typeof Report.prototype.districtId } districtId 
+ * @param { typeof Report.prototype.disasterTypeId } disasterTypeId 
+ * @returns { Promise<Report?> }
+ */
+async function getSuggestion(query, districtId, disasterTypeId) {
+    const report = await ReportRepository.getSuggestion(query, districtId, disasterTypeId);
+    return report;
+}
+
+/**
  * @param { typeof Report.prototype.id } reportId 
  * @returns { Promise<boolean> }
  */
@@ -161,6 +173,7 @@ async function remove(id) {
 module.exports = {
     findAllByDistrictId, findAllByDistrictIdAndQueryOrStatusOrDisasterTypeId,
     findByReportId, findBySubmissionId,
+    getSuggestion,
     doesReportExist,
     doesReportExistOrNotArchived,
     getSubmissionIds,

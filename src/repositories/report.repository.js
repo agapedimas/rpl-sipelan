@@ -60,6 +60,106 @@ async function findAllByDistrictIdAndQueryOrStatusOrDisasterTypeId(districtId, q
 }
 
 /**
+ * Find the most relevant Report based on the given query.
+ * @param { string } query
+ * @param { typeof Report.prototype.districtId } districtId
+ * @param { typeof Report.prototype.disasterTypeId } disasterTypeId
+ * @returns { Promise<ReportListItem?> }
+ */
+async function getSuggestion(query, districtId, disasterTypeId) {
+    const normalizedQuery = query.trim().toLowerCase().replace(/\s+/g, " ");
+    const keywords = [...new Set(normalizedQuery.match(/[\p{L}\p{N}]+/gu) || [])];
+
+    if (keywords.length < 5)
+        return null;
+
+    const scoreQueries = [];
+    const scoreValues = [];
+
+    // Exact phrase matching
+    scoreQueries.push("(CASE WHEN LOWER(R.title) LIKE ? THEN 10 ELSE 0 END)");
+    scoreQueries.push("(CASE WHEN LOWER(R.description) LIKE ? THEN 8 ELSE 0 END)");
+    scoreQueries.push(`
+        (CASE WHEN EXISTS (
+            SELECT 1
+            FROM PartOfReport
+            INNER JOIN Submission
+                ON Submission.id = PartOfReport.submissionId
+            WHERE
+                PartOfReport.reportId = R.id
+                AND Submission.isArchived = FALSE
+                AND LOWER(Submission.description) LIKE ?
+        ) THEN 6 ELSE 0 END)
+    `);
+
+    const phrasePattern = "%" + normalizedQuery + "%";
+    scoreValues.push(phrasePattern, phrasePattern, phrasePattern);
+
+    // Individual keyword matching
+    for (const keyword of keywords) {
+        const pattern = "%" + keyword + "%";
+
+        scoreQueries.push("(CASE WHEN LOWER(R.title) LIKE ? THEN 5 ELSE 0 END)");
+        scoreQueries.push("(CASE WHEN LOWER(R.description) LIKE ? THEN 3 ELSE 0 END)");
+        scoreQueries.push(`
+            (CASE WHEN EXISTS (
+                SELECT 1
+                FROM PartOfReport
+                INNER JOIN Submission
+                    ON Submission.id = PartOfReport.submissionId
+                WHERE
+                    PartOfReport.reportId = R.id
+                    AND Submission.isArchived = FALSE
+                    AND LOWER(Submission.description) LIKE ?
+            ) THEN 2 ELSE 0 END)
+        `);
+
+        scoreValues.push(pattern, pattern, pattern);
+    }
+
+    // Only consider Reports created within the last month
+    const minimumTime = new Date();
+    minimumTime.setMonth(minimumTime.getMonth() - 1);
+
+    const minimumTimeValue = minimumTime.getTime();
+
+    const values = [
+        ...scoreValues,
+        districtId,
+        disasterTypeId,
+        minimumTimeValue
+    ];
+
+    const queryResult = await Database.doQuery(
+        `
+            SELECT *
+            FROM (
+                SELECT
+                    R.*,
+                    (${scoreQueries.join(" + ")}) AS relevanceScore
+                FROM
+                    ReportListItem R
+                WHERE
+                    R.districtId = ?
+                    AND R.disasterTypeId = ?
+                    AND R.isArchived = FALSE
+                    AND R.time >= ?
+            ) AS Suggestions
+            WHERE
+                relevanceScore > 0
+            ORDER BY
+                relevanceScore DESC,
+                time DESC
+            LIMIT 1
+        `,
+        values
+    );
+
+    const dataResults = SqlUtil.convertRowToClass(queryResult.rows, ReportListItem);
+    return dataResults?.at(0) || null;
+}
+
+/**
  * Show a single report record in the database that matched with the given report id
  * @param { typeof Report.prototype.id } id 
  * @param { typeof Report.prototype.districtId } districtId 
@@ -279,7 +379,7 @@ async function deletePartOfReport(id) {
 
 module.exports = {
     findAllByDistrictId, findAllByDistrictIdAndQueryOrStatusOrDisasterTypeId, 
-    findByReportId, findBySubmissionId,
+    findByReportId, findBySubmissionId, getSuggestion,
     getSubmissionIds,
     getDistrictId,
     add,

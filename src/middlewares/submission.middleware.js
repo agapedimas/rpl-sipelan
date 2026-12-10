@@ -89,9 +89,19 @@ async function checkExistence(req, res, next) {
     }
 
     if (reportId != null) {
-        // Archived reports already checked on ReportMiddleware
-        if (await ReportService.doesReportExist(reportId) === false) {
-            return ResponseUtil.sendApiResponse(res, 400, "Report with id '" + reportId + "' is not found.");
+        const accountId = req.session.accountId;
+        const accountRole = await AccountService.getRole(accountId);
+
+        // Only Officers can accesss archived reports
+        if (accountRole == "officer") {
+            if (await ReportService.doesReportExist(reportId) === false) {
+                return ResponseUtil.sendApiResponse(res, 400, "Report with id '" + reportId + "' is not found.");
+            }
+        }
+        else {
+            if (await ReportService.doesReportExistOrNotArchived(reportId) === false) {
+                return ResponseUtil.sendApiResponse(res, 400, "Report with id '" + reportId + "' is not found.");
+            }
         }
     }
 
@@ -166,12 +176,6 @@ async function checkEditAccess(req, res, next) {
     return next();
 }
 
-/** @type {import("express").RequestHandler} */
-async function askNewSubmission(req, res, next) {
-    res.locals.isRequestedForNewSubmission = true;
-    next();
-}
-
 module.exports = {
     checkDistrictAccess,
     checkRequiredFields,
@@ -179,6 +183,5 @@ module.exports = {
     checkDuplicates,
     checkExistence,
     checkOwnershipAccessForCitizen,
-    checkEditAccess,
-    askNewSubmission
+    checkEditAccess
 };

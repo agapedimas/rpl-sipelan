@@ -161,7 +161,8 @@
     }
 
     addNewSubmissionButton.onclick = async function() {
-        location.href = "/submissions/new";
+        await addSubmissionAsync(activeReport.id, this);
+        location.href = "/submissions";
     }
     
     logImage.addEventListener("load", function() {

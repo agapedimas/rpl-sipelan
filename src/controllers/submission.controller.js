@@ -1,5 +1,6 @@
 const ResponseUtil = require("../utils/response.util");
 
+const ReportService = require("../services/report.service");
 const SubmissionService = require("../services/submission.service");
 
 /** @type {import("express").RequestHandler} */
@@ -99,14 +100,28 @@ async function removeSubmissionFromReport(req, res) {
 /** @type {import("express").RequestHandler} */
 async function add(req, res) {
     const citizenId = req.session.accountId;
-    let { description, districtId, disasterTypeId } = req.body;
+    let { description, districtId, disasterTypeId, reportId } = req.body;
+
+    // If user follow up official report,
+    // make sure submission's data matches with report
+    if (reportId) {
+        const report = await ReportService.findByReportId(reportId);
+        districtId = report.districtId;
+        disasterTypeId = report.disasterTypeId;
+    }
 
     const submissionId = await SubmissionService.add(description, districtId, citizenId, disasterTypeId);
 
-    if (submissionId != null)
-        return ResponseUtil.sendApiResponse(res, 201, null, { submissionId: submissionId });
-    else
+    if (submissionId == null)
         return ResponseUtil.sendApiResponse(res, 500, "Something went wrong.");
+
+    if (reportId) {
+        const isSuccess = await SubmissionService.addSubmissionToReport(submissionId, reportId);
+        if (isSuccess == false)
+            return ResponseUtil.sendApiResponse(res, 500, "Unable to add submission to report.");
+    }
+
+    return ResponseUtil.sendApiResponse(res, 201, null, { submissionId: submissionId });
 }
 
 

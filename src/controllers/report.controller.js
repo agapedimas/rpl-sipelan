@@ -48,6 +48,13 @@ async function findByReportId(req, res) {
 }
 
 /** @type {import("express").RequestHandler} */
+async function getSuggestion(req, res) {
+    const { query, districtId, disasterTypeId } = req.query;
+    const report = await ReportService.getSuggestion(query, districtId, disasterTypeId);
+    return ResponseUtil.sendApiResponse(res, 200, null, { report: report });
+}
+
+/** @type {import("express").RequestHandler} */
 async function getPicture(req, res) {
     const { reportId } = req.params;
 
@@ -126,6 +133,7 @@ module.exports = {
     add,
     getPicture,
     find, findByReportId, 
+    getSuggestion,
     archive, unarchive, 
     updateInfo,
     remove

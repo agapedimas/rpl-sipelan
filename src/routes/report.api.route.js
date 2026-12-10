@@ -9,6 +9,10 @@ const SubmissionController = require("../controllers/submission.controller");
 Routes.getMapping("/api/report",
     ReportController.find
 );
+Routes.getMapping("/api/report/suggest",
+    MainMiddleware.accessAsCitizen,
+    ReportController.getSuggestion
+);
 Routes.getMapping("/api/report/:reportId",
     MainMiddleware.accessAsCitizenOrVolunteerOrOfficer,
     ReportMiddleware.checkExistence,
