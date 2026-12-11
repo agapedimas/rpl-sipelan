@@ -61,14 +61,14 @@
     }
 
     deleteLogCategoryButton.onclick = async function() {
-        Components.ActionSheet.Open({
-            Title: "<%= language('log_category.delete_dialog.confirmation.title') %>".format(activeLogCategory.name),
-            Description: "<%= language('log_category.delete_dialog.confirmation.description') %>".format(activeLogCategory.name),
-            Actions: [
-                { 
-                    Title: "<%= language('general.delete') %>", 
-                    Type: "Options.Critical", 
-                    Action: async function() {
+        showAlert(
+            "<%= language('log_category.delete_dialog.confirmation.title') %>".format(activeLogCategory.name),
+            "<%= language('log_category.delete_dialog.confirmation.description') %>".format(activeLogCategory.name),
+            [
+                new AlertOption(
+                    "<%= language('general.delete') %>",
+                    "Options.Critical",
+                    async function() {
                         const isSuccess = await deleteLogCategory();
                         if (isSuccess) {
                             activeLogCategory.isActive = false;
@@ -76,13 +76,13 @@
                             logCategoryList.refreshList();
                         }
                     }
-                },
-                { 
-                    Title: "<%= language('general.cancel') %>", 
-                    Type: "Footer"
-                }
+                ),
+                new AlertOption(
+                    "<%= language('general.cancel') %>",
+                    "Footer"
+                )
             ]
-        });
+        );
     }
 
     if (window["editLogCategoryButton"])
@@ -117,13 +117,12 @@
             }
         }
         catch (error) {
-            Components.Notification.Send({ 
-                Id: "delete_log_category_failed", 
-                Title: "<%= language('profile.errors.title') %>", 
-                Message: error.message || "<%= language('profile.errors.UNKNOWN') %>".format(error.cause.details), 
-                Icon: "\ufe64", 
-                Buttons: [{Text: "<%= language('general.ok') %>"}] 
-            }); 
+            showNotification(
+                "delete_log_category_failed",
+                "<%= language('log_category.errors.delete.title') %>",
+                error.message || "<%= language('log_category.errors.delete.description') %>".format(error.cause.details),
+                "\ufe64"
+            );
 
             return false;
         }

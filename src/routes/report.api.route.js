@@ -55,14 +55,6 @@ Routes.patchMapping("/api/report/:reportId",
     ReportController.updateInfo
 );
 
-// DELETE
-Routes.deleteMapping("/api/report/:reportId",
-    MainMiddleware.accessAsOfficer,
-    ReportMiddleware.checkDistrictAccess,
-    ReportMiddleware.checkExistence,
-    ReportController.remove
-);
-
 // Manage Report picture
 Routes.getMapping("/api/report/:reportId/picture",
     ReportMiddleware.checkExistence,

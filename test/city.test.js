@@ -3,7 +3,7 @@ const {
     assert,
     getRequest,
     postRequest,
-    putRequest,
+    patchRequest,
     deleteRequest
 } = require("./main.test");
 
@@ -28,30 +28,22 @@ const uniqueSuffix = Date.now()
 
 const cityName = `Kota Uji ${uniqueSuffix}`;
 const updatedCityName = `Kota Revisi ${uniqueSuffix}`;
+const bulkCityName = `Kota Bulk Uji ${uniqueSuffix}`;
 
 test("City API", async function(t) {
 
     let selectedProvinceId = null;
+    let selectedCity = null;
     let createdCityId = null;
+    let createdBulkCityId = null;
 
     // Menguji pengambilan seluruh data City.
-    await t.test("GET all cities", async function() {
+    await t.test("GET cities requires Province ID", async function() {
         const response = await getRequest("/api/city");
 
-        assert.equal(response.status, 200);
-
-        const result = await response.json();
-
-        assert.ok(Array.isArray(result.data.cities));
-
-        for (const city of result.data.cities) {
-            assert.ok(city.id != null);
-            assert.ok(city.provinceId != null);
-            assert.equal(typeof city.name, "string");
-        }
+        assert.equal(response.status, 400);
     });
 
-    // Menguji pengambilan City berdasarkan Province ID.
     await t.test("GET cities by province ID", async function(t) {
         const provinceResponse = await getRequest("/api/province");
 
@@ -63,20 +55,33 @@ test("City API", async function(t) {
             return t.skip("Belum ada data Province.");
         }
 
-        const selectedProvince = provinceResult.data.provinces[0];
-        selectedProvinceId = selectedProvince.id;
+        let cities = [];
 
-        const response = await getRequest(
-            `/api/city?provinceId=${selectedProvinceId}`
-        );
+         // Mencari Province yang sudah memiliki City.
+        for (const province of provinceResult.data.provinces) {
+            const response = await getRequest(
+                `/api/city?provinceId=${province.id}`
+            );
 
-        assert.equal(response.status, 200);
+            assert.equal(response.status, 200);
 
-        const result = await response.json();
+            const result = await response.json();
 
-        assert.ok(Array.isArray(result.data.cities));
+            assert.ok(Array.isArray(result.data.cities));
 
-        for (const city of result.data.cities) {
+            if (result.data.cities.length > 0) {
+                selectedProvinceId = province.id;
+                selectedCity = result.data.cities[0];
+                cities = result.data.cities;
+                break;
+            }
+        }
+
+        if (selectedProvinceId == null) {
+            return t.skip("Belum ada Province yang memiliki City.");
+        }
+
+        for (const city of cities) {
             assert.equal(
                 String(city.provinceId),
                 String(selectedProvinceId)
@@ -86,20 +91,12 @@ test("City API", async function(t) {
 
     // Menguji pencarian City berdasarkan nama.
     await t.test("GET cities by name query", async function(t) {
-        const listResponse = await getRequest("/api/city");
-
-        assert.equal(listResponse.status, 200);
-
-        const listResult = await listResponse.json();
-
-        if (listResult.data.cities.length === 0) {
+        if (selectedCity == null) {
             return t.skip("Belum ada data City.");
         }
 
-        const selectedCity = listResult.data.cities[0];
-
         const response = await getRequest(
-            `/api/city?query=${encodeURIComponent(selectedCity.name)}`
+            `/api/city?query=${encodeURIComponent(selectedCity.name)}&provinceId=${selectedProvinceId}`
         );
 
         assert.equal(response.status, 200);
@@ -113,17 +110,9 @@ test("City API", async function(t) {
 
     // Menguji pengambilan detail City berdasarkan ID.
     await t.test("GET city by ID", async function(t) {
-        const listResponse = await getRequest("/api/city");
-
-        assert.equal(listResponse.status, 200);
-
-        const listResult = await listResponse.json();
-
-        if (listResult.data.cities.length === 0) {
+        if (selectedCity == null) {
             return t.skip("Belum ada data City.");
         }
-
-        const selectedCity = listResult.data.cities[0];
 
         const response = await getRequest(
             `/api/city/${selectedCity.id}`
@@ -139,12 +128,13 @@ test("City API", async function(t) {
         );
 
         assert.equal(result.data.city.name, selectedCity.name);
+
         assert.equal(
             String(result.data.city.provinceId),
             String(selectedCity.provinceId)
         );
     });
-
+    
     // Menguji apakah penambahan City memerlukan akses Admin.
     await t.test("POST city requires Admin access", async function() {
         const response = await postRequest("/api/city", {
@@ -158,10 +148,9 @@ test("City API", async function(t) {
     });
 
     // Menguji apakah perubahan City memerlukan akses Admin.
-    await t.test("PUT city requires Admin access", async function() {
-        const response = await putRequest("/api/city/1", {
+    await t.test("PATCH city requires Admin access", async function() {
+        const response = await patchRequest("/api/city/1", {
             body: {
-                cityId: 1,
                 name: "Kota Tanpa Hak",
                 provinceId: 1
             }
@@ -195,10 +184,9 @@ test("City API", async function(t) {
 
         // Menguji apakah Citizen dilarang mengubah City.
         await t.test("Citizen cannot update a city", async function() {
-            const response = await putRequest("/api/city/1", {
+            const response = await patchRequest("/api/city/1", {
                 ...citizenOptions,
                 body: {
-                    cityId: 1,
                     name: "Kota Akses Citizen",
                     provinceId: 1
                 }
@@ -333,28 +321,27 @@ test("City API", async function(t) {
     });
 
     // Menguji perubahan City yang tidak ditemukan.
-    await t.test("PUT returns 404 for non-existent city", async function(t) {
+    await t.test("PATCH rejects non-existent city", async function(t) {
         if (selectedProvinceId == null) {
             return t.skip("Belum ada data Province untuk pengujian.");
         }
 
-        const response = await putRequest(
+        const response = await patchRequest(
             `/api/city/${NON_EXISTENT_ID}`,
             {
                 ...adminOptions,
                 body: {
-                    cityId: NON_EXISTENT_ID,
                     name: "Kota Tidak Ditemukan",
                     provinceId: selectedProvinceId
                 }
             }
         );
 
-        assert.equal(response.status, 404);
+        assert.equal(response.status, 400);
     });
 
     // Menguji penghapusan City yang tidak ditemukan.
-    await t.test("DELETE returns 404 for non-existent city", async function() {
+    await t.test("DELETE rejects non-existent city", async function() {
         const response = await deleteRequest(
             `/api/city/${NON_EXISTENT_ID}`,
             {
@@ -363,7 +350,18 @@ test("City API", async function(t) {
             }
         );
 
-        assert.equal(response.status, 404);
+        assert.equal(response.status, 400);
+    });
+
+    // Menguji pengambilan City dengan ID yang tidak ditemukan.
+    await t.test("GET returns null for non-existent city", async function() {
+        const response = await getRequest(`/api/city/${NON_EXISTENT_ID}`);
+
+        assert.equal(response.status, 200);
+
+        const result = await response.json();
+
+        assert.equal(result.data.city, null);
     });
 
     try {
@@ -407,18 +405,53 @@ test("City API", async function(t) {
             assert.equal(detail.data.city.name, cityName);
         });
 
+        // Menguji penolakan nama City yang sudah digunakan.
+        await t.test("POST rejects duplicate city name", async function(t) {
+            if (createdCityId == null) {
+                return t.skip("Test tambah City belum berhasil.");
+            }
+
+            const response = await postRequest("/api/city", {
+                ...adminOptions,
+                body: {
+                    name: cityName,
+                    provinceId: selectedProvinceId
+                }
+            });
+
+            assert.equal(response.status, 409);
+        });
+
+        // Menguji penolakan Province ID yang tidak ditemukan saat update.
+        await t.test("PATCH rejects non-existent province ID", async function(t) {
+            if (createdCityId == null) {
+                return t.skip("Test tambah City belum berhasil.");
+            }
+
+            const response = await patchRequest(
+                `/api/city/${createdCityId}`,
+                {
+                    ...adminOptions,
+                    body: {
+                        provinceId: NON_EXISTENT_ID
+                    }
+                }
+            );
+
+            assert.equal(response.status, 400);
+        });
+
         // Menguji Admin berhasil mengubah nama dan Province City.
         await t.test("Admin can update a city", async function(t) {
             if (createdCityId == null) {
                 return t.skip("Test tambah City belum berhasil.");
             }
 
-            const response = await putRequest(
+            const response = await patchRequest(
                 `/api/city/${createdCityId}`,
                 {
                     ...adminOptions,
                     body: {
-                        cityId: createdCityId,
                         name: updatedCityName,
                         provinceId: selectedProvinceId
                     }
@@ -456,7 +489,7 @@ test("City API", async function(t) {
                 }
             );
 
-            assert.equal(response.status, 204);
+            assert.equal(response.status, 200);
 
             // Memastikan City yang dihapus sudah tidak ditemukan.
             const detailResponse = await getRequest(
@@ -464,12 +497,67 @@ test("City API", async function(t) {
             );
 
             assert.equal(detailResponse.status, 200);
+            createdCityId = null;
 
             const detail = await detailResponse.json();
 
             assert.equal(detail.data.city, null);
 
-            createdCityId = null;
+        });
+
+        // Menguji Bulk Import City dan penggunaan kembali data duplikat.
+        await t.test("Admin can bulk add and reuse an existing city", async function(t) {
+            if (selectedProvinceId == null) {
+                return t.skip("Belum ada data Province untuk Bulk Import City.");
+            }
+
+            const response = await postRequest("/api/city/bulk", {
+                ...adminOptions,
+                body: {
+                    name: bulkCityName,
+                    provinceId: selectedProvinceId
+                }
+            });
+
+            assert.equal(response.status, 201);
+
+            const result = await response.json();
+            createdBulkCityId = result.data.cityId;
+
+            assert.ok(createdBulkCityId != null);
+
+            // Memastikan City hasil Bulk Import benar-benar tersimpan.
+            const detailResponse = await getRequest(
+                `/api/city/${createdBulkCityId}`
+            );
+
+            assert.equal(detailResponse.status, 200);
+
+            const detail = await detailResponse.json();
+
+            assert.equal(detail.data.city.name, bulkCityName);
+            assert.equal(
+                String(detail.data.city.provinceId),
+                String(selectedProvinceId)
+            );
+
+            // Menguji bahwa City duplikat menggunakan ID yang sudah ada.
+            const duplicateResponse = await postRequest("/api/city/bulk", {
+                ...adminOptions,
+                body: {
+                    name: bulkCityName,
+                    provinceId: selectedProvinceId
+                }
+            });
+
+            assert.equal(duplicateResponse.status, 202);
+
+            const duplicateResult = await duplicateResponse.json();
+
+            assert.equal(
+                String(duplicateResult.data.cityId),
+                String(createdBulkCityId)
+            );
         });
 
     } finally {
@@ -488,6 +576,21 @@ test("City API", async function(t) {
             if (cleanupResponse.status !== 204) {
                 console.error(
                     "Cleanup City gagal:",
+                    cleanupResponse.status
+                );
+            }
+        }
+
+        // Membersihkan City hasil Bulk Import.
+        if (createdBulkCityId != null) {
+            const cleanupResponse = await deleteRequest(
+                `/api/city/${createdBulkCityId}`,
+                adminOptions
+            );
+
+            if (cleanupResponse.status !== 200) {
+                console.error(
+                    "Cleanup Bulk City gagal:",
                     cleanupResponse.status
                 );
             }

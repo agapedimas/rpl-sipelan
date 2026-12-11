@@ -130,6 +130,13 @@ async function updateInfo(req, res) {
     const { submissionId } = req.params;
     let { description, districtId, disasterTypeId } = req.body;
 
+    // Don't update districtId and disasterTypeId if this Submission is already connected to Official Report
+    const report = await ReportService.findBySubmissionId(submissionId);
+    if (report) {
+        districtId = null;
+        disasterTypeId = null;
+    }
+
     const isSuccess = await SubmissionService.updateInfo(submissionId, description, districtId, disasterTypeId);
 
     if (isSuccess)

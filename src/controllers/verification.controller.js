@@ -1,5 +1,4 @@
 const ResponseUtil = require("../utils/response.util");
-const ValidatorUtil = require("../utils/validator.util");
 
 const SubmissionService = require("../services/submission.service");
 const VerificationService = require("../services/verification.service");
@@ -31,41 +30,6 @@ async function add(req, res){
 }
 
 /** @type {import("express").RequestHandler} */
-async function findAllByStatus(req, res) {
-
-    const { status } = req.query; 
-    const verifications = await VerificationService.findAllByStatus(status);
-
-    return sendApiResponseVerifications(res, verifications);
-}
-
-/** @type {import("express").RequestHandler} */
-async function findAllByVerifierId(req, res) {
-    const verifierId = req.session.accountId;
-    const verifications = await VerificationService.findAllByVerifierId(verifierId);
-
-    return sendApiResponseVerifications(res, verifications)
-}
-
-// untuk end point "/api/verification/" => jadi dia sekarang bisa menerima query parameter seperti verification?status=pending
-async function findAllVerification(req, res) {
-    // pakai query parameter di URL
-    // Diisi lewat input box (drop box), kemudian gunakan GET supaya data diubah ke URL jadi query parameter
-    const { status } = req.query;
-
-    // kalo ada status yang di pass ke controller maka jalankan handle findbystatus
-    if (status) {
-        if (typeof status !== "string" || !["verified", "rejected"].includes(status)) {
-            return ResponseUtil.sendApiResponse(res, 400, "This type of status is not available");
-        }
-        return findAllByStatus(req, res);
-    } else {
-        // kalo gk ada query status, pass ke controller yang handle verfierId
-        return findAllByVerifierId(req, res);
-    }
-}
-
-/** @type {import("express").RequestHandler} */
 async function findBySubmissionId(req, res) {
     const { submissionId } = req.params;
     const verification = await VerificationService.findBySubmissionId(submissionId);
@@ -76,23 +40,9 @@ async function findBySubmissionId(req, res) {
         return ResponseUtil.sendApiResponse(res, 200);
 }
 
-/**
- * Helper function for sending a response of verifications data
- * @param {typeof Promise<Array<Verification>>} verifications 
- * @returns { import("express").Response } httpResponse
- */
-function sendApiResponseVerifications(res, verifications){
-    if(!Array.isArray(verifications) || !verifications.length){
-        return ResponseUtil.sendApiResponse(res, 404, "Couldnt load the data");
-    } else {
-        return ResponseUtil.sendApiResponse(res, 200, "Getting verifications data", { verifications: verifications });
-    }
-}
-
 module.exports = {
     add,
     findBySubmissionId,
-    findAllVerification
 };
 
 

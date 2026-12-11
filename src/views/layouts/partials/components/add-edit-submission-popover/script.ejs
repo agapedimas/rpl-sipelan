@@ -14,10 +14,10 @@
     const submitAddEditSubmissionButton = document.getElementById("submit<%= component.type %>SubmissionButton");
     const cancelAddEditSubmissionButton = document.getElementById("cancel<%= component.type %>SubmissionButton");
     
-    const relatedOfficialReportList = document.getElementById("relatedOfficialReportList");
-    const relatedOfficialReportTitleText = document.getElementById("relatedOfficialReportTitleText");
-    const relatedOfficialReportDescriptionText = document.getElementById("relatedOfficialReportDescriptionText");
-    const relatedOfficialReportTimeText = document.getElementById("relatedOfficialReportTimeText");
+    const addEditRelatedOfficialReportList = document.getElementById("<%= component.type %>RelatedOfficialReportList");
+    const addEditRelatedOfficialReportTitleText = document.getElementById("<%= component.type %>RelatedOfficialReportTitleText");
+    const addEditRelatedOfficialReportDescriptionText = document.getElementById("<%= component.type %>RelatedOfficialReportDescriptionText");
+    const addEditRelatedOfficialReportTimeText = document.getElementById("<%= component.type %>RelatedOfficialReportTimeText");
     const suggestedOfficialReportList = document.getElementById("suggestedOfficialReportList");
     const suggestedOfficialReportTitleText = document.getElementById("suggestedOfficialReportTitleText");
     const suggestedOfficialReportDescriptionText = document.getElementById("suggestedOfficialReportDescriptionText");
@@ -56,13 +56,12 @@
             return;
 
         if (file.size > 3_000_000)
-            return Components.Notification.Send({ 
-                Id: "avatar_failed", 
-                Title: "<%= language('profile.profile_picture.change.errors.title') %>", 
-                Message: "<%= language('profile.profile_picture.change.errors.TOO_BIG') %>", 
-                Icon: "\ufe64", 
-                Buttons: [{Text: "<%= language('general.ok') %>"}] 
-            });
+            return showNotification(
+                "submission_picture_failed",
+                "<%= language('submission.picture.errors.title') %>",
+                "<%= language('submission.picture.errors.TOO_BIG') %>",
+                "\ufe64"
+            );
 
         addEditSubmissionPictureFormData.set("file", file);
         addEditPictureImage.src = URL.createObjectURL(file);
@@ -161,13 +160,13 @@
 
     function assignRelatedReportInfo(report) {
         if (report == null) {
-            relatedOfficialReportList.classList.add("hidden");
+            addEditRelatedOfficialReportList.classList.add("hidden");
         }
         else {
-            relatedOfficialReportList.classList.remove("hidden");
-            relatedOfficialReportTitleText.innerText = report.title;
-            relatedOfficialReportDescriptionText.innerText = report.description;
-            relatedOfficialReportTimeText.innerText = Formatter.Date(report.time);
+            addEditRelatedOfficialReportList.classList.remove("hidden");
+            addEditRelatedOfficialReportTitleText.innerText = report.title;
+            addEditRelatedOfficialReportDescriptionText.innerText = report.description;
+            addEditRelatedOfficialReportTimeText.innerText = Formatter.Date(report.time);
         }
     }
     function assignSuggestedReportInfo(report) {
@@ -211,13 +210,12 @@
             }
         }
         catch (error) {
-            Components.Notification.Send({ 
-                Id: "add_submission_failed", 
-                Title: "<%= language('profile.errors.title') %>", 
-                Message: error.message || "<%= language('profile.errors.UNKNOWN') %>".format(error.cause.details), 
-                Icon: "\ufe64", 
-                Buttons: [{Text: "<%= language('general.ok') %>"}] 
-            }); 
+            showNotification(
+                "add_submission_failed",
+                "<%= language('submission.errors.add.title') %>",
+                error.message || "<%= language('submission.errors.add.description') %>".format(error.cause.details),
+                "\ufe64"
+            );
 
             return;
         }
@@ -253,13 +251,12 @@
             }
         }
         catch (error) {
-            Components.Notification.Send({ 
-                Id: "update_submission_failed", 
-                Title: "<%= language('profile.errors.title') %>", 
-                Message: error.message || "<%= language('profile.errors.UNKNOWN') %>".format(error.cause.details), 
-                Icon: "\ufe64", 
-                Buttons: [{Text: "<%= language('general.ok') %>"}] 
-            }); 
+            showNotification(
+                "update_submission_failed",
+                "<%= language('submission.errors.update.title') %>",
+                error.message || "<%= language('submission.errors.update.description') %>".format(error.cause.details),
+                "\ufe64"
+            );
 
             return false;
         }
@@ -281,19 +278,18 @@
             return true;
         }
         catch (result) {
-            Components.Notification.Send({ 
-                Id: "avatar_failed", 
-                Title: "<%= language('profile.profile_picture.change.errors.title') %>", 
-                Message: result.responseJSON?.message || "<%= language('profile.profile_picture.change.errors.UNKNOWN') %>".format(result.status), 
-                Icon: "\ufe64", 
-                Buttons: [{Text: "<%= language('general.ok') %>"}] 
-            }); 
+            showNotification(
+                "submission_picture_failed",
+                "<%= language('submission.picture.errors.title') %>",
+                result.responseJSON?.message || "<%= language('submission.picture.errors.UNKNOWN') %>".format(result.status),
+                "\ufe64"
+            );
 
             return false;
         }
     }
 
-    async function addSubmissionAsync(reportId, element) {
+    async function addSubmissionAsync(element, reportId) {
         return new Promise(function(resolve) {
             addEditSubmissionCallback = function() {
                 resolve();
@@ -349,6 +345,21 @@
             addEditSubmissionCallback = function() {
                 resolve();
                 addEditSubmissionPopover.close();
+            }
+
+            if (submission.reportId) {
+                assignRelatedReportInfo(null);
+                addEditSelectDomicileButton.classList.add("hidden");
+                addEditDisasterTypeInput.parentElement.parentElement.classList.add("hidden");
+                fetchReportInfo(submission.reportId).then(function(report) {
+                    assignRelatedReportInfo(report);
+                });
+            }
+            else {
+                assignRelatedReportInfo(null);
+                addEditDescriptionInput.addEventListener("input", suggestionInputListener);
+                addEditSelectDomicileButton.classList.remove("hidden");
+                addEditDisasterTypeInput.parentElement.parentElement.classList.remove("hidden");
             }
 
             activeSubmission = submission;

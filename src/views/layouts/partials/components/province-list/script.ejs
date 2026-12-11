@@ -160,9 +160,9 @@
         }
         catch (error) {
             showNotification(
-                "delete_province_failed", 
-                "<%= language('profile.errors.title') %>", 
-                error.message || "<%= language('profile.errors.UNKNOWN') %>".format(error.cause.details), 
+                "delete_province_failed",
+                "<%= language('domicile.province.errors.delete.title') %>",
+                error.message || "<%= language('domicile.province.errors.delete.description') %>".format(error.cause.details),
                 "\ufe64"
             ); 
             return false;

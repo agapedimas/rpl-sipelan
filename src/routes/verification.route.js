@@ -1,10 +1,8 @@
 const Routes = require("../routes");
 
-const PageController = require("../controllers/page.http.controller");
 const VerificationController = require("../controllers/verification.controller");
 const VerificationMiddleware = require("../middlewares/verification.middleware");
 const MainMiddleware = require("../middlewares/main.http.middleware");
-
 
 // pakai path variable berisi submissionId
 Routes.getMapping("/api/verification/:submissionId",

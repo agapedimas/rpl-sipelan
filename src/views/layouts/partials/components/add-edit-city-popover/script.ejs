@@ -56,13 +56,12 @@
             }
         }
         catch (error) {
-            Components.Notification.Send({ 
-                Id: "add_city_failed", 
-                Title: "<%= language('profile.errors.title') %>", 
-                Message: error.message || "<%= language('profile.errors.UNKNOWN') %>".format(error.cause.details), 
-                Icon: "\ufe64", 
-                Buttons: [{Text: "<%= language('general.ok') %>"}] 
-            }); 
+            showNotification(
+                "add_city_failed",
+                "<%= language('domicile.city.errors.add.title') %>",
+                error.message || "<%= language('domicile.city.errors.add.description') %>".format(error.cause.details),
+                "\ufe64"
+            );
 
             return false;
         }
@@ -97,13 +96,12 @@
             }
         }
         catch (error) {
-            Components.Notification.Send({ 
-                Id: "update_city_failed", 
-                Title: "<%= language('profile.errors.title') %>", 
-                Message: error.message || "<%= language('profile.errors.UNKNOWN') %>".format(error.cause.details), 
-                Icon: "\ufe64", 
-                Buttons: [{Text: "<%= language('general.ok') %>"}] 
-            }); 
+            showNotification(
+                "update_city_failed",
+                "<%= language('domicile.city.errors.update.title') %>",
+                error.message || "<%= language('domicile.city.errors.update.description') %>".format(error.cause.details),
+                "\ufe64"
+            );
 
             return false;
         }

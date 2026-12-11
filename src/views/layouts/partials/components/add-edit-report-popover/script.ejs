@@ -85,51 +85,51 @@
     }
     
     archiveReportButton.onclick = function() {
-        Components.ActionSheet.Open({
-            Title: "<%= language('report.archive_dialog.confirmation.title') %>",
-            Description: "<%= language('report.archive_dialog.confirmation.description') %>",
-            Actions: [
-                { 
-                    Title: "<%= language('general.archive') %>", 
-                    Type: "Options.Critical", 
-                    Action: async function() {
+        showAlert(
+            "<%= language('report.archive_dialog.confirmation.title') %>",
+            "<%= language('report.archive_dialog.confirmation.description') %>",
+            [
+                new AlertOption(
+                    "<%= language('general.archive') %>",
+                    "Options.Critical",
+                    async function() {
                         const isSuccess = await archiveReport();
                         if (isSuccess) {
                             activeReport.isArchived = true;
                             addEditReportCallback();
                         }
                     }
-                },
-                { 
-                    Title: "<%= language('general.cancel') %>", 
-                    Type: "Footer"
-                }
+                ),
+                new AlertOption(
+                    "<%= language('general.cancel') %>",
+                    "Footer"
+                )
             ]
-        });
+        );
     }
 
     unarchiveReportButton.onclick = function() {
-        Components.ActionSheet.Open({
-            Title: "<%= language('report.unarchive_dialog.confirmation.title') %>",
-            Description: "<%= language('report.unarchive_dialog.confirmation.description') %>",
-            Actions: [
-                { 
-                    Title: "<%= language('general.unarchive') %>", 
-                    Type: "Options.Accent", 
-                    Action: async function() {
+        showAlert(
+            "<%= language('report.unarchive_dialog.confirmation.title') %>",
+            "<%= language('report.unarchive_dialog.confirmation.description') %>",
+            [
+                new AlertOption(
+                    "<%= language('general.unarchive') %>",
+                    "Options.Accent",
+                    async function() {
                         const isSuccess = await unarchiveReport();
                         if (isSuccess) {
                             activeReport.isArchived = false;
                             addEditReportCallback();
                         }
                     }
-                },
-                { 
-                    Title: "<%= language('general.cancel') %>", 
-                    Type: "Footer"
-                }
+                ),
+                new AlertOption(
+                    "<%= language('general.cancel') %>",
+                    "Footer"
+                )
             ]
-        });
+        );
     }
 
     async function fetchDisasterTypes() {
@@ -173,13 +173,12 @@
             }
         }
         catch (error) {
-            Components.Notification.Send({ 
-                Id: "add_report_failed", 
-                Title: "<%= language('profile.errors.title') %>", 
-                Message: error.message || "<%= language('profile.errors.UNKNOWN') %>".format(error.cause.details), 
-                Icon: "\ufe64", 
-                Buttons: [{Text: "<%= language('general.ok') %>"}] 
-            }); 
+            showNotification(
+                "add_report_failed",
+                "<%= language('report.errors.add.title') %>",
+                error.message || "<%= language('report.errors.add.description') %>".format(error.cause.details),
+                "\ufe64"
+            );
 
             return false;
         }
@@ -219,13 +218,12 @@
             }
         }
         catch (error) {
-            Components.Notification.Send({ 
-                Id: "update_report_failed", 
-                Title: "<%= language('profile.errors.title') %>", 
-                Message: error.message || "<%= language('profile.errors.UNKNOWN') %>".format(error.cause.details), 
-                Icon: "\ufe64", 
-                Buttons: [{Text: "<%= language('general.ok') %>"}] 
-            }); 
+            showNotification(
+                "update_report_failed",
+                "<%= language('report.errors.update.title') %>",
+                error.message || "<%= language('report.errors.update.description') %>".format(error.cause.details),
+                "\ufe64"
+            );
 
             return false;
         }
@@ -247,13 +245,12 @@
             }
         }
         catch (error) {
-            Components.Notification.Send({ 
-                Id: "unarchive_failed", 
-                Title: "<%= language('profile.errors.title') %>", 
-                Message: error.message || "<%= language('profile.errors.UNKNOWN') %>".format(error.cause.details), 
-                Icon: "\ufe64", 
-                Buttons: [{Text: "<%= language('general.ok') %>"}] 
-            }); 
+            showNotification(
+                "unarchive_report_failed",
+                "<%= language('report.errors.unarchive.title') %>",
+                error.message || "<%= language('report.errors.unarchive.description') %>".format(error.cause.details),
+                "\ufe64"
+            );
 
             return false;
         }
@@ -276,13 +273,12 @@
             }
         }
         catch (error) {
-            Components.Notification.Send({ 
-                Id: "archive_failed", 
-                Title: "<%= language('profile.errors.title') %>", 
-                Message: error.message || "<%= language('profile.errors.UNKNOWN') %>".format(error.cause.details), 
-                Icon: "\ufe64", 
-                Buttons: [{Text: "<%= language('general.ok') %>"}] 
-            }); 
+            showNotification(
+                "archive_report_failed",
+                "<%= language('report.errors.archive.title') %>",
+                error.message || "<%= language('report.errors.archive.description') %>".format(error.cause.details),
+                "\ufe64"
+            );
 
             return false;
         }

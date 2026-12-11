@@ -26,6 +26,7 @@ const uniqueSuffix = Date.now()
 
 const provinceName = `Provinsi Uji ${uniqueSuffix}`;
 const updatedProvinceName = `Provinsi Revisi ${uniqueSuffix}`;
+const bulkProvinceName = `Provinsi Bulk Uji ${uniqueSuffix}`;
 
 test("Province API", async function(t) {
 
@@ -117,7 +118,7 @@ test("Province API", async function(t) {
     });
 
     // Menguji apakah perubahan Province memerlukan akses Admin.
-    await t.test("PUT province requires Admin access", async function() {
+    await t.test("PATCH province requires Admin access", async function() {
         const response = await patchRequest("/api/province/1", {
             body: {
                 provinceId: 1,
@@ -283,6 +284,20 @@ test("Province API", async function(t) {
             );
         });
 
+        // Menguji penolakan penambahan Province dengan nama duplikat.
+        await t.test("POST rejects duplicate province name", async function(t) {
+            if (createdProvinceId == null) {
+                return t.skip("Test tambah Province belum berhasil.");
+            }
+
+            const response = await postRequest("/api/province", {
+                ...adminOptions,
+                body: { name: provinceName }
+            });
+
+            assert.equal(response.status, 409);
+        });
+
         // Menguji Admin berhasil mengubah nama Province.
         await t.test("Admin can update a province", async function(t) {
 
@@ -297,7 +312,6 @@ test("Province API", async function(t) {
 
                     // Controller saat ini membaca provinceId dari body.
                     body: {
-                        provinceId: createdProvinceId,
                         name: updatedProvinceName
                     }
                 }
@@ -332,10 +346,66 @@ test("Province API", async function(t) {
                 adminOptions
             );
 
-            assert.equal(response.status, 204);
+            assert.equal(response.status, 200);
 
             // Menandai bahwa data sementara sudah berhasil dihapus.
             createdProvinceId = null;
+        });
+
+        // Menguji Bulk Import Province dan penggunaan kembali data duplikat.
+        await t.test("Admin can bulk add and reuse an existing province", async function() {
+            let bulkProvinceId = null;
+
+            try {
+                const response = await postRequest("/api/province/bulk", {
+                    ...adminOptions,
+                    body: { name: bulkProvinceName }
+                });
+
+                assert.equal(response.status, 201);
+
+                const result = await response.json();
+                bulkProvinceId = result.data.provinceId;
+
+                assert.ok(bulkProvinceId != null);
+
+                // Memastikan Province baru berhasil disimpan.
+                const detailResponse = await getRequest(
+                    `/api/province/${bulkProvinceId}`
+                );
+
+                assert.equal(detailResponse.status, 200);
+
+                const detail = await detailResponse.json();
+
+                assert.equal(detail.data.province.name, bulkProvinceName);
+
+                // Menguji pengembalian ID ketika Province sudah ada.
+                const duplicateResponse = await postRequest("/api/province/bulk", {
+                    ...adminOptions,
+                    body: { name: bulkProvinceName }
+                });
+
+                assert.equal(duplicateResponse.status, 202);
+
+                const duplicateResult = await duplicateResponse.json();
+
+                assert.equal(
+                    String(duplicateResult.data.provinceId),
+                    String(bulkProvinceId)
+                );
+
+            } finally {
+                // Membersihkan Province sementara.
+                if (bulkProvinceId != null) {
+                    const cleanupResponse = await deleteRequest(
+                        `/api/province/${bulkProvinceId}`,
+                        adminOptions
+                    );
+
+                    assert.equal(cleanupResponse.status, 200);
+                }
+            }
         });
 
     } finally {
@@ -348,7 +418,7 @@ test("Province API", async function(t) {
                 adminOptions
             );
 
-            if (cleanupResponse.status !== 204) {
+            if (cleanupResponse.status !== 200) {
                 console.error(
                     "Cleanup Province gagal:",
                     cleanupResponse.status

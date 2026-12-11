@@ -49,5 +49,19 @@
     "boolean": {
         "true": "Ya",
         "false": "Tidak"
+    },
+    "errors": {
+        "add": {
+            "title": "Kategori catatan gagal ditambahkan",
+            "description": "Terjadi kesalahan saat menambahkan kategori catatan. Silakan coba lagi nanti. ({0})"
+        },
+        "update": {
+            "title": "Kategori catatan gagal diperbarui",
+            "description": "Terjadi kesalahan saat memperbarui kategori catatan. Silakan coba lagi nanti. ({0})"
+        },
+        "delete": {
+            "title": "Kategori catatan gagal dihapus",
+            "description": "Terjadi kesalahan saat menghapus kategori catatan. Silakan coba lagi nanti. ({0})"
+        }
     }
 }

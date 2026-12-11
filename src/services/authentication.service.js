@@ -55,7 +55,18 @@ async function signIn(accountId, ipAddress) {
 async function signOut(authenticationId) {
     if (isMissing(authenticationId))
         return false;
-    const isSuccess = await AuthenticationRepository.remove(authenticationId);
+    const isSuccess = await AuthenticationRepository.removeByAuthenticationId(authenticationId);
+    return isSuccess;
+}
+
+/**
+ * @param { typeof Authentication.prototype.accountId } accountId 
+ * @param { Promise<boolean> }
+ */
+async function signOutAllSessions(accountId) {
+    if (isMissing(accountId))
+        return false;
+    const isSuccess = await AuthenticationRepository.removeByAccountId(accountId);
     return isSuccess;
 }
 
@@ -75,5 +86,6 @@ module.exports = {
     verifyOtp,
     signIn,
     signOut,
+    signOutAllSessions,
     isSignedIn
 }

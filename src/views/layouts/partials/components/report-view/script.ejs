@@ -161,7 +161,7 @@
     }
 
     addNewSubmissionButton.onclick = async function() {
-        await addSubmissionAsync(activeReport.id, this);
+        await addSubmissionAsync(this, activeReport.id);
         location.href = "/submissions";
     }
     

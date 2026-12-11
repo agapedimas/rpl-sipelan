@@ -30,7 +30,7 @@ Routes.postMapping("/api/city/bulk",
     CityController.add
 );
 
-Routes.patchMapping("/api/city",
+Routes.patchMapping("/api/city/:cityId",
     MainMiddleware.accessAsAdmin,
     CityMiddleware.checkValidity,
     CityMiddleware.checkExistence,

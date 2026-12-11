@@ -3,7 +3,8 @@ const {
     assert,
     getRequest,
     postRequest,
-    patchRequest
+    patchRequest,
+    deleteRequest
 } = require("./main.test");
 
 const adminCookie = process.env.TEST_ADMIN_COOKIE;
@@ -41,19 +42,19 @@ test("Account Management API", async function(t) {
 
     // Mengambil District yang valid untuk kebutuhan pembuatan akun.
     await t.test("GET District reference for account creation", async function(t) {
-        const response = await getRequest("/api/district");
+        const response = await getRequest("/api/domicile");
 
         assert.equal(response.status, 200);
 
         const result = await response.json();
 
-        assert.ok(Array.isArray(result.data.districts));
+        assert.ok(Array.isArray(result.data.domiciles));
 
-        if (result.data.districts.length === 0) {
+        if (result.data.domiciles.length === 0) {
             return t.skip("Belum ada data District.");
         }
 
-        selectedDistrictId = result.data.districts[0].id;
+        selectedDistrictId = result.data.domiciles[0].districtId;
 
         assert.ok(selectedDistrictId != null);
     });
@@ -65,16 +66,8 @@ test("Account Management API", async function(t) {
         assert.equal(response.status, 403);
     });
 
-    // Daftar Volunteer global hanya boleh diakses Admin.
-    await t.test("GET volunteers requires Admin access", async function() {
+    await t.test("GET volunteers requires authentication", async function() {
         const response = await getRequest("/api/account/volunteer");
-
-        assert.equal(response.status, 403);
-    });
-
-    // Endpoint daftar Volunteer berdasarkan District hanya untuk Officer.
-    await t.test("GET volunteers by district requires Officer access", async function() {
-        const response = await getRequest("/api/account/volunteer/district");
 
         assert.equal(response.status, 403);
     });
@@ -93,15 +86,6 @@ test("Account Management API", async function(t) {
         await t.test("Citizen cannot view volunteer list", async function() {
             const response = await getRequest(
                 "/api/account/volunteer",
-                citizenOptions
-            );
-
-            assert.equal(response.status, 403);
-        });
-
-        await t.test("Citizen cannot view volunteers by district", async function() {
-            const response = await getRequest(
-                "/api/account/volunteer/district",
                 citizenOptions
             );
 
@@ -144,7 +128,7 @@ test("Account Management API", async function(t) {
 
         await t.test("Officer can view volunteers in their district", async function() {
             const response = await getRequest(
-                "/api/account/volunteer/district",
+                "/api/account/volunteer",
                 officerOptions
             );
 
@@ -204,16 +188,6 @@ test("Account Management API", async function(t) {
         assert.ok(volunteerResult.data.accounts.every(
             account => account.role === "volunteer"
         ));
-    });
-
-    // Admin tidak memiliki akses ke endpoint khusus Officer.
-    await t.test("Admin cannot access Officer-only volunteer district endpoint", async function() {
-        const response = await getRequest(
-            "/api/account/volunteer/district",
-            adminOptions
-        );
-
-        assert.equal(response.status, 403);
     });
 
     // Validasi field wajib.
@@ -606,12 +580,59 @@ test("Account Management API", async function(t) {
             assert.equal(account.isActive, true);
         });
 
+        // Menguji penghapusan akun Officer dan Volunteer.
+        await t.test("Admin can delete created accounts", async function() {
+            if (createdOfficerId != null) {
+                const response = await deleteRequest(
+                    `/api/account/officer/${createdOfficerId}`,
+                    adminOptions
+                );
+
+                assert.equal(response.status, 200);
+
+                const listResponse = await getRequest(
+                    "/api/account/officer",
+                    adminOptions
+                );
+
+                const result = await listResponse.json();
+
+                assert.ok(!result.data.accounts.some(
+                    account => String(account.id) === String(createdOfficerId)
+                ));
+
+                createdOfficerId = null;
+            }
+
+            if (createdVolunteerId != null) {
+                const response = await deleteRequest(
+                    `/api/account/volunteer/${createdVolunteerId}`,
+                    adminOptions
+                );
+
+                assert.equal(response.status, 200);
+
+                const listResponse = await getRequest(
+                    "/api/account/volunteer",
+                    adminOptions
+                );
+
+                const result = await listResponse.json();
+
+                assert.ok(!result.data.accounts.some(
+                    account => String(account.id) === String(createdVolunteerId)
+                ));
+
+                createdVolunteerId = null;
+            }
+        });
+
     } finally {
 
-        // Tidak ada endpoint DELETE Account, jadi akun uji dinonaktifkan.
+        // Membersihkan akun uji yang belum berhasil dihapus.
         if (createdOfficerId != null) {
-            const response = await patchRequest(
-                `/api/account/officer/${createdOfficerId}/deactivate`,
+            const response = await deleteRequest(
+                `/api/account/officer/${createdOfficerId}`,
                 adminOptions
             );
 
@@ -621,8 +642,8 @@ test("Account Management API", async function(t) {
         }
 
         if (createdVolunteerId != null) {
-            const response = await patchRequest(
-                `/api/account/volunteer/${createdVolunteerId}/deactivate`,
+            const response = await deleteRequest(
+                `/api/account/volunteer/${createdVolunteerId}`,
                 adminOptions
             );
 

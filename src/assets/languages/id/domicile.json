@@ -51,6 +51,20 @@
                 "title": "Apakah Anda yakin ingin mengaktifkan {0}?",
                 "description": "Kecamatan {0} dapat digunakan kembali seperti pada umumnya."
             }
+        },
+        "errors": {
+            "add": {
+                "title": "Kecamatan gagal ditambahkan",
+                "description": "Terjadi kesalahan saat menambahkan kecamatan. Silakan coba lagi nanti. ({0})"
+            },
+            "update": {
+                "title": "Kecamatan gagal diperbarui",
+                "description": "Terjadi kesalahan saat memperbarui kecamatan. Silakan coba lagi nanti. ({0})"
+            },
+            "delete": {
+                "title": "Kecamatan gagal dihapus",
+                "description": "Terjadi kesalahan saat menghapus kecamatan. Silakan coba lagi nanti. ({0})"
+            }
         }
     },
 
@@ -82,6 +96,20 @@
                 "title": "Apakah Anda yakin ingin mengaktifkan {0}?",
                 "description": "Kota {0} dapat digunakan kembali seperti pada umumnya."
             }
+        },
+        "errors": {
+            "add": {
+                "title": "Kota gagal ditambahkan",
+                "description": "Terjadi kesalahan saat menambahkan kota. Silakan coba lagi nanti. ({0})"
+            },
+            "update": {
+                "title": "Kota gagal diperbarui",
+                "description": "Terjadi kesalahan saat memperbarui kota. Silakan coba lagi nanti. ({0})"
+            },
+            "delete": {
+                "title": "Kota gagal dihapus",
+                "description": "Terjadi kesalahan saat menghapus kota. Silakan coba lagi nanti. ({0})"
+            }
         }
     },
 
@@ -112,6 +140,20 @@
             "confirmation": {
                 "title": "Apakah Anda yakin ingin mengaktifkan {0}?",
                 "description": "Provinsi {0} dapat digunakan kembali seperti pada umumnya."
+            }
+        },
+        "errors": {
+            "add": {
+                "title": "Provinsi gagal ditambahkan",
+                "description": "Terjadi kesalahan saat menambahkan provinsi. Silakan coba lagi nanti. ({0})"
+            },
+            "update": {
+                "title": "Provinsi gagal diperbarui",
+                "description": "Terjadi kesalahan saat memperbarui provinsi. Silakan coba lagi nanti. ({0})"
+            },
+            "delete": {
+                "title": "Provinsi gagal dihapus",
+                "description": "Terjadi kesalahan saat menghapus provinsi. Silakan coba lagi nanti. ({0})"
             }
         }
     },

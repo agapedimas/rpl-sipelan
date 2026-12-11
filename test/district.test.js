@@ -3,7 +3,7 @@ const {
     assert,
     getRequest,
     postRequest,
-    putRequest,
+    patchRequest,
     deleteRequest
 } = require("./main.test");
 
@@ -28,80 +28,89 @@ const uniqueSuffix = Date.now()
 const districtName = `Kecamatan Uji ${uniqueSuffix}`;
 const updatedDistrictName = `Kecamatan Revisi ${uniqueSuffix}`;
 
-const postalCode = "12345";
-const updatedPostalCode = "54321";
+const postalCode = String(Date.now()).slice(-5);
+const updatedPostalCode = String((Number(postalCode) + 1) % 100000).padStart(5, "0");
 
 test("District API", async function(t) {
 
     let selectedCityId = null;
+    let selectedDistrict = null;
     let createdDistrictId = null;
 
     // Menguji pengambilan seluruh data District.
     await t.test("GET all districts", async function() {
         const response = await getRequest("/api/district");
 
-        assert.equal(response.status, 200);
-
-        const result = await response.json();
-
-        assert.ok(Array.isArray(result.data.districts));
-
-        for (const district of result.data.districts) {
-            assert.ok(district.id != null);
-            assert.ok(district.cityId != null);
-            assert.equal(typeof district.name, "string");
-            assert.equal(typeof district.postalCode, "string");
-        }
+        assert.equal(response.status, 400);
     });
 
     // Menguji pengambilan District berdasarkan City ID.
     await t.test("GET districts by city ID", async function(t) {
-        const cityResponse = await getRequest("/api/city");
+        const provinceResponse = await getRequest("/api/province");
 
-        assert.equal(cityResponse.status, 200);
+        assert.equal(provinceResponse.status, 200);
 
-        const cityResult = await cityResponse.json();
+        const provinceResult = await provinceResponse.json();
+        let fallbackCityId = null;
+        let districts = [];
 
-        if (cityResult.data.cities.length === 0) {
-            return t.skip("Belum ada data City.");
-        }
-
-        selectedCityId = cityResult.data.cities[0].id;
-
-        const response = await getRequest(
-            `/api/district?cityId=${selectedCityId}`
-        );
-
-        assert.equal(response.status, 200);
-
-        const result = await response.json();
-
-        assert.ok(Array.isArray(result.data.districts));
-
-        for (const district of result.data.districts) {
-            assert.equal(
-                String(district.cityId),
-                String(selectedCityId)
+        for (const province of provinceResult.data.provinces) {
+            const cityResponse = await getRequest(
+                `/api/city?provinceId=${province.id}`
             );
+
+            assert.equal(cityResponse.status, 200);
+
+            const cityResult = await cityResponse.json();
+
+            for (const city of cityResult.data.cities) {
+                const response = await getRequest(
+                    `/api/district?cityId=${city.id}`
+                );
+
+                assert.equal(response.status, 200);
+
+                const result = await response.json();
+
+                if (fallbackCityId == null) {
+                    fallbackCityId = city.id;
+                }
+
+                if (result.data.districts.length > 0) {
+                    selectedCityId = city.id;
+                    selectedDistrict = result.data.districts[0];
+                    districts = result.data.districts;
+                    break;
+                }
+            }
+
+            if (selectedDistrict != null) break;
+            }
+
+            if (selectedCityId == null) {
+                selectedCityId = fallbackCityId;
+            }
+
+            if (selectedCityId == null) {
+                return t.skip("Belum ada data City.");
+            }
+
+            for (const district of districts) {
+                assert.equal(
+                    String(district.cityId),
+                    String(selectedCityId)
+                );
         }
     });
 
     // Menguji pencarian District berdasarkan nama.
     await t.test("GET districts by name query", async function(t) {
-        const listResponse = await getRequest("/api/district");
-
-        assert.equal(listResponse.status, 200);
-
-        const listResult = await listResponse.json();
-
-        if (listResult.data.districts.length === 0) {
+        if (selectedDistrict == null) {
             return t.skip("Belum ada data District.");
         }
 
-        const selectedDistrict = listResult.data.districts[0];
-
         const response = await getRequest(
-            `/api/district?query=${encodeURIComponent(selectedDistrict.name)}`
+            `/api/district?cityId=${selectedCityId}&query=${encodeURIComponent(selectedDistrict.name)}`
         );
 
         assert.equal(response.status, 200);
@@ -115,17 +124,9 @@ test("District API", async function(t) {
 
     // Menguji pengambilan detail District berdasarkan ID.
     await t.test("GET district by ID", async function(t) {
-        const listResponse = await getRequest("/api/district");
-
-        assert.equal(listResponse.status, 200);
-
-        const listResult = await listResponse.json();
-
-        if (listResult.data.districts.length === 0) {
+        if (selectedDistrict == null) {
             return t.skip("Belum ada data District.");
         }
-
-        const selectedDistrict = listResult.data.districts[0];
 
         const response = await getRequest(
             `/api/district/${selectedDistrict.id}`
@@ -167,8 +168,8 @@ test("District API", async function(t) {
     });
 
     // Menguji apakah perubahan District memerlukan akses Admin.
-    await t.test("PUT district requires Admin access", async function() {
-        const response = await putRequest("/api/district/1", {
+    await t.test("PATCH district requires Admin access", async function() {
+        const response = await patchRequest("/api/district/1", {
             body: {
                 name: "Kecamatan Tanpa Hak",
                 postalCode: "12345",
@@ -205,7 +206,7 @@ test("District API", async function(t) {
 
         // Menguji apakah Citizen dilarang mengubah District.
         await t.test("Citizen cannot update a district", async function() {
-            const response = await putRequest("/api/district/1", {
+            const response = await patchRequest("/api/district/1", {
                 ...citizenOptions,
                 body: {
                     name: "Kecamatan Akses Citizen",
@@ -366,8 +367,8 @@ test("District API", async function(t) {
     });
 
     // Menguji pengubahan District yang tidak ditemukan.
-    await t.test("PUT returns 404 for non-existent district", async function() {
-        const response = await putRequest(
+    await t.test("PATCH returns 400 for non-existent district", async function() {
+        const response = await patchRequest(
             `/api/district/${NON_EXISTENT_ID}`,
             {
                 ...adminOptions,
@@ -379,17 +380,17 @@ test("District API", async function(t) {
             }
         );
 
-        assert.equal(response.status, 404);
+        assert.equal(response.status, 400);
     });
 
     // Menguji penghapusan District yang tidak ditemukan.
-    await t.test("DELETE returns 404 for non-existent district", async function() {
+    await t.test("DELETE returns 400 for non-existent district", async function() {
         const response = await deleteRequest(
             `/api/district/${NON_EXISTENT_ID}`,
             adminOptions
         );
 
-        assert.equal(response.status, 404);
+        assert.equal(response.status, 400);
     });
 
     try {
@@ -441,12 +442,12 @@ test("District API", async function(t) {
         });
 
         // Menguji penolakan update jika City tujuan tidak ditemukan.
-        await t.test("PUT rejects non-existent city ID", async function(t) {
+        await t.test("PATCH rejects non-existent city ID", async function(t) {
             if (createdDistrictId == null) {
                 return t.skip("Test tambah District belum berhasil.");
             }
 
-            const response = await putRequest(
+            const response = await patchRequest(
                 `/api/district/${createdDistrictId}`,
                 {
                     ...adminOptions,
@@ -467,7 +468,7 @@ test("District API", async function(t) {
                 return t.skip("Test tambah District belum berhasil.");
             }
 
-            const response = await putRequest(
+            const response = await patchRequest(
                 `/api/district/${createdDistrictId}`,
                 {
                     ...adminOptions,
@@ -501,33 +502,30 @@ test("District API", async function(t) {
 
         // Menguji bahwa DELETE menggunakan District ID dari URL, bukan body.
         await t.test("Admin can delete a district using the URL district ID", async function(t) {
-            if (createdDistrictId == null) {
+                    if (createdDistrictId == null) {
                 return t.skip("Test tambah District belum berhasil.");
             }
 
+            const deletedDistrictId = createdDistrictId;
+
             const response = await deleteRequest(
-                `/api/district/${createdDistrictId}`,
+                `/api/district/${deletedDistrictId}`,
                 {
                     ...adminOptions,
-                    // ID berbeda untuk memastikan controller membaca ID dari URL.
                     body: { districtId: NON_EXISTENT_ID }
                 }
             );
 
-            assert.equal(response.status, 204);
+            assert.equal(response.status, 200);
 
-            // Memastikan District yang dihapus sudah tidak ditemukan.
+            // Memastikan District yang sudah dihapus tidak dapat ditemukan.
+            createdDistrictId = null;
+
             const detailResponse = await getRequest(
-                `/api/district/${createdDistrictId}`
+                `/api/district/${deletedDistrictId}`
             );
 
-            assert.equal(detailResponse.status, 200);
-
-            const detail = await detailResponse.json();
-
-            assert.equal(detail.data.district, null);
-
-            createdDistrictId = null;
+            assert.equal(detailResponse.status, 400);
         });
 
     } finally {
@@ -543,7 +541,7 @@ test("District API", async function(t) {
                 }
             );
 
-            if (cleanupResponse.status !== 204) {
+            if (cleanupResponse.status !== 200) {
                 console.error(
                     "Cleanup District gagal:",
                     cleanupResponse.status

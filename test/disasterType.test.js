@@ -18,9 +18,16 @@ const citizenOptions = citizenCookie
 
 // INT UNSIGNED maks
 const NON_EXISTENT_ID = 4294967295;
+const uniqueSuffix = Date.now()
+    .toString()
+    .replace(/\d/g, digit => String.fromCharCode(65 + Number(digit)));
+
+const disasterTypeName = `Bencana Uji ${uniqueSuffix}`;
+const updatedDisasterTypeName = `Bencana Revisi ${uniqueSuffix}`;
 
 test("DisasterType API", async function(t) {
     let createdDisasterTypeId = null;
+    let selectedDisasterType = null;
 
     // Menguji apakah sistem dapat mengambil seluruh data Disaster Type.
     // Memastikan respons berhasil dan setiap data memiliki ID, nama,
@@ -30,30 +37,33 @@ test("DisasterType API", async function(t) {
         assert.equal(response.status, 200);
 
         const result = await response.json();
+        selectedDisasterType = result.data.disasterTypes[0] ?? null;
         assert.ok(Array.isArray(result.data.disasterTypes));
 
         for (const item of result.data.disasterTypes) {
             assert.ok(item.id != null);
             assert.equal(typeof item.name, "string");
-            assert.equal(typeof item.isActive, "boolean");
+            assert.equal(typeof item.isDeleteable, "boolean");
         }
     });
 
     // Menguji apakah sistem hanya menampilkan Disaster Type yang aktif.
     // Memastikan seluruh data yang dikembalikan memiliki isActive bernilai true.
     await t.test("GET active disaster types", async function(t) {
-        const response = await getRequest("/api/disaster-type/active");
+        if (selectedDisasterType == null) {
+            return t.skip("Belum ada data Disaster Type.");
+        }
+
+        const response = await getRequest(
+            `/api/disaster-type?query=${encodeURIComponent(selectedDisasterType.name)}`
+        );
+
         assert.equal(response.status, 200);
 
         const result = await response.json();
-        assert.ok(Array.isArray(result.data.disasterTypes));
 
-        if (result.data.disasterTypes.length === 0) {
-            return t.skip("Belum ada tipe bencana aktif.");
-        }
-
-        assert.ok(result.data.disasterTypes.every(
-            item => item.isActive === true
+        assert.ok(result.data.disasterTypes.some(
+            item => String(item.id) === String(selectedDisasterType.id)
         ));
     });
 
@@ -98,11 +108,11 @@ test("DisasterType API", async function(t) {
 
     // Menguji apakah pengguna tanpa autentikasi Admin ditolak
     // ketika mencoba menonaktifkan jenis bencana.
-    await t.test("PATCH deactivate requires Admin access", async function() {
+    await t.test("PATCH update requires Admin access", async function() {
         const response = await patchRequest(
             "/api/disaster-type/1",
             {
-                body: { isActive: false }
+                body: { name: "Bencana Tanpa Hak Admin" }
             }
         );
 
@@ -133,12 +143,12 @@ test("DisasterType API", async function(t) {
 
         // Menguji apakah Citizen tidak memiliki izin untuk menonaktifkan
         // jenis bencana yang tersedia di dalam sistem.
-        await t.test("Citizen cannot deactivate a disaster type", async function() {
+        await t.test("Citizen cannot update a disaster type", async function() {
             const response = await patchRequest(
                 "/api/disaster-type/1",
                 {
                     ...citizenOptions,
-                    body: { isActive: false }
+                    body: { name: "Bencana Akses Citizen" }
                 }
             );
 
@@ -225,7 +235,7 @@ test("DisasterType API", async function(t) {
         assert.equal(response.status, 400);
     });
 
-    await t.test("PATCH deactivate returns 404 for unknown disaster type", async function() {
+    await t.test("PATCH returns 400 for unknown disaster type", async function() {
         const response = await patchRequest(
             `/api/disaster-type/${NON_EXISTENT_ID}`,
             {
@@ -234,25 +244,24 @@ test("DisasterType API", async function(t) {
             }
         );
 
-        assert.equal(response.status, 404);
+        assert.equal(response.status, 400);
     });
 
-    await t.test("DELETE returns 404 for unknown disaster type", async function() {
+    await t.test("DELETE returns 400 for unknown disaster type", async function() {
         const response = await deleteRequest(
             `/api/disaster-type/${NON_EXISTENT_ID}`,
             adminOptions
         );
 
-        assert.equal(response.status, 404);
+        assert.equal(response.status, 400);
     });
 
     try {
         await t.test("Admin can add a disaster type", async function() {
-            const name = "Bencana Testing Otomatis";
 
             const response = await postRequest("/api/disaster-type", {
                 ...adminOptions,
-                body: { name }
+                body: { name: disasterTypeName }
             });
 
             assert.equal(response.status, 201);
@@ -270,19 +279,21 @@ test("DisasterType API", async function(t) {
 
             const detail = await detailResponse.json();
 
-            assert.equal(detail.data.disasterType.name, name);
-            assert.equal(detail.data.disasterType.isActive, true);
+            assert.equal(detail.data.disasterType.name, disasterTypeName);
+            assert.equal(detail.data.disasterType.isDeleteable, true);
         });
 
-        await t.test("Admin can deactivate a disaster type", async function(t) {
+        // Menguji Admin berhasil mengubah nama Disaster Type.
+        await t.test("Admin can update a disaster type", async function(t) {
             if (createdDisasterTypeId == null) {
                 return t.skip("Test tambah belum berhasil.");
             }
 
             const response = await patchRequest(
-                `/api/disaster-type/${createdDisasterTypeId}`, 
+                `/api/disaster-type/${createdDisasterTypeId}`,
                 {
-                ...adminOptions,  body: { isActive: false }
+                    ...adminOptions,
+                    body: { name: updatedDisasterTypeName }
                 }
             );
 
@@ -293,18 +304,13 @@ test("DisasterType API", async function(t) {
             );
 
             assert.equal(detailResponse.status, 200);
+
             const detail = await detailResponse.json();
-            assert.equal(detail.data.disasterType.isActive, false);
 
-            const activeResponse = await getRequest(
-                "/api/disaster-type/active"
+            assert.equal(
+                detail.data.disasterType.name,
+                updatedDisasterTypeName
             );
-            assert.equal(activeResponse.status, 200);
-
-            const activeResult = await activeResponse.json();
-            assert.ok(activeResult.data.disasterTypes.every(
-                item => String(item.id) !== String(createdDisasterTypeId)
-            ));
         });
 
         await t.test("Admin can delete a disaster type", async function(t) {
@@ -317,7 +323,7 @@ test("DisasterType API", async function(t) {
                 adminOptions
             );
 
-            assert.equal(response.status, 204);
+            assert.equal(response.status, 200);
 
             const detailResponse = await getRequest(
                 `/api/disaster-type/${createdDisasterTypeId}`

@@ -48,13 +48,12 @@
             }
         }
         catch (error) {
-            Components.Notification.Send({ 
-                Id: "add_submission_failed", 
-                Title: "<%= language('profile.errors.title') %>", 
-                Message: error.message || "<%= language('profile.errors.UNKNOWN') %>".format(error.cause.details), 
-                Icon: "\ufe64", 
-                Buttons: [{Text: "<%= language('general.ok') %>"}] 
-            }); 
+            showNotification(
+                "verify_submission_failed",
+                "<%= language('verification.errors.verify.title') %>",
+                error.message || "<%= language('verification.errors.verify.description') %>".format(error.cause.details),
+                "\ufe64"
+            );
 
             return false;
         }
