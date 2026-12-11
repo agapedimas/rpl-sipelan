@@ -165,9 +165,9 @@
         }
         catch (error) {
             showNotification(
-                "deactivate_account_failed", 
-                "<%= language('profile.errors.title') %>", 
-                error.message || "<%= language('profile.errors.UNKNOWN') %>".format(error.cause.details), 
+                "deactivate_account_failed",
+                "<%= language('account.errors.deactivate.title') %>",
+                error.message || "<%= language('account.errors.deactivate.description') %>".format(error.cause.details),
                 "\ufe64"
             ); 
             return false;
@@ -192,9 +192,9 @@
         }
         catch (error) {
             showNotification(
-                "activate_account_failed", 
-                "<%= language('profile.errors.title') %>", 
-                error.message || "<%= language('profile.errors.UNKNOWN') %>".format(error.cause.details), 
+                "activate_account_failed",
+                "<%= language('account.errors.activate.title') %>",
+                error.message || "<%= language('account.errors.activate.description') %>".format(error.cause.details),
                 "\ufe64"
             ); 
 
@@ -219,9 +219,9 @@
         }
         catch (error) {
             showNotification(
-                "delete_account_failed", 
-                "<%= language('profile.errors.title') %>", 
-                error.message || "<%= language('profile.errors.UNKNOWN') %>".format(error.cause.details), 
+                "delete_account_failed",
+                "<%= language('account.errors.delete.title') %>",
+                error.message || "<%= language('account.errors.delete.description') %>".format(error.cause.details),
                 "\ufe64"
             ); 
 

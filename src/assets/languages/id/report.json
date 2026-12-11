@@ -61,5 +61,23 @@
             "title": "Apakah Anda yakin ingin mengarsipkan laporan resmi ini?",
             "description": "Warga dan relawan tidak dapat mengakses laporan resmi ini lagi sampai dikeluarkan kembali dari arsip."
         }
+    },
+    "errors": {
+        "add": {
+            "title": "Laporan resmi gagal ditambahkan",
+            "description": "Terjadi kesalahan saat menambahkan laporan resmi. Silakan coba lagi nanti. ({0})"
+        },
+        "update": {
+            "title": "Laporan resmi gagal diperbarui",
+            "description": "Terjadi kesalahan saat memperbarui laporan resmi. Silakan coba lagi nanti. ({0})"
+        },
+        "archive": {
+            "title": "Laporan resmi gagal diarsipkan",
+            "description": "Terjadi kesalahan saat mengarsipkan laporan resmi. Silakan coba lagi nanti. ({0})"
+        },
+        "unarchive": {
+            "title": "Laporan resmi gagal dikeluarkan dari arsip",
+            "description": "Terjadi kesalahan saat mengeluarkan laporan resmi dari arsip. Silakan coba lagi nanti. ({0})"
+        }
     }
 }

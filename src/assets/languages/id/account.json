@@ -2,12 +2,7 @@
     "title": "Akun",
     "id": "ID",
     "name": {
-        "title": "Nama",
-        "errors": {
-            "INVALID": "Nama hanya boleh berisi huruf.",
-            "TOO_SHORT": "Nama minimal 3 karakter.",
-            "TOO_LONG": "Nama maksimal 255 karakter."
-        }
+        "title": "Nama"
     },
     "nik": {
         "title": "Nomor Induk Kependudukan",
@@ -117,5 +112,49 @@
 
     "bulk_import": {
         "title": "Impor akun sekaligus..."
+    },
+        "errors": {
+            "add": {
+                "title": "Akun gagal ditambahkan",
+                "description": "Terjadi kesalahan saat menambahkan akun. Silakan coba lagi nanti. ({0})"
+            },
+            "update": {
+                "title": "Akun gagal diperbarui",
+                "description": "Terjadi kesalahan saat memperbarui akun. Silakan coba lagi nanti. ({0})"
+            },
+            "deactivate": {
+                "title": "Akun gagal dinonaktifkan",
+                "description": "Terjadi kesalahan saat menonaktifkan akun. Silakan coba lagi nanti. ({0})"
+            },
+            "activate": {
+                "title": "Akun gagal diaktifkan",
+                "description": "Terjadi kesalahan saat mengaktifkan akun. Silakan coba lagi nanti. ({0})"
+            },
+            "delete": {
+                "title": "Akun gagal dihapus",
+                "description": "Terjadi kesalahan saat menghapus akun. Silakan coba lagi nanti. ({0})"
+            }
+        },
+    "errors": {
+        "add": {
+            "title": "Akun gagal ditambahkan",
+            "description": "Terjadi kesalahan saat menambahkan akun. Silakan coba lagi nanti. ({0})"
+        },
+        "update": {
+            "title": "Akun gagal diperbarui",
+            "description": "Terjadi kesalahan saat memperbarui akun. Silakan coba lagi nanti. ({0})"
+        },
+        "deactivate": {
+            "title": "Akun gagal dinonaktifkan",
+            "description": "Terjadi kesalahan saat menonaktifkan akun. Silakan coba lagi nanti. ({0})"
+        },
+        "activate": {
+            "title": "Akun gagal diaktifkan",
+            "description": "Terjadi kesalahan saat mengaktifkan akun. Silakan coba lagi nanti. ({0})"
+        },
+        "delete": {
+            "title": "Akun gagal dihapus",
+            "description": "Terjadi kesalahan saat menghapus akun. Silakan coba lagi nanti. ({0})"
+        }
     }
 }

@@ -161,9 +161,9 @@
         }
         catch (error) {
             showNotification(
-                "delete_city_failed", 
-                "<%= language('profile.errors.title') %>", 
-                error.message || "<%= language('profile.errors.UNKNOWN') %>".format(error.cause.details), 
+                "delete_city_failed",
+                "<%= language('domicile.city.errors.delete.title') %>",
+                error.message || "<%= language('domicile.city.errors.delete.description') %>".format(error.cause.details),
                 "\ufe64"
             ); 
             return false;

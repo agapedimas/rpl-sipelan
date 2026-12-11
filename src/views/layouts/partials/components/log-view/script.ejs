@@ -165,27 +165,27 @@
     }
 
     function openDeleteDialog(logId) {
-        Components.ActionSheet.Open({
-            Title: "<%= language('log.delete_dialog.confirmation.title') %>",
-            Description: "<%= language('log.delete_dialog.confirmation.description') %>",
-            Actions: [
-                { 
-                    Title: "<%= language('general.delete') %>", 
-                    Type: "Options.Critical", 
-                    Action: async function() {
+        showAlert(
+            "<%= language('log.delete_dialog.confirmation.title') %>",
+            "<%= language('log.delete_dialog.confirmation.description') %>",
+            [
+                new AlertOption(
+                    "<%= language('general.delete') %>",
+                    "Options.Critical",
+                    async function() {
                         const isSuccess = await deleteLog(logId);
                         if (isSuccess) {
                             const logs = await refreshLogList();
                             resetAndAppendItems(logListSection, logs);
                         }
                     }
-                },
-                { 
-                    Title: "<%= language('general.cancel') %>", 
-                    Type: "Footer"
-                }
+                ),
+                new AlertOption(
+                    "<%= language('general.cancel') %>",
+                    "Footer"
+                )
             ]
-        });
+        );
     }
 
     async function deleteLog(logId) {
@@ -204,13 +204,12 @@
             }
         }
         catch (error) {
-            Components.Notification.Send({ 
-                Id: "delete_log_failed", 
-                Title: "<%= language('profile.errors.title') %>", 
-                Message: error.message || "<%= language('profile.errors.UNKNOWN') %>".format(error.cause.details), 
-                Icon: "\ufe64", 
-                Buttons: [{Text: "<%= language('general.ok') %>"}] 
-            }); 
+            showNotification(
+                "delete_log_failed",
+                "<%= language('log.errors.delete.title') %>",
+                error.message || "<%= language('log.errors.delete.description') %>".format(error.cause.details),
+                "\ufe64"
+            );
 
             return false;
         }    
