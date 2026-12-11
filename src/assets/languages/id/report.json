@@ -1,6 +1,65 @@
 {
     "title": "Laporan Resmi",
-    "status": "Status",
-    "description": "Deskripsi",
-    "time": "Waktu"
+    "status": { 
+        "title": "Status",
+        "closed": "Ditutup",
+        "handling_required": "Butuh Penanganan",
+        "no_handling_required": "Tidak Butuh Penanganan"
+    },
+    "name": { 
+        "title": "Judul"
+    },
+    "description": { 
+        "title": "Deskripsi",
+        "message": "Tuliskan deskripsi laporan resmi Anda di sini"
+    },
+    "time": { 
+        "title": "Waktu"
+    },
+    "location": { 
+        "title": "Lokasi"
+    },
+
+    "no_domicile_selected": "Pilih domisili untuk melihat laporan resmi",
+    "select_domicile_button": {
+        "title": "Pilih Domisili"
+    },
+
+    "not_selected": "Belum ada laporan resmi yang dipilih",
+    "details": {
+        "title": "Detail"
+    },
+    "submission": {
+        "title": "Laporan Warga",
+        "count": {
+            "title": "{0} laporan warga"
+        },
+        "related": {
+            "title": "Submisi Terkait",
+            "selected": {
+                "title": "{0} submisi terpiih"
+            }
+        }
+    },
+
+    "add_dialog": {
+        "title": "Laporan Resmi Baru"
+    },
+    "edit_dialog": {
+        "title": "Edit Laporan Resmi"
+    },
+    "unarchive_dialog": {
+        "title": "Keluarkan Laporan Resmi dari Arsipkan",
+        "confirmation": {
+            "title": "Apakah Anda yakin ingin mengeluarkan laporan resmi dari arsip?",
+            "description": "Setelahnya, warga dan relawan dapat kembali mengakses laporan resmi ini."
+        }
+    },
+    "archive_dialog": {
+        "title": "Arsipkan Laporan Resmi",
+        "confirmation": {
+            "title": "Apakah Anda yakin ingin mengarsipkan laporan resmi ini?",
+            "description": "Warga dan relawan tidak dapat mengakses laporan resmi ini lagi sampai dikeluarkan kembali dari arsip."
+        }
+    }
 }

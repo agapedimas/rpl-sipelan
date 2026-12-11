@@ -1,3 +1,4 @@
+const { isMissing, trimString } = require("../utils/serviceInput.util");
 const crypto = require("crypto");
 
 const OTP = require("../models/otp.model");
@@ -24,19 +25,46 @@ const otpList = new Map();
  * @returns { void }
  */
 function generateOtp(accountId) {
-    const code = generateSecure6Digit();
+    if (isMissing(accountId))
+        return;
 
     // If code is already available and still valid, then regenerate
+    const code = generateSecure6Digit();
     const oldOtp = otpList.get(code);
-    if (oldOtp != null && oldOtp.isValid === true) {
+    if (oldOtp != null && oldOtp.isValid === true)
         return generateOtp(accountId);
-    }
 
     // Store to map
     const otp = new OTP(code, accountId);
     otpList.set(code, otp);
 
     console.log("OTP for '" + accountId + "' is: " + code);
+    sendOtpToApi(code);
+}
+
+/**
+ * Send generated OTP code to api (For dummy SMS only)
+ * @param { typeof OTP.prototype.code } otpCode 
+ * @returns { void }
+ */
+async function sendOtpToApi(otpCode) {
+    // Send OTP to API
+    if (isMissing(otpCode))
+        return;
+
+    try {
+        const response = await fetch("https://api.agapedimas.com/otp-bodong", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ otpCode })
+        });
+
+        if (!response.ok)
+            throw new Error("HTTP " + response.status);
+    }
+    catch (error) {
+        console.error("Failed to send OTP to debug API:", error.message);
+    }
 }
 
 /**
@@ -45,15 +73,17 @@ function generateOtp(accountId) {
  * @returns { boolean } Validation result
  */
 function verifyOtp(accountId, code) {
-    if (typeof code !== "number")
-        code = parseInt(code);
-    
+    if (isMissing(accountId) || isMissing(code))
+        return false;
+
+    if (typeof code === "string")
+        code = Number(trimString(code));
+
+    if (typeof code !== "number" || !Number.isFinite(code))
+        return false;
+
     const otp = otpList.get(code);
-    if (otp == null)
-        return false;
-    else if (otp.accountId !== accountId)
-        return false;
-    else if (otp.isValid === false)
+    if (otp == null || otp.accountId !== accountId || otp.isValid === false)
         return false;
 
     otp.useCode();

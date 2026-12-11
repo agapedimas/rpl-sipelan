@@ -35,7 +35,7 @@ async function remove(req, res) {
     const isSuccess = await CityService.remove(cityId);
     
     if (isSuccess)
-        return ResponseUtil.sendApiResponse(res, 204);
+        return ResponseUtil.sendApiResponse(res, 200);
     else
         return ResponseUtil.sendApiResponse(res, 500, "Something went wrong.");
 }

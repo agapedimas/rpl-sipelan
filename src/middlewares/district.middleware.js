@@ -38,6 +38,28 @@ async function checkValidity(req, res, next) {
     return next();
 }
 
+/** @type {import("express").RequestHandler} */
+async function checkDuplicates(req, res, next) {
+    let { name, postalCode, cityId } = req.body;
+
+    if (name != null) {
+        const district = await DistrictService.findByDistrictNameAndCityId(name, cityId);
+        if (district != null) {
+            const city = await CityService.findByCityId(cityId);
+            return ResponseUtil.sendApiResponse(res, 409, "District '" + name + "' on city '" + city.name + "' is already exist.");
+        }
+    }
+
+    if (postalCode != null) {
+        const district = await DistrictService.findByPostalCode(postalCode);
+        if (district != null) {
+            return ResponseUtil.sendApiResponse(res, 409, "District with postal code '" + postalCode + "' is already exist.");
+        }
+    }
+
+    return next();
+}
+
 /** 
  * Make sure given City ID and District ID exist
  * @type {import("express").RequestHandler} 
@@ -65,5 +87,6 @@ async function checkExistence(req, res, next) {
 module.exports = {
     checkRequiredFields,
     checkValidity,
+    checkDuplicates,
     checkExistence
 }

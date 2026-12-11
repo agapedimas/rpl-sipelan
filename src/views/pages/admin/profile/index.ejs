@@ -18,7 +18,7 @@
         <div class="details">
             <div class="name"><%= data.account?.name %></div>
             <div class="description"><%= data.account?.email %></div>
-            <button id="signOutButton" class="critical plain"><%= language('auth.signout.title') %></button>
+            <button id="signOutButton" class="critical plain"><%= language('authentication.signout.title') %></button>
         </div>
     </div> 
     <div class="list">
@@ -30,7 +30,7 @@
             <span><%= language('account.nik.title') %></span>
             <span><%= data.account?.nik ?? "-" %></span>
         </div>
-        <div class="stack"
+        <div class="stack">
             <span><%= language('domicile.title') %></span>
             <span><%= data.account?.domicile %></span>
         </div>

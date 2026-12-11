@@ -6,13 +6,13 @@
 		</a>
 		<a ad-goto="/submissions">
 			<span class='icon'>&#xfcd6;</span>
-			<span><%= language('submission.title') %></span>
+			<span><%= language('submission.my.title') %></span>
 		</a>
 	</div> 
 	<div class="footer">
 		<a ad-goto="/profile">
 			<img class='icon' ad-goto="/profile" src="/pp/<%= data.account?.id || 'default' %>"/>
-			<span><%= data.account?.name || language('auth.signin.title') %></span>
+			<span><%= data.account?.name || language('authentication.signin.title') %></span>
 		</a>
 	</div>
 </section>
@@ -25,7 +25,7 @@
 		</a>
 		<a ad-goto="/submissions">
 			<span class='icon'>&#xfcd5;</span>
-			<span><%= language('submission.title') %></span>
+			<span><%= language('submission.my.title') %></span>
 		</a>
 		<a ad-goto="/profile">
 			<span class='icon'>&#xf832;</span>

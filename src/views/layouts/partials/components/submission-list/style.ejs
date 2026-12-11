@@ -41,30 +41,45 @@
         margin-top: var(--padding);
     }
         .list.submission .stack {
-            grid-auto-flow: row;
+            grid-auto-columns: 1fr auto;
+            grid-template-areas: 
+                "header picture"
+                "description picture"
+                "footer footer";
             padding: 1em var(--padding) !important;
             gap: 0.5em;
+            align-items: start;
+        }
+        .list.submission .stack:not(:has(.picture)) {
+            grid-template-areas: 
+                "header"
+                "description"
+                "footer";
         }
         .list.submission .stack.active {
             background: var(--background-list-hover);
         }
             .list.submission .stack .header {
+                grid-area: header;
                 display: grid;
                 grid-template-areas: 
-                    "verification archive"
-                    "name archive";
-                grid-auto-columns: auto max-content;
-                gap: 0.15em;
+                    "verification archive-status"
+                    "disaster-type disaster-type";
+                grid-auto-columns: 1fr auto;
+                gap: 0.35em 0.15em;
+                align-items: center;
             }
                 .list.submission .stack .header .archive-status {
-                    grid-area: archive;
+                    grid-area: archive-status;
                     font-size: 0.75rem;
                     color: var(--foreground-description);
+                    background-color: var(--background-input);
                     padding: 0.25em 0.65em;
                     border-radius: 6px;
                     font-weight: 600;
                     text-transform: uppercase;
                     letter-spacing: 0.025em;
+                    margin: -0.25em 0;
                 }
                 .list.submission .stack .header .verification-status {
                     grid-area: verification;
@@ -100,11 +115,12 @@
                         content: "\ef1c"
                     }
                 .list.submission .stack .header .disaster-type {
-                    grid-area: name;
+                    grid-area: disaster-type;
                     font-weight: 800;
                     font-size: 1.15rem;
                 }
             .list.submission .stack .description {
+                grid-area: description;
                 display: -webkit-box;
                 max-height: calc(3 * 1.2em);
                 overflow: hidden;
@@ -114,9 +130,10 @@
                 line-clamp: 3;
             }
             .list.submission .stack .footer {
+                grid-area: footer;
                 display: grid;
                 grid-auto-flow: column;
-                grid-auto-columns: auto max-content;
+                grid-auto-columns: auto;
                 gap: 0.75em;
                 font-size: 0.75rem;
                 letter-spacing: 0.025em;
@@ -129,15 +146,23 @@
                     align-items: center;
                     gap: 0.5em;
                     font-weight: 500;
+                    justify-self: end;
                 }
+                    .list.submission .stack .author .profilePicture {
+                        width: 1.5em;
+                        aspect-ratio: 1;
+                        border-radius: 100%;
+                    }
                 .list.submission .stack .time {
                     color: var(--foreground-description);
                     font-weight: 600;
                     text-transform: uppercase;
                 }
-            .list.submission .stack .profilePicture {
-                width: 1.5em;
-                aspect-ratio: 1;
-                border-radius: 100%;
+            .list.submission .stack .picture {
+                grid-area: picture;
+                width: 100px;
+                aspect-ratio: 16/9;
+                object-fit: cover;
+                border-radius: 7px;
             }
 </style>

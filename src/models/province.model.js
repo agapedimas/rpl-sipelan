@@ -5,15 +5,19 @@ class Province extends Model {
     #id;
     /** @type {string} */
     #name;
+    /** @type {boolean} */
+    #isDeleteable;
 
     /**
      * @param {number} id
      * @param {string} name
+     * @param {boolean} isDeleteable
      */
-    constructor(id, name) {
+    constructor(id, name, isDeleteable) {
         super();
         this.#id = id;
         this.#name = name;
+        this.#isDeleteable = isDeleteable == 1;
     }
 
     get id() {
@@ -22,6 +26,10 @@ class Province extends Model {
 
     get name() {
         return this.#name;
+    }
+
+    get isDeleteable() {
+        return this.#isDeleteable;
     }
 }
 

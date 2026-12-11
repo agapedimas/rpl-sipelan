@@ -1,0 +1,32 @@
+<%- include('./style') %>
+
+<div class="popover" id="verifySubmissionPopover">
+    <div class="activity">
+        <div class="header cascaded">
+            <span class="title hide"></span>
+            <div class="buttons">
+                <button id="cancelVerifySubmissionButton"><%= language('general.cancel') %></button>
+                <button id="submitVerifySubmissionButton">
+                    <div class="progressring"></div>
+                    <span><%= language('general.submit') %></span>
+                </button>
+            </div>
+        </div>
+        <div class="content">
+            <div class="list form">
+                <div class="stack">
+                    <span><%= language('verification.status.title') %></span>
+                    <span id="verifyStatusText"></span>
+                </div>
+            </div>
+            <div class="list form" id="verifyReasonContainer">
+                <div class="stack vertical">
+                    <span><%= language('verification.reason.title') %></span>
+                    <textarea id="verifyReasonInput" class="plain"></textarea>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include('./script') %>

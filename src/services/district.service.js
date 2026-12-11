@@ -1,3 +1,4 @@
+const { isMissing, trimString, hasProvidedFields, hasBlankProvidedField } = require("../utils/serviceInput.util");
 const ProvinceRepository = require("../repositories/province.repository");
 const CityRepository = require("../repositories/city.repository");
 const DistrictRepository = require("../repositories/district.repository");
@@ -13,8 +14,10 @@ const District = require("../models/district.model");
  * @returns { Promise<typeof District.prototype.id> }
  */
 async function add(name, postalCode, cityId) {
-    const districtId = await DistrictRepository.add(name, postalCode, cityId);
-    return districtId;
+    if ([name, postalCode, cityId].some(isMissing))
+        return null;
+
+    return await DistrictRepository.add(trimString(name), trimString(postalCode), cityId);
 }
 
 /**
@@ -27,13 +30,18 @@ async function add(name, postalCode, cityId) {
  * @returns { Promise<boolean> }
  */
 async function updateInfo(districtId, updatedInfo) {
-    const isSuccess = 
-        await DistrictRepository.updateInfo(
-            districtId, 
-            updatedInfo.name,
-            updatedInfo.postalCode,
-            updatedInfo.cityId);
-    return isSuccess;
+    if (isMissing(districtId) || !hasProvidedFields(updatedInfo, ["name", "postalCode", "cityId"]))
+        return false;
+
+    if (hasBlankProvidedField(updatedInfo, ["name", "postalCode", "cityId"]))
+        return false;
+
+    return await DistrictRepository.updateInfo(
+        districtId,
+        updatedInfo.name == null ? null : trimString(updatedInfo.name),
+        updatedInfo.postalCode == null ? null : trimString(updatedInfo.postalCode),
+        updatedInfo.cityId
+    );
 }
 
 /**
@@ -41,8 +49,10 @@ async function updateInfo(districtId, updatedInfo) {
  * @returns { Promise<boolean> }
  */
 async function remove(districtId) {
-    const isSuccess = await DistrictRepository.remove(districtId);
-    return isSuccess;
+    if (isMissing(districtId))
+        return false;
+
+    return await DistrictRepository.remove(districtId);
 }
 
 /**
@@ -51,13 +61,10 @@ async function remove(districtId) {
  * @returns { Promise<Array<District>> }
  */
 async function findAllByQueryAndCityId(query, cityId) {
-    // Prevent SQL execution if query is empty
-    if (!query)
+    if (isMissing(query) || isMissing(cityId))
         return [];
-    query = query.trim();
 
-    const districts = await DistrictRepository.findAllByQueryAndCityId(query, cityId);
-    return districts;
+    return await DistrictRepository.findAllByQueryAndCityId(trimString(query), cityId);
 }
 
 /**
@@ -65,8 +72,10 @@ async function findAllByQueryAndCityId(query, cityId) {
  * @returns { Promise<Array<District>> }
  */
 async function findAllByCityId(cityId) {
-    const districts = await DistrictRepository.findAllByCityId(cityId);
-    return districts;
+    if (isMissing(cityId))
+        return [];
+
+    return await DistrictRepository.findAllByCityId(cityId);
 }
 
 /**
@@ -74,8 +83,22 @@ async function findAllByCityId(cityId) {
  * @returns { Promise<District?> }
  */
 async function findByDistrictId(districtId) {
-    const district = await DistrictRepository.findByDistrictId(districtId);
-    return district;
+    if (isMissing(districtId))
+        return null;
+
+    return await DistrictRepository.findByDistrictId(districtId);
+}
+
+/**
+ * @param { typeof District.prototype.name } districtName 
+ * @param { typeof District.prototype.cityId } cityId
+ * @returns { Promise<District?> }
+ */
+async function findByDistrictNameAndCityId(districtName, cityId) {
+    if (isMissing(districtName) || isMissing(cityId))
+        return null;
+
+    return await DistrictRepository.findByDistrictNameAndCityId(trimString(districtName), cityId);
 }
 
 /**
@@ -83,8 +106,10 @@ async function findByDistrictId(districtId) {
  * @returns { Promise<District?> }
  */
 async function findByPostalCode(postalCode) {
-    const district = await DistrictRepository.findByPostalCode(postalCode);
-    return district;
+    if (isMissing(postalCode))
+        return null;
+
+    return await DistrictRepository.findByPostalCode(trimString(postalCode));
 }
 
 /**
@@ -92,8 +117,10 @@ async function findByPostalCode(postalCode) {
  * @returns { Promise<boolean> }
  */
 async function doesDistrictExist(districtId) {
-    const district = await DistrictRepository.findByDistrictId(districtId);
-    return district != null;
+    if (isMissing(districtId))
+        return false;
+
+    return (await DistrictRepository.findByDistrictId(districtId)) != null;
 }
 
 /**
@@ -101,18 +128,19 @@ async function doesDistrictExist(districtId) {
  * @returns { Promise<City?> }
  */
 async function getCity(districtId) {
-    const district = await DistrictRepository.findByDistrictId(districtId);
+    if (isMissing(districtId))
+        return null;
 
+    const district = await DistrictRepository.findByDistrictId(districtId);
     if (district == null)
         return null;
 
-    const city = await CityRepository.findByCityId(district.cityId);
-    return city; 
+    return await CityRepository.findByCityId(district.cityId);
 }
 
 module.exports = {
     add, updateInfo, remove,
-    findAllByQueryAndCityId, findAllByCityId, findByPostalCode, findByDistrictId,
+    findAllByQueryAndCityId, findAllByCityId, findByPostalCode, findByDistrictNameAndCityId, findByDistrictId,
     getCity,
     doesDistrictExist
 }

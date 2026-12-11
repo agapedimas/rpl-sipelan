@@ -7,17 +7,21 @@ class City extends Model {
     #provinceId;
     /** @type {string} */
     #name;
+    /** @type {boolean} */
+    #isDeleteable;
 
     /**
      * @param {number} id
      * @param {number} provinceId
      * @param {string} name
+     * @param {boolean} isDeleteable
      */
-    constructor(id, provinceId, name) {
+    constructor(id, provinceId, name, isDeleteable) {
         super();
         this.#id = id;
         this.#provinceId = provinceId;
         this.#name = name;
+        this.#isDeleteable = isDeleteable == 1;
     }
 
     get id() {
@@ -30,6 +34,10 @@ class City extends Model {
 
     get name() {
         return this.#name;
+    }
+
+    get isDeleteable() {
+        return this.#isDeleteable;
     }
 }
 

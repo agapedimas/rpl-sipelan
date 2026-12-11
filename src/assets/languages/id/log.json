@@ -1,7 +1,30 @@
 {
-    "title": "Catatan Penanganan",
-    "value": "Nilai",
-    "time": "Waktu",
-    "picture": "Foto",
-    "reporter": "Pelapor"
+    "title": "Rekam Jejak",
+    "value": {
+        "title": "Isi"
+    },
+    "time": {
+        "title": "Waktu"
+    },
+    "picture": {
+        "title": "Foto",
+        "add": "Tambahkan foto"
+    },
+    "reporter": {
+        "title": "Pelapor"
+    },
+    "summary": {
+        "title": "Ringkasan"
+    },
+
+    "add_dialog": {
+        "title": "Rekam Jejak Baru"
+    },
+    "delete_dialog": {
+        "title": "Hapus Rekam Jejak",
+        "confirmation": {
+            "title": "Apakah Anda yakin ingin menghapus rekam jejak ini?",
+            "description": "Rekam jejak yang dihapus tidak dapat dipulihkan kembali."
+        }
+    }
 }

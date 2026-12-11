@@ -1,14 +1,22 @@
 const Database = require("../database");
-const DisasterType = require("../models/disasterType.model");
 const SqlUtil = require("../utils/sql.util");
 
+const DisasterType = require("../models/disasterType.model");
+
 /**
+ * Return all disaster types.
+ * Sorted by name.
  * @returns {Promise<Array<DisasterType>>}
  */
 async function findAll() {
-    const queryResult = await Database.doQuery(
-        "SELECT * FROM DisasterType"
-    );
+    const queryResult = 
+        await Database.doQuery(
+            `
+            SELECT *
+            FROM DisasterTypeView
+            ORDER BY LOWER(name)
+            `
+        );
 
     const dataResults = SqlUtil.convertRowToClass(
         queryResult.rows,
@@ -19,12 +27,22 @@ async function findAll() {
 }
 
 /**
- * @returns { Promise<Array<DisasterType>> }
+ * Return all disaster types matching the supplied filters.
+ * Sorted by name.
+ * @param { string } query
+ * @returns {Promise<Array<DisasterType>>}
  */
-async function findAllActive() {
-    const queryResult = await Database.doQuery(
-        "SELECT * FROM DisasterType WHERE isActive = TRUE"
-    );
+async function findAllByQuery(query) {
+    const queryResult = 
+        await Database.doQuery(
+            `
+            SELECT *
+            FROM DisasterTypeView
+            WHERE LOWER(name) LIKE LOWER(?)
+            ORDER BY LOWER(name)
+            `,
+            "%" + query + "%"
+        );
 
     const dataResults = SqlUtil.convertRowToClass(
         queryResult.rows,
@@ -35,14 +53,21 @@ async function findAllActive() {
 }
 
 /**
+ * Return the matching disaster type.
  * @param { typeof DisasterType.prototype.id } disasterTypeId
  * @returns { Promise<DisasterType?> }
  */
 async function findByDisasterTypeId(disasterTypeId) {
-    const queryResult = await Database.doQuery(
-        "SELECT * FROM DisasterType WHERE id = ? LIMIT 1",
-        disasterTypeId
-    );
+    const queryResult = 
+        await Database.doQuery(
+            `
+            SELECT *
+            FROM DisasterTypeView
+            WHERE id = ?
+            LIMIT 1
+            `,
+            disasterTypeId
+        );
 
     const dataResults = SqlUtil.convertRowToClass(
         queryResult.rows,
@@ -53,53 +78,68 @@ async function findByDisasterTypeId(disasterTypeId) {
 }
 
 /**
+ * Create a disaster type and return its ID.
  * @param { typeof DisasterType.prototype.name } name
  * @returns { Promise<typeof DisasterType.prototype.id> }
  */
 async function add(name) {
-    const queryResult = await Database.doQuery(
-    `INSERT INTO DisasterType
-    (name)
-    VALUES(?)`,name);
+    const queryResult = 
+        await Database.doQuery(
+            `
+            INSERT INTO DisasterType
+                (name)
+            VALUES
+                (?)
+            `,
+            name
+        );
 
     return queryResult.insertId;
 }
 
 /**
+ * Update the name for the specified disaster type.
  * @param { typeof DisasterType.prototype.id } disasterTypeId
- * @param { typeof DisasterType.prototype.isActive } isActive
- * @returns { Promise<boolean> }
+ * @param { typeof DisasterType.prototype.name } name
+ * @returns { Promise<typeof DisasterType.prototype.id> }
  */
-async function updateActiveState(disasterTypeId, isActive = false) {
-    const queryResult = await Database.doQuery(
-    `UPDATE DisasterType
-    SET
-        isActive = ?
-    WHERE
-        id = ?`,
-    [isActive, disasterTypeId]);
+async function updateName(disasterTypeId, name) {
+    const queryResult =
+        await Database.doQuery(
+            `
+            UPDATE DisasterType
+            SET name = COALESCE(?, name)
+            WHERE id = ?
+            `,
+            [name, disasterTypeId]
+        );
 
     return queryResult.isSuccess;
 }
 
 /**
+ * Delete the specified disaster type.
  * @param { typeof DisasterType.prototype.id } disasterTypeId
  * @returns { Promise<boolean> }
  */
 async function remove(disasterTypeId) {
-    const queryResult = await Database.doQuery(
-    `DELETE FROM DisasterType
-    WHERE
-        id = ?`,disasterTypeId);
+    const queryResult = 
+        await Database.doQuery(
+            `
+            DELETE FROM DisasterType
+            WHERE id = ?
+            `,
+            disasterTypeId
+        );
 
     return queryResult.isSuccess;
 }
 
 module.exports = {
     findAll,
-    findAllActive,
+    findAllByQuery,
     findByDisasterTypeId,
     add,
-    updateActiveState,
+    updateName,
     remove
 };

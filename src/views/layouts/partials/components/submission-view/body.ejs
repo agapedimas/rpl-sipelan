@@ -56,9 +56,15 @@
                 <span id="verificationReasonText"></span>
             </div>
         </div>
+        <% if (component.role === "officer" || component.role === "volunteer") { %> 
+            <div class="actions">
+                <button id="acceptSubmissionButton"><%= language('submission.verify.accept') %></button>
+                <button id="rejectSubmissionButton"><%= language('submission.verify.reject') %></button>
+            </div>
+        <% } %>
     </section>
     <section id="submissionOfficialReportSection" ad-header="<%= language('report.title') %>">
-        <div class="list">
+        <div class="list" id="submissionOfficialReportList">
             <div class="stack clickable">
                 <div class="vertical">
                     <span id="submissionOfficialReportTitleText"></span>
@@ -69,6 +75,19 @@
             </div>
         </div>
     </section>
+    <% if (component.role === "officer") { %> 
+        <div class="actions vertical">
+            <button id="addSubmissionToReportButton" class="accent plain"><%= language('submission.add_to_report.title') %></button>
+            <button id="removeSubmissionFromReportButton" class="critical plain"><%= language('submission.remove_from_report.title') %></button>
+        </div>
+    <% } %>
+    <% if (component.role === "citizen") { %> 
+        <div class="actions vertical">
+            <button id="archiveSubmissionButton" class="critical plain"><%= language('general.archive') %></button>
+            <button id="unarchiveSubmissionButton"><%= language('general.unarchive') %></button>
+            <button id="cancelSubmissionButton" class="critical plain"><%= language('general.cancel') %></button>
+        </div>
+    <% } %>
 </div>
 <%- include('./script.ejs', { component }) %>
 <% if (component.role === "citizen") { %> 
@@ -87,3 +106,16 @@
         }) 
     %>
 <% } %>
+<% if (component.role === "officer" || component.role === "volunteer") { %> 
+    <%- 
+        include('/layouts/partials/components/verify-submission-popover/body', { 
+            component: {}
+        }) 
+    %>
+    <%- 
+        include('/layouts/partials/components/select-report-for-consolidation-popover/body') 
+    %>
+<% } %>
+<%- 
+    include('/layouts/partials/components/view-picture-popover/body') 
+%>

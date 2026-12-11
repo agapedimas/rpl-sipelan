@@ -1,0 +1,22 @@
+<%- include('./style') %>
+
+<div class="popover" id="bulkImportDomicilePopover">
+    <div class="activity">
+        <div class="header cascaded">
+            <span class="title"><%= language('domicile.bulk_import.title') %></span>
+            <div class="buttons">
+                <button id="cancelBulkImportDomicileButton"><%= language('general.cancel') %></button>
+                <button id="closeBulkImportDomicileButton" class="hidden"><%= language('general.close') %></button>
+                <button id="submitBulkImportDomicileButton">
+                    <div class="progressring"></div>
+                    <span><%= language('general.submit') %></span>
+                </button>
+            </div>
+        </div>
+        <div class="content">
+            <div class="list" id="bulkImportDomicileList"></div>
+        </div>
+    </div>
+</div>
+
+<%- include('./script') %>

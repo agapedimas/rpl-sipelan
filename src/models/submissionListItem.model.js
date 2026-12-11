@@ -1,6 +1,6 @@
 const Model = require("./model");
 
-class Submission extends Model {
+class SubmissionListItem extends Model {
     /** @type {number} */
     #id;
     /** @type {string} */
@@ -25,6 +25,8 @@ class Submission extends Model {
     #disasterTypeName;
     /** @type {"verified" | "rejected" | "waiting"} */
     #verificationStatus;
+    /** @type {number} */
+    #reportId;
 
     /**
      * @param {number} submissionId
@@ -39,6 +41,7 @@ class Submission extends Model {
      * @param {number} disasterTypeId
      * @param {string | null} disasterTypeName
      * @param {"verified" | "rejected" | "waiting"} verificationstatus
+     * @param {number} reportId
      */
     constructor(
         id,
@@ -52,7 +55,8 @@ class Submission extends Model {
         citizenName,
         disasterTypeId,
         disasterTypeName,
-        verificationStatus
+        verificationStatus,
+        reportId
     ) {
         super();
 
@@ -68,6 +72,7 @@ class Submission extends Model {
         this.#disasterTypeId = disasterTypeId;
         this.#disasterTypeName = disasterTypeName;
         this.#verificationStatus = verificationStatus;
+        this.#reportId = reportId;
     }
 
     get id() { return this.#id; }
@@ -86,6 +91,8 @@ class Submission extends Model {
     get disasterTypeName() { return this.#disasterTypeName; }
 
     get verificationStatus() { return this.#verificationStatus; }
+
+    get reportId() { return this.#reportId; }
 }
 
-module.exports = Submission;
+module.exports = SubmissionListItem;

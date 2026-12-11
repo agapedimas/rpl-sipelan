@@ -1,0 +1,57 @@
+<style>
+    .list.submission-of-report {
+        transition: 0.25s opacity;
+        margin: -0.75em 0 0;
+    }
+    .list.submission-of-report.loading + .progressring {
+        width: 25px;
+        margin: 0 auto;
+    }
+    .list.submission-of-report:not(.loading) + .progressring {
+        display: none;
+    }
+    .list.submission-of-report:has(.stack) + .progressring {
+        margin-top: var(--padding);
+    }
+        .list.submission-of-report .stack {
+            grid-auto-flow: row;
+            padding: 1em var(--padding) !important;
+            gap: 0.5em;
+        }
+            .list.submission-of-report .stack .header {
+                display: grid;
+                grid-auto-flow: column;
+                grid-auto-columns: max-content auto;
+                gap: 0.5em;
+                align-items: center;
+                letter-spacing: 0.025em;
+            }
+                .list.submission-of-report .stack .header .author {
+                    display: grid;
+                    grid-auto-flow: column;
+                    grid-auto-columns: max-content auto;
+                    align-items: center;
+                    gap: 0.5em;
+                    font-weight: 500;
+                }
+                    .list.submission-of-report .stack .header .author .profilePicture {
+                        width: 1.5em;
+                        aspect-ratio: 1;
+                        border-radius: 100%;
+                    }
+                .list.submission-of-report .stack .header .time {
+                    color: var(--foreground-description);
+                }
+            .list.submission-of-report .stack .description {
+                margin-left: 2em;
+            }
+            .list.submission-of-report .stack .picture {
+                margin-left: 2em;
+                max-width: 400px;
+                width: calc(100% - 2em);
+                border-radius: 12px;
+                margin-top: 0.5em;
+                aspect-ratio: 16/9;
+                object-fit: cover;
+            }
+</style>

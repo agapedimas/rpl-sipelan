@@ -1,0 +1,161 @@
+<style>
+    .activity:has(section > #reportViewContent.show) {
+        background: var(--background-activity-grid);
+    }
+
+    section:has(> #reportViewContent:not(.show)) 
+    > .header > .buttons {
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    section:has(> #reportViewContent:not(.show)) {
+        display: grid;
+        grid-auto-rows: 0 auto;
+
+        .content {
+            display: grid;
+            text-align: center;
+            align-items: center;
+            justify-content: center;
+            grid-auto-rows: auto;
+        }
+        
+        .content > .noSelectionView {
+            display: block;
+        }
+            .content > .noSelectionView > span{
+                font-size: 1.5em;
+                color: var(--foreground-description);
+            }
+        .content > .noSelectionView ~ * {
+            display: none;
+        }
+    }
+
+    section:has(> #reportViewContent.show) {
+        background: inherit;
+
+        .content > .noSelectionView {
+            display: none;
+        }
+        .content {
+            #reportDetailsSection .list .stack {
+                display: grid;
+                grid-auto-flow: row;
+                grid-auto-rows: max-content;
+                gap: 0.5em;
+                padding: 1.25em;
+
+                .row {
+                    display: grid;
+                    grid-auto-flow: column;
+                    grid-auto-columns: max-content auto;
+                    gap: 1em;
+
+                    .icon {
+                        color: var(--accent);
+                    }
+                }
+
+                .vertical {
+                    display: grid;
+                    gap: 0.15em;
+                    
+                    .title {
+                        color: var(--foreground-description);
+                        font-size: 0.8em;
+                        font-weight: 600;
+                        text-transform: uppercase;
+                        letter-spacing: 0.025em;
+                    }
+                }
+            }
+            #reportDetailsSection .list .stack#logSummaryContainer {
+                grid-auto-columns: auto;
+
+                #logSummaryList {
+                    display: grid;
+                    gap: 0.25em;
+                    margin-top: 0.25em;
+                }
+            }
+            #reportDetailsSection .list .stack#logButton {
+                grid-auto-flow: column;
+                grid-auto-columns: max-content auto max-content;
+                gap: 0;
+
+                &:has(img.hidden) {
+                    grid-auto-columns: auto max-content;
+
+                    .vertical {
+                        margin: 0
+                    }
+                }
+
+                img {
+                    width: 40px;
+                    aspect-ratio: 1;
+                    border-radius: 5px;
+                    object-fit: cover;
+                }
+            }
+
+            .list:not(.plain) .stack > span:last-child {
+                color: var(--foreground-description);
+            }
+        
+            .actions {
+                display: grid;
+                grid-auto-flow: column;
+                grid-auto-columns: 1fr;
+                gap: 7px;
+            }
+                .actions button {
+                    padding: 0.75em 1.25em;
+                    border-radius: 12px;
+                }
+                    .actions button .progressring {
+                        width: 1em;
+                    }
+        }
+
+        section[ad-header] {
+            margin-bottom: var(--padding);
+        }
+
+        #reportBriefSection {
+            display: grid;
+            gap: var(--padding);
+            margin-bottom: var(--padding);
+
+            #reportPictures {
+                display: grid;
+                grid-auto-flow: column;
+                grid-auto-columns: min(500px, 100%);
+                overflow-x: auto;
+                gap: 15px;
+                margin: 0 calc(var(--padding) * -1);
+                padding: 0 var(--padding);
+                scrollbar-width: none;
+
+                img {
+                    width: 100%;
+                    aspect-ratio: 16/9;
+                    border-radius: 12px;
+                    object-fit: cover;
+                }
+
+                &:empty, &:has(img.hidden) {
+                    display: none;
+                }
+            }
+    
+            #reportDescription {
+                font-size: 1.15em;
+            }
+        }
+
+    }
+    
+</style>

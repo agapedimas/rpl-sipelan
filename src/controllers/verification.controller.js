@@ -12,26 +12,8 @@ async function add(req, res){
     // waktu verifikasi dalam ms (unix time stamp)
     const time = Date.now();
     // ketiga hal ini akan diberikan lewat input box dari form
-    const { status, reason, submissionId } = req.body;
-
-    // check whether the required fields is empty or not
-    if(ValidatorUtil.areFieldsEmpty([status, time, reason, submissionId, verifierId])){
-        return ResponseUtil.sendApiResponse(res, 422, "Required status, time, reason, submissionId, and verifierId fields");
-    }
-
-    // jika reason tidak diisi string, throw bad request
-    if(typeof reason !== "string"){
-        return ResponseUtil.sendApiResponse(res, 400, "Description must be a string.");
-    }
-
-    // Pastikan alasan bermakna dan status sesuai enum sebelum menyimpan verifikasi.
-    if (reason.trim().length === 0) {
-        return ResponseUtil.sendApiResponse(res, 400, "Reason cannot be empty.");
-    }
-
-    if (!["verified", "rejected"].includes(status)) {
-        return ResponseUtil.sendApiResponse(res, 400, "Invalid verification status.");
-    }
+    const { submissionId } = req.params;
+    const { status, reason } = req.body;
 
     // periksa apakah submission id ada atau tidak
     const submission = await SubmissionService.findBySubmissionId(submissionId);

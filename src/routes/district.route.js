@@ -19,6 +19,7 @@ Routes.postMapping("/api/district",
     DistrictMiddleware.checkRequiredFields,
     DistrictMiddleware.checkValidity,
     DistrictMiddleware.checkExistence,
+    DistrictMiddleware.checkDuplicates,
     DistrictController.add
 );
 
@@ -26,6 +27,7 @@ Routes.patchMapping("/api/district/:districtId",
     MainMiddleware.accessAsAdmin,
     DistrictMiddleware.checkValidity,
     DistrictMiddleware.checkExistence,
+    DistrictMiddleware.checkDuplicates,
     DistrictController.updateInfo
 );
 

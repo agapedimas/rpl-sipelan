@@ -29,6 +29,7 @@ function initialize() {
             database: process.env.SQL_DATABASE,
             charset: "utf8mb4",
             enableKeepAlive: true,
+            allowPublicKeyRetrieval: true,
             keepAliveInitialDelay: 0,
             multipleStatements: true,
             typeCast: function(field, next)

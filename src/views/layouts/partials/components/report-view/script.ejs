@@ -1,0 +1,187 @@
+<script type="module">
+    const component = JSON.parse('<%- JSON.stringify(component) %>');
+    const editReportButton = window['editReportButton'] ?? document.createElement("button");
+    const logButton = window['logButton'] ?? document.createElement("button");
+    const addNewSubmissionButton = document.getElementById("addNewSubmissionButton") ?? document.createElement("button");
+
+    let activeReport = null;
+
+    async function setReportView(report) {
+        if (report == null) {
+            if (activeReport)
+                activeReport.isItemActive = false;
+            activeReport = null;
+            reportViewContent.classList.remove("show");
+            return;
+        }
+
+        const reportViewActivity = reportViewContent.parentElement.parentElement;
+        
+        if (activeReport == report && reportViewActivity == secondaryActivity) {
+            return;
+        }
+        
+        if (activeReport)
+            activeReport.isItemActive = false;
+        activeReport = report;
+        activeReport.isItemActive = true;
+        
+        const pathName = "<%= component.role == 'citizen' ? '/reports/' : '/' + component.role + '/reports/' %>";
+        history.replaceState(report, null, pathName + report.id);
+
+        // Reset all states
+        reportPictures.innerHTML = "";
+        logSummaryContainer.classList.add("hidden");
+        assignLatestLogInfo(null);
+
+        assignReportInfo(report);
+        submissionOfReportList
+            .refreshSubmissionList(report.id)
+            .then(o => appendSubmissionPictures(submissionOfReportList.getPictureElements()));
+        refreshLogList();
+
+        reportViewContent.classList.add("show");
+        reportViewContent.parentElement.scrollTop = 0;
+
+        if (reportViewActivity == mainActivity)
+            mainActivity.navigateTo(1);
+        else
+            mainActivity.navigateTo(0);
+
+        secondaryActivity.navigateTo(0);
+    }
+
+    async function appendSubmissionPictures(pictureElements) {
+        for (const pictureElement of pictureElements) {
+            const clonedPictureElement = pictureElement.cloneNode();
+            clonedPictureElement.classList.add("hidden");
+            clonedPictureElement.onclick = o => viewPictureAsync(clonedPictureElement.src, clonedPictureElement);
+            clonedPictureElement.onerror = o => clonedPictureElement.remove();
+            clonedPictureElement.onload = o => clonedPictureElement.classList.remove("hidden");
+            reportPictures.append(clonedPictureElement);
+        }
+    }
+
+    async function refreshLogList() {
+        const { logs, logSummaries } = await fetchLogs();
+        assignLatestLogInfo(logs[0]);
+
+        if (logSummaries.length == 0) {
+            logSummaryContainer.classList.add("hidden");
+        }
+        else {
+            logSummaryContainer.classList.remove("hidden");
+            resetAndAppendLogSummaries(logSummaryList, logSummaries);
+        }
+        activeReport.logs = logs;
+        return logs;
+    }
+
+    function resetAndAppendLogSummaries(containerElement, logSummaries) {
+        // Reset items
+        containerElement.innerHTML = "";
+        // Append summaries
+        for (const logSummary of logSummaries) {
+            const rowElement = renderSummaryItem(logSummary);
+            containerElement.append(rowElement);
+        }
+    }
+
+    function renderSummaryItem(itemData) {
+        const textElement = document.createElement("span");
+        if (itemData.type == "number" && itemData.unit) {
+            // If category unit includes replacer, replace _ with value
+            if (itemData.unit.includes("_")) {
+                textElement.innerText = itemData.unit.replace("_", itemData.count);
+            }
+            else {
+                textElement.innerText = itemData.count + " " + itemData.unit;
+            }
+        }
+        else {
+            textElement.innerText = itemData.count + "× " + itemData.name;
+        }
+        const rowElement = document.createElement("div");
+        rowElement.classList.add("row");
+        rowElement.append(textElement);
+        return rowElement;
+    }
+
+    async function fetchLogs() {
+        let url = new URL(location.origin + "/api/log/report/" + activeReport.id);
+        
+        const response = await fetch(url.href);
+        const responseBody = await response.json();
+        const data = responseBody?.data;
+        return data;
+    }
+
+    async function assignReportInfo(report) {
+        reportViewSection.name = report.title;
+        reportDescription.innerText = report.description;
+        reportDateText.innerText = Formatter.Date(report.time);
+        reportDomicileText.innerText = report.domicile;
+
+        if (report.status === "handlingRequired") {
+            reportHandlingStatusText.innerText = "<%= language('report.status.handling_required') %>";
+            reportHandlingStatusIcon.innerText = "\uecaa";
+        }
+        if (report.status === "noHandlingRequired") {
+            reportHandlingStatusText.innerText = "<%= language('report.status.no_handling_required') %>";
+            reportHandlingStatusIcon.innerText = "\uf47f";
+        }
+        if (report.status === "closed") {
+            reportHandlingStatusText.innerText = "<%= language('report.status.closed') %>";
+            reportHandlingStatusIcon.innerText = "\uef1c";
+        }
+    }
+
+    async function assignLatestLogInfo(log) {
+        if (log == null) {
+            logText.classList.add("hidden");
+            logImage.classList.add("hidden");
+        }
+        else {
+            logImage.classList.add("hidden");
+            logImage.src = "";
+            logImage.src = "/api/log/" + log.id + "/picture";
+            logText.classList.remove("hidden");
+            logText.innerText = log.logCategoryName;
+        }
+    }
+
+    editReportButton.onclick = async function() {
+        await editReportAsync(this, activeReport);
+        assignReportInfo(activeReport);
+        submissionOfReportList.refreshSubmissionList(activeReport.id);
+    }
+
+    logButton.onclick = async function() {
+        setLogView(activeReport.id, activeReport.logs);
+    }
+
+    addNewSubmissionButton.onclick = async function() {
+        await addSubmissionAsync(activeReport.id, this);
+        location.href = "/submissions";
+    }
+    
+    logImage.addEventListener("load", function() {
+        this.classList.remove("hidden");
+    })
+
+    // Check if there's updated info from server while Report View
+    // is currently showing report info
+    function matchActiveReportView(report) {
+        if (activeReport && activeReport.id == report.id) {
+            if (report.logs == null)
+                report.logs = activeReport.logs;
+            activeReport = report;
+            activeReport.isItemActive = true;
+            assignReportInfo(report);
+        }
+    }
+
+    window.matchActiveReportView = matchActiveReportView;
+    window.setReportView = setReportView;
+    window.refreshLogList = refreshLogList;
+</script>

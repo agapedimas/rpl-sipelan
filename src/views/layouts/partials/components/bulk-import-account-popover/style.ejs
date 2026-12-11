@@ -1,0 +1,39 @@
+<style>
+    #bulkImportAccountPopover {
+        --input-label-width: 5em;
+
+        #bulkImportAccountList {
+            .stack {
+                grid-auto-flow: row;
+                gap: 0.5em;
+                padding: 0.75em 1em;
+                
+                .text-group {
+                    display: grid;
+    
+                    .nik, .phone {
+                        color: var(--foreground-description);
+                    }
+                }
+
+                .status {
+                    display: grid;
+                    grid-auto-flow: column;
+                    grid-auto-columns: max-content auto;
+                    gap: 0.5em;
+
+                    &.failed {
+                        color: var(--border-warning);
+                    }
+                    &.success {
+                        color: var(--border-ok);
+                    }
+
+                    &:empty {
+                        display: none;
+                    }
+                }
+            }
+        }
+    }
+</style>

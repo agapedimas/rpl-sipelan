@@ -16,6 +16,15 @@ Routes.postMapping("/api/province",
     MainMiddleware.accessAsAdmin,
     ProvinceMiddleware.checkRequiredFields,
     ProvinceMiddleware.checkValidity,
+    ProvinceMiddleware.checkDuplicates,
+    ProvinceController.add
+);
+
+Routes.postMapping("/api/province/bulk",
+    MainMiddleware.accessAsAdmin,
+    ProvinceMiddleware.checkRequiredFields,
+    ProvinceMiddleware.checkValidity,
+    ProvinceMiddleware.checkDuplicatesAndReturn,
     ProvinceController.add
 );
 
@@ -23,6 +32,7 @@ Routes.patchMapping("/api/province/:provinceId",
     MainMiddleware.accessAsAdmin,
     ProvinceMiddleware.checkValidity,
     ProvinceMiddleware.checkExistence,
+    ProvinceMiddleware.checkDuplicates,
     ProvinceController.updateInfo
 );
 

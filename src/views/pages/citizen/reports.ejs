@@ -3,11 +3,41 @@
     data.page.usesSecondaryActivity = true;
 %>
 
+<style>
+    #reportListSection:has(.no-domicile) {
+        grid-auto-rows: max-content 50%;
+
+        > .content {
+            display: grid;
+            align-items: center;
+            justify-items: center;
+            grid-auto-rows: 0 auto;
+        }
+
+        .no-domicile {
+            display: grid;
+            grid-auto-flow: row;
+            text-align: center;
+            justify-items: center;
+            gap: 1em;
+    
+            span {
+                font-size: 1.25em;
+                font-weight: 500;
+            }
+
+            button {
+                padding: 0.75em 1.25em;
+                border-radius: 12px;
+            }
+        }
+    }
+</style>
+
 <section id="reportListSection">
     <div class="header">
         <div class="buttons">
             <button id="filterReportButton" class="icon">&#xf5bf;</button>
-            <button id="addReportButton" class="icon">&#xfb90;</button>
         </div>
         <span class="title"><%= data.page.title %></span>
         <input id="reportSearchInput" type="search" placeholder="<%= language('general.search')%>" ad-cancellabel="<%= language('general.cancel')%>"/>
@@ -15,25 +45,39 @@
 
     <div class="content">
         <%- 
-            // include('/layouts/partials/components/account-list/body', {
-            //     component: {
-            //         id: "reportList",
-            //         role: "report",
-            //         isFilteredByDistrict: false
-            //     }
-            // }) 
+            include('/layouts/partials/components/report-list/body', {
+                component: {
+                    id: "reportList",
+                    role: "citizen"
+                }
+            }) 
         %>
+        <% if (typeof account === "undefined") { %> 
+            <div class="no-domicile" id="noDomicileSection">
+                <span><%= language('report.no_domicile_selected') %></span>
+                <button id="selectDomicileForReportButton" class="accent"><%= language('report.select_domicile_button.title') %></button>
+            </div>
+        <% }%> 
     </div>
 </section>
 <section id="reportViewSection">
     <%- 
-        // include('/layouts/partials/components/account-view/body', {
-        //     component: {
-        //         id: "reportView",
-        //         role: "report",
-        //         allowEditing: true
-        //     }
-        // }) 
+        include('/layouts/partials/components/report-view/body', {
+            component: {
+                id: "reportView",
+                role: "citizen"
+            }
+        }) 
+    %>
+</section>
+<section id="logViewSection">
+    <%- 
+        include('/layouts/partials/components/log-view/body', {
+            component: {
+                id: "reportTrackRecordView",
+                role: "citizen"
+            }
+        }) 
     %>
 </section>
 
@@ -42,13 +86,32 @@
         reportList.refreshList();
         reportList.setSearchBox(reportSearchInput);
         reportList.setItemClickAction(function(reportData) {
-            setAccountView(reportData);
+            setReportView(reportData);
         });
-        setSectionAsSecondActivity(reportViewSection);
+        setSectionAsSecondActivity(reportViewSection, logViewSection);
     });
 
-    addReportButton.onclick = async function() {
-        await addAccountAsync(this);
-        reportList.refreshList();
+    filterReportButton.onclick = function(event) {
+        reportList.showFilterOptions(event);
+    }
+
+    const selectDomicileForReportButton = document.getElementById("selectDomicileForReportButton") ?? document.createElement("button");
+    selectDomicileForReportButton.onclick = async function(event) {
+        const domicile = await selectDomicileAsync(selectDomicileForReportButton);
+        const domicileName = domicile.districtName + ", " + domicile.cityName;
+        reportList.setFilter(domicile.districtId, domicileName);
+        noDomicileSection.remove();
     }
 </script>
+<% if (typeof report !== "undefined" && report) { %>
+    <script id="report-data" type="application/json"><%- JSON.stringify(report).replace(/</g, "\\u003c") %></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const reportData = JSON.parse(
+                document.getElementById("report-data").textContent
+            );
+            setReportView(reportData);
+        });
+    </script>
+<% } %>
+<%- include('/layouts/partials/components/select-domicile-popover/body'); %>

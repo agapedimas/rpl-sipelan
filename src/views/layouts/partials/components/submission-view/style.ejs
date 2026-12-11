@@ -92,6 +92,24 @@
             .list .stack > span:last-child {
                 color: var(--foreground-description);
             }
+        
+            .actions {
+                display: grid;
+                grid-auto-flow: column;
+                grid-auto-columns: minmax(50%, 1fr);
+                gap: 7px;
+
+                &.vertical {
+                    grid-auto-flow: row;
+                }
+            }
+                .actions button {
+                    padding: 0.75em 1.25em;
+                    border-radius: 12px;
+                }
+                    .actions button .progressring {
+                        width: 1em;
+                    }
         }
 
         section[ad-header] {
@@ -105,9 +123,11 @@
 
             #submissionPicture {
                 width: 100%;
-                max-width: 800px;
+                max-width: 700px;
                 aspect-ratio: 16/9;
                 border-radius: 12px;
+                object-fit: cover;
+                margin: 0 auto;
             }
     
             #submissionDescription {

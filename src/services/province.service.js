@@ -1,3 +1,4 @@
+const { isMissing, trimString } = require("../utils/serviceInput.util");
 const ProvinceRepository = require("../repositories/province.repository");
 
 const Province = require("../models/province.model");
@@ -7,8 +8,10 @@ const Province = require("../models/province.model");
  * @returns { Promise<typeof Province.prototype.id> }
  */
 async function add(name) {
-    const provinceId = await ProvinceRepository.add(name);
-    return provinceId;
+    if (isMissing(name))
+        return null;
+
+    return await ProvinceRepository.add(trimString(name));
 }
 
 /**
@@ -19,8 +22,10 @@ async function add(name) {
  * @returns { Promise<boolean> }
  */
 async function updateInfo(provinceId, updatedInfo) {
-    const isSuccess = await ProvinceRepository.updateInfo(provinceId, updatedInfo.name);
-    return isSuccess;
+    if (isMissing(provinceId) || isMissing(updatedInfo?.name))
+        return false;
+
+    return await ProvinceRepository.updateInfo(provinceId, trimString(updatedInfo.name));
 }
 
 /**
@@ -28,8 +33,10 @@ async function updateInfo(provinceId, updatedInfo) {
  * @returns { Promise<boolean> }
  */
 async function remove(provinceId) {
-    const isSuccess = await ProvinceRepository.remove(provinceId);
-    return isSuccess;
+    if (isMissing(provinceId))
+        return false;
+
+    return await ProvinceRepository.remove(provinceId);
 }
 
 /**
@@ -45,13 +52,10 @@ async function findAll() {
  * @returns { Promise<Array<Province>> }
  */
 async function findAllByQuery(query) {
-    // Prevent SQL execution if query is empty
-    if (!query)
+    if (isMissing(query))
         return [];
-    query = query.trim();
 
-    const provinces = await ProvinceRepository.findAllByQuery(query);
-    return provinces;
+    return await ProvinceRepository.findAllByQuery(trimString(query));
 }
 
 /**
@@ -59,8 +63,21 @@ async function findAllByQuery(query) {
  * @returns { Promise<Province?> }
  */
 async function findByProvinceId(provinceId) {
-    const province = await ProvinceRepository.findByProvinceId(provinceId);
-    return province;
+    if (isMissing(provinceId))
+        return null;
+
+    return await ProvinceRepository.findByProvinceId(provinceId);
+}
+
+/**
+ * @param { typeof Province.prototype.name } provinceName 
+ * @returns { Promise<Province?> }
+ */
+async function findByProvinceName(provinceName) {
+    if (isMissing(provinceName))
+        return null;
+
+    return await ProvinceRepository.findByProvinceName(trimString(provinceName));
 }
 
 /**
@@ -68,12 +85,14 @@ async function findByProvinceId(provinceId) {
  * @returns { Promise<boolean> }
  */
 async function doesProvinceExist(provinceId) {
-    const province = await ProvinceRepository.findByProvinceId(provinceId);
-    return province != null;
+    if (isMissing(provinceId))
+        return false;
+
+    return (await ProvinceRepository.findByProvinceId(provinceId)) != null;
 }
 
 module.exports = {
     add, updateInfo, remove,
-    findAll, findAllByQuery, findByProvinceId,
+    findAll, findAllByQuery, findByProvinceId, findByProvinceName,
     doesProvinceExist
 }

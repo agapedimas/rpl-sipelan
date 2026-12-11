@@ -1,4 +1,5 @@
 const ResponseUtil = require("../utils/response.util");
+const ValidatorUtil = require("../utils/validator.util");
 const VerificationService = require("../services/verification.service");
 const AccountService = require("../services/account.service");
 const SubmissionService = require("../services/submission.service");
@@ -8,12 +9,13 @@ const SubmissionService = require("../services/submission.service");
  * @type {import("express").RequestHandler}
  */
 function validateVerificationInput(req, res, next) {
-    const { status, reason, submissionId } = req.body;
+    const { submissionId } = req.params;
+    const { status, reason } = req.body;
 
     // Validasi lebih awal agar request tidak valid tidak memicu query lanjutan.
-    if (ValidatorUtil.areFieldsEmpty([status, reason, submissionId])) {
+    if (ValidatorUtil.areFieldsEmpty([status, submissionId])) {
         return ResponseUtil.sendApiResponse(
-            res, 422, "Status, reason, and submissionId are required."
+            res, 422, "Status, and submissionId are required."
         );
     }
 
@@ -21,8 +23,10 @@ function validateVerificationInput(req, res, next) {
         return ResponseUtil.sendApiResponse(res, 400, "Invalid verification status.");
     }
 
-    if (typeof reason !== "string") {
-        return ResponseUtil.sendApiResponse(res, 400, "Reason must be a string.");
+    if (status === "rejected") {
+        if (typeof reason !== "string") {
+            return ResponseUtil.sendApiResponse(res, 400, "Reason must be a string.");
+        }
     }
 
     return next();

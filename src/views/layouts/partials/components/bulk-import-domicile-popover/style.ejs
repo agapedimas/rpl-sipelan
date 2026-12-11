@@ -1,0 +1,52 @@
+<style>
+    #bulkImportDomicilePopover {
+        --input-label-width: 5em;
+
+        #bulkImportDomicileList {
+            .list {
+                margin: 0;
+
+                > .stack {
+                    padding-right: 0;
+                }
+
+                &::before, &::after {
+                    content: none;
+                    display: none;
+                }
+            }
+            
+            .stack {
+                grid-auto-flow: row;
+                gap: 0.5em;
+                padding: 0.75em 1em;
+                
+                .text-group {
+                    display: grid;
+    
+                    .postal-code {
+                        color: var(--foreground-description);
+                    }
+                }
+
+                .status {
+                    display: grid;
+                    grid-auto-flow: column;
+                    grid-auto-columns: max-content auto;
+                    gap: 0.5em;
+
+                    &.failed {
+                        color: var(--border-warning);
+                    }
+                    &.success {
+                        color: var(--border-ok);
+                    }
+
+                    &:empty {
+                        display: none;
+                    }
+                }
+            }
+        }
+    }
+</style>

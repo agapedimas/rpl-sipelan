@@ -34,9 +34,18 @@
                     </div>
                 <% } %>
             </div>
+            <% if (component.type === "add") { %>
+                <div class="actions">
+                    <button id="<%= component.type %>AccountBulkImportButton">
+                        <span class="icon">&#xf823;</span>
+                        <span><%= language('account.bulk_import.title') %></span>
+                    </button>
+                </div>
+            <% } %>
         </div>
     </div>
 </div>
 
 <%- include('./script') %>
 <%- include('../select-domicile-popover/body') %>
+<%- include('../bulk-import-account-popover/body', { component }) %>

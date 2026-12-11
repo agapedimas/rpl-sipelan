@@ -24,7 +24,7 @@
 	<div class="footer">
 		<a ad-goto="/admin/profile">
 			<img class='icon' ad-goto="/profile" src="/pp/<%= data.account?.id || 'default' %>"/>
-			<span><%= data.account?.name || language('auth.signin.title') %></span>
+			<span><%= data.account?.name || language('authentication.signin.title') %></span>
 		</a>
 	</div>
 </section>
@@ -50,6 +50,10 @@
 		<a ad-goto="/admin/disaster-types">
 			<span class='icon'>&#xfdf8;</span>
 			<span><%= language('disaster_type.title') %></span>
+		</a>
+		<a ad-goto="/admin/profile">
+			<span class='icon'>&#xf832;</span>
+			<span><%= language('profile.title') %></span>
 		</a>
 	</span> 
 </section>

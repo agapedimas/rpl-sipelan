@@ -39,6 +39,35 @@ async function checkValidity(req, res, next) {
     return next();
 }
 
+/** @type {import("express").RequestHandler} */
+async function checkDuplicates(req, res, next) {
+    let { name, provinceId } = req.body;
+
+    if (name != null) {
+        const city = await CityService.findByCityNameAndProvinceId(name, provinceId);
+        if (city != null) {
+            const province = await ProvinceService.findByProvinceId(provinceId);
+            return ResponseUtil.sendApiResponse(res, 409, "City '" + name + "' on province '" + province.name + "' is already exist.");
+        }
+    }
+
+    return next();
+}
+
+/** @type {import("express").RequestHandler} */
+async function checkDuplicatesAndReturn(req, res, next) {
+    let { name, provinceId } = req.body;
+
+    if (name != null) {
+        const city = await CityService.findByCityNameAndProvinceId(name, provinceId);
+        if (city != null) {
+            return ResponseUtil.sendApiResponse(res, 202, null, { cityId: city.id });
+        }
+    }
+
+    return next();
+}
+
 /** 
  * Make sure given Province ID and City ID exist
  * @type {import("express").RequestHandler} 
@@ -66,5 +95,6 @@ async function checkExistence(req, res, next) {
 module.exports = {
     checkRequiredFields,
     checkValidity,
+    checkDuplicates, checkDuplicatesAndReturn,
     checkExistence
 }

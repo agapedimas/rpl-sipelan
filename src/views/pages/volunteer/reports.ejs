@@ -1,0 +1,71 @@
+<% 
+    data.page.title = language('report.title');
+    data.page.usesSecondaryActivity = true;
+%>
+
+<section id="reportListSection">
+    <div class="header">
+        <div class="buttons">
+            <button id="filterReportButton" class="icon">&#xf5bf;</button>
+        </div>
+        <span class="title"><%= data.page.title %></span>
+        <input id="reportSearchInput" type="search" placeholder="<%= language('general.search')%>" ad-cancellabel="<%= language('general.cancel')%>"/>
+    </div>
+
+    <div class="content">
+        <%- 
+            include('/layouts/partials/components/report-list/body', {
+                component: {
+                    id: "reportList",
+                    role: "volunteer"
+                }
+            }) 
+        %>
+    </div>
+</section>
+<section id="reportViewSection">
+    <%- 
+        include('/layouts/partials/components/report-view/body', {
+            component: {
+                id: "reportView",
+                role: "volunteer"
+            }
+        }) 
+    %>
+</section>
+<section id="logViewSection">
+    <%- 
+        include('/layouts/partials/components/log-view/body', {
+            component: {
+                id: "reportTrackRecordView",
+                role: "volunteer"
+            }
+        }) 
+    %>
+</section>
+
+<script>
+    document.addEventListener("DOMContentLoaded", async function() {
+        reportList.refreshList();
+        reportList.setSearchBox(reportSearchInput);
+        reportList.setItemClickAction(function(reportData) {
+            setReportView(reportData);
+        });
+        setSectionAsSecondActivity(reportViewSection, logViewSection);
+    });
+
+    filterReportButton.onclick = function(event) {
+        reportList.showFilterOptions(event);
+    }
+</script>
+<% if (typeof report !== "undefined" && report) { %>
+    <script id="report-data" type="application/json"><%- JSON.stringify(report).replace(/</g, "\\u003c") %></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const reportData = JSON.parse(
+                document.getElementById("report-data").textContent
+            );
+            setReportView(reportData);
+        });
+    </script>
+<% } %>

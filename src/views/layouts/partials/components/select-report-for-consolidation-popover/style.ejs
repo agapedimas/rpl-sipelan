@@ -1,0 +1,44 @@
+<style>
+    #selectReportForConsolidationPopover .list {
+        margin-top: calc(var(--padding) * -1 + 0.3em);
+
+        .stack {
+            padding: 1em var(--padding);
+            align-items: start;
+        }
+        .stack.disabled {
+            opacity: 0.3;
+            pointer-events: none;
+        }
+
+        label:has(input[type=checkbox]),
+        input[type=checkbox] {
+            pointer-events: none;
+        }
+
+        .text-group {
+            margin: 0;
+            display: grid;
+            gap: 0.15em;
+
+            .title {
+                font-weight: 800;
+                font-size: 1.15rem;
+            }
+            
+            .description {
+                display: -webkit-box;
+                max-height: calc(3 * 1.2em);
+                overflow: hidden;
+                text-overflow: ellipsis;
+                -webkit-box-orient: vertical;
+                -webkit-line-clamp: 3;
+                line-clamp: 3;
+            }
+            
+            .time {
+                color: var(--foreground-description);
+            }
+        }
+    }
+</style>

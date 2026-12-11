@@ -15,8 +15,14 @@ class Report extends Model {
     #time;
     /** @type {number} */
     #disasterTypeId;
+    /** @type {string} */
+    #disasterTypeName;
     /** @type {number} */
     #districtId;
+    /** @type {string} */
+    #districtName;
+    /** @type {string} */
+    #domicile;
 
     /**
      * @param {number} id
@@ -26,9 +32,12 @@ class Report extends Model {
      * @param {string} description
      * @param {number} time Unix timestamp in milliseconds
      * @param {number} disasterTypeId
+     * @param {string} disasterTypeName
      * @param {number} districtId
+     * @param {string} districtName
+     * @param {string} domicile
      */
-    constructor(id, isArchived, status, title, description, time, disasterTypeId, districtId) {
+    constructor(id, isArchived, status, title, description, time, disasterTypeId, disasterTypeName, districtId, districtName, domicile) {
         super();
         this.#id = id;
         this.#isArchived = isArchived == 1;
@@ -37,7 +46,10 @@ class Report extends Model {
         this.#description = description;
         this.#time = time;
         this.#disasterTypeId = disasterTypeId;
+        this.#disasterTypeName = disasterTypeName;
         this.#districtId = districtId;
+        this.#districtName = districtName;
+        this.#domicile = domicile;
     }
 
     get id() { return this.#id; }
@@ -47,7 +59,10 @@ class Report extends Model {
     get description() { return this.#description; }
     get time() { return this.#time; }
     get disasterTypeId() { return this.#disasterTypeId; }
+    get disasterTypeName() { return this.#disasterTypeName; }
     get districtId() { return this.#districtId; }
+    get districtName() { return this.#districtName; }
+    get domicile() { return this.#domicile; }
 }
 
 module.exports = Report;

@@ -1,3 +1,4 @@
+const { isMissing } = require("../utils/serviceInput.util");
 const DomicileRepository = require("../repositories/domicile.repository");
 
 const Province = require("../models/province.model");
@@ -18,8 +19,10 @@ async function findAll() {
  * @returns { Promise<Domicile?> }
  */
 async function findByDistrictId(districtId) {
-    const domicile = await DomicileRepository.findByDistrictId(districtId);
-    return domicile;
+    if (isMissing(districtId))
+        return null;
+
+    return await DomicileRepository.findByDistrictId(districtId);
 }
 
 /**
@@ -27,8 +30,10 @@ async function findByDistrictId(districtId) {
  * @returns { Promise<Array<Domicile>> }
  */
 async function findAllByCityId(cityId) {
-    const domicile = await DomicileRepository.findAllByCityId(cityId);
-    return domicile;
+    if (isMissing(cityId))
+        return [];
+
+    return await DomicileRepository.findAllByCityId(cityId);
 }
 
 module.exports = {

@@ -113,5 +113,9 @@
     "citizen": {
         "title": "Warga",
         "not_selected": "Belum ada warga yang dipilih"
+    },
+
+    "bulk_import": {
+        "title": "Impor akun sekaligus..."
     }
 }

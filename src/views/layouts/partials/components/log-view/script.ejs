@@ -1,0 +1,220 @@
+<script type="module">
+    const component = JSON.parse('<%- JSON.stringify(component) %>');
+    const addLogButton = window['addLogButton'] ?? document.createElement("button");
+    
+    let activeReportId = null;
+
+    function setLogView(reportId, logs) {
+        activeReportId = reportId;
+
+        const logViewActivity = logViewContent.parentElement.parentElement;
+
+        // Ignore if log view is currently active
+        if (logViewActivity.classList.contains("active"))
+            return;
+
+        resetAndAppendItems(logListSection, logs);
+        logViewContent.parentElement.scrollTop = 0;
+
+        navigateActivityToLogView();
+
+        const backButton = logViewSection.find("elementback");
+        backButton.innerText = "<%= language('general.back') %>";
+        backButton.onclick = function() {
+            navigateActivityToReportView();
+        }
+    }
+
+    function navigateActivityToLogView() {
+        const reportViewActivity = reportViewContent.parentElement.parentElement;
+        if (reportViewActivity == mainActivity)
+            mainActivity.navigateTo(2);
+        else
+            secondaryActivity.navigateTo(1);
+    }
+
+    function navigateActivityToReportView() {
+        const reportViewActivity = reportViewContent.parentElement.parentElement;
+        if (reportViewActivity == mainActivity)
+            mainActivity.navigateTo(1);
+        else
+            secondaryActivity.navigateTo(0);
+    }
+    
+    function resetAndAppendItems(sectionElement, itemsData) {
+        // Reset items
+        sectionElement.innerHTML = "";
+
+        // Append items
+        for (const itemData of itemsData || []) {
+            const itemElement = renderItem(itemData);
+
+            // Add to daily list
+            const listElement = getList(sectionElement, itemData.time);
+            listElement.append(itemElement);
+        }
+    }
+
+    function getList(sectionElement, time) {
+        const date = new Date(time);
+        const dateString = date.toISOString().split("T")[0];
+
+        // Find existing list
+        let listElement = sectionElement.querySelector(`.list[data-date="${dateString}"]`);
+
+        // Create new list if not exists
+        if (!listElement) {
+            listElement = createList(date);
+            sectionElement.append(listElement);
+        }
+
+        return listElement;
+    }
+
+    function createList(date) {
+        const listElement = document.createElement("div");
+
+        listElement.classList.add("list");
+        listElement.dataset.date = date.toISOString().split("T")[0];
+        listElement.setAttribute("ad-header", Formatter.Date(date));
+
+        return listElement;
+    }
+
+    function renderItem(itemData) {
+        const imageElement = document.createElement("img");
+        imageElement.src = "/api/log/" + itemData.id + "/picture";
+
+        const timeElement = document.createElement("span");
+        timeElement.classList.add("time");
+        timeElement.innerText = Formatter.Time(itemData.time, "");
+
+        const nameElement = document.createElement("span");
+        nameElement.classList.add("name");
+        nameElement.innerText = itemData.logCategoryName;
+
+        const headerElement = document.createElement("div");
+        headerElement.classList.add("header");
+        headerElement.append(nameElement, timeElement);
+
+        const valueElement = document.createElement("span");
+        valueElement.classList.add("value");
+
+        if (itemData.logCategoryType === "boolean") {
+            valueElement.innerText = Formatter.BooleanUnit(
+                    itemData.value,
+                    itemData.logCategoryUnit,
+                    "<%= language('log_category.boolean.true') %>",
+                    "<%= language('log_category.boolean.false') %>"
+                );
+        }
+        else {
+            // If category unit includes replacer, replace _ with value
+            if (itemData.logCategoryUnit.includes("_")) {
+                valueElement.innerText = itemData.logCategoryUnit.replace("_", itemData.value);
+            }
+            else {
+                valueElement.innerText = itemData.value + " " + itemData.logCategoryUnit;
+            }
+        }
+
+        const textGroupElement = document.createElement("div");
+        textGroupElement.classList.add("text-group");
+        textGroupElement.append(headerElement);
+        textGroupElement.append(valueElement);
+        
+        const itemContainer = document.createElement("div");
+        itemContainer.classList.add("stack");
+        itemContainer.append(imageElement);
+        itemContainer.append(textGroupElement);
+
+        let isImageAvailable = false;
+        imageElement.onload = function() {
+            isImageAvailable = true;
+            itemContainer.classList.add("clickable");
+            itemContainer.onclick = o => viewPictureAsync(imageElement.src, imageElement);
+        }
+        imageElement.onerror = o => imageElement.src = "";
+
+        if (component.role === "officer" || component.role === "volunteer") {
+            itemContainer.oncontextmenu = function(event) {
+                showContextMenu([
+                    {
+                        label: "<%= language('general.view') %>",
+                        icon: "f1e2",
+                        isHidden: isImageAvailable == false,
+                        onclick: o => itemContainer.click()
+                    },
+                    {
+                        label: "<%= language('general.delete') %>",
+                        icon: "fd3c",
+                        type: "critical",
+                        onclick: o => openDeleteDialog(itemData.id)
+                    }
+                ], this, event);
+            }
+        }
+        
+        return itemContainer;
+    }
+
+    addLogButton.onclick = async function() {
+        await addLogAsync(activeReportId, this);
+        const logs = await refreshLogList();
+        resetAndAppendItems(logListSection, logs);
+    }
+
+    function openDeleteDialog(logId) {
+        Components.ActionSheet.Open({
+            Title: "<%= language('log.delete_dialog.confirmation.title') %>",
+            Description: "<%= language('log.delete_dialog.confirmation.description') %>",
+            Actions: [
+                { 
+                    Title: "<%= language('general.delete') %>", 
+                    Type: "Options.Critical", 
+                    Action: async function() {
+                        const isSuccess = await deleteLog(logId);
+                        if (isSuccess) {
+                            const logs = await refreshLogList();
+                            resetAndAppendItems(logListSection, logs);
+                        }
+                    }
+                },
+                { 
+                    Title: "<%= language('general.cancel') %>", 
+                    Type: "Footer"
+                }
+            ]
+        });
+    }
+
+    async function deleteLog(logId) {
+        try {
+            const url = "/api/log/" + logId;
+            const submitRequest = await fetch(url, { method: "DELETE" });
+
+            const responseBody = await submitRequest.json();
+            const data = responseBody?.data;
+
+            if (submitRequest.ok) {
+                return true;
+            }
+            else {
+                throw new Error(responseBody.message, { cause: { details: submitRequest.status } });
+            }
+        }
+        catch (error) {
+            Components.Notification.Send({ 
+                Id: "delete_log_failed", 
+                Title: "<%= language('profile.errors.title') %>", 
+                Message: error.message || "<%= language('profile.errors.UNKNOWN') %>".format(error.cause.details), 
+                Icon: "\ufe64", 
+                Buttons: [{Text: "<%= language('general.ok') %>"}] 
+            }); 
+
+            return false;
+        }    
+    }
+
+    window.setLogView = setLogView;
+</script>

@@ -62,6 +62,18 @@ async function deactivate(req, res) {
 }
 
 /** @type {import("express").RequestHandler} */
+async function remove(req, res) {
+    const accountId = req.params.accountId;
+
+    const isSuccess = await AccountService.remove(accountId);
+
+    if (isSuccess)
+        return ResponseUtil.sendApiResponse(res, 200);
+    else
+        return ResponseUtil.sendApiResponse(res, 500, "Something went wrong.");
+}
+
+/** @type {import("express").RequestHandler} */
 async function getPicture(req, res) {
     const accountId = req.params.accountId;
     const pictureBuffer = await AccountService.getPicture(accountId);
@@ -156,6 +168,7 @@ async function findAllVolunteersByDistrictId(req, res) {
 module.exports = {
     add,
     updateInfo,
+    remove,
     activate, deactivate,
     getPicture, setPicture, removePicture,
     findAllOfficers, findAllVolunteers, findAllVolunteersByDistrictId

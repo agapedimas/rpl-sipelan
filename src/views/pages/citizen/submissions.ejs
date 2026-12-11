@@ -1,5 +1,5 @@
 <% 
-    data.page.title = language('submission.title');
+    data.page.title = language('submission.my.title');
     data.page.usesSecondaryActivity = true;
 %>
 
@@ -29,7 +29,8 @@
         include('/layouts/partials/components/submission-view/body', {
             component: {
                 id: "submissionView",
-                role: "citizen"
+                role: "citizen",
+                listId: "submissionList"
             }
         }) 
     %>
@@ -48,5 +49,9 @@
     addSubmissionButton.onclick = async function() {
         await addSubmissionAsync();
         submissionList.refreshList();
+    }
+
+    filterSubmissionButton.onclick = function(event) {
+        submissionList.showFilterOptions(event);
     }
 </script>

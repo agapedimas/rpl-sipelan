@@ -1,0 +1,57 @@
+<%- include('./style') %>
+
+<div class="popover" id="addLogPopover">
+    <div class="activity">
+        <div class="header cascaded">
+            <span class="title"><%= language('log.add_dialog.title') %></span>
+            <div class="buttons">
+                <button id="cancelAddLogButton"><%= language('general.cancel') %></button>
+                <button id="submitAddLogButton">
+                    <div class="progressring"></div>
+                    <span><%= language('general.submit') %></span>
+                </button>
+            </div>
+        </div>
+        <div class="content">
+            <div class="picture" id="addLogPictureContainer">
+                <div class="placeholder">
+                    <span class="icon">&#xf87a;</span>
+                    <span class="text"><%= language('log.picture.add') %></span>
+                </div>
+                <img id="addLogPictureImage"/>
+            </div>
+            <div class="list form">
+                <div class="stack">
+                    <span><%= language('log.time.title') %></span>
+                    <input id="addLogTimeInput" type="datetime-local" class="plain"/>
+                </div>
+            </div>
+            <div class="list form">
+                <div class="stack">
+                    <span><%= language('log_category.title') %></span>
+                    <select id="addLogCategoryInput" class="plain"></select>
+                </div>
+                <div class="stack">
+                    <span><%= language('log.value.title') %></span>
+                    <textarea id="addLogValueStringInput" placeholder="<%= language('log_category.type.string') %>" class="plain hidden"></textarea>
+                    <input id="addLogValueNumberInput" placeholder="<%= language('log_category.type.number') %>" type="number" class="plain hidden"/>
+                    <input id="addLogValueBooleanInput" type="checkbox" class="hidden"/>
+                </div>
+            </div>
+            <div class="list" ad-header="<%= language('general.preview') %>">
+                <div class="stack" id="logPreview">
+                    <img src="" id="addLogPreviewImage"/>
+                    <div class="text-group">
+                        <div class="header">
+                            <span class="name" id="addLogPreviewName"></span>
+                            <span class="time" id="addLogPreviewTime"></span>
+                        </div>
+                        <span class="value" id="addLogPreviewValue"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include('./script') %>

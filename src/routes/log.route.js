@@ -1,27 +1,16 @@
 const Routes = require("../routes");
 
 const MainMiddleware = require("../middlewares/main.http.middleware");
+const LogMiddleware = require("../middlewares/log.middleware");
 const LogController = require("../controllers/log.controller");
 
 // GET
-Routes.getMapping("/api/log",
-    LogController.findAll
-);
-
-Routes.getMapping("/api/log/category/:logCategoryId",
-    LogController.findAllByLogCategoryId
+Routes.getMapping("/api/log/:logId",
+    LogController.findByLogId
 );
 
 Routes.getMapping("/api/log/report/:reportId",
     LogController.findAllByReportId
-);
-
-Routes.getMapping("/api/log/reporter/:reporterId",
-    LogController.findAllByReporterId
-);
-
-Routes.getMapping("/api/log/:logId",
-    LogController.findByLogId
 );
 
 Routes.getMapping("/api/log/:logId/picture",
@@ -29,29 +18,17 @@ Routes.getMapping("/api/log/:logId/picture",
 );
 
 // POST
-Routes.postMapping("/api/log",
+Routes.postMapping("/api/log/report/:reportId",
     MainMiddleware.accessAsVolunteerOrOfficer,
+    LogMiddleware.checkDistrictAccess,
+    LogMiddleware.checkRequiredFields,
+    LogMiddleware.checkValidity,
     LogController.add
-);
-
-// PUT
-Routes.putMapping("/api/log/:logId/update",
-    MainMiddleware.accessAsVolunteerOrOfficer,
-    LogController.updateInfo
-);
-
-Routes.putMapping("/api/log/:logId/picture",
-    MainMiddleware.accessAsVolunteerOrOfficer,
-    LogController.setPicture
 );
 
 // DELETE
 Routes.deleteMapping("/api/log/:logId",
     MainMiddleware.accessAsVolunteerOrOfficer,
+    LogMiddleware.checkExistence,
     LogController.remove
-);
-
-Routes.deleteMapping("/api/log/:logId/picture",
-    MainMiddleware.accessAsVolunteerOrOfficer,
-    LogController.removePicture
 );

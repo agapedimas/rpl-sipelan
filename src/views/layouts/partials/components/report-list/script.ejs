@@ -1,0 +1,252 @@
+<script type="module">
+    const component = JSON.parse('<%- JSON.stringify(component) %>');
+    const listElement = document.getElementById(component.id);
+    const noticeElement = document.getElementById(component.id + "Notice");
+    const noticeButtonElement = noticeElement.children[2];
+    const noticeDomicileNameElement = noticeElement.children[1].children[0];
+    let searchInputElement = null;
+
+    let filterByQuery = null;
+    let filterByDistrictId = null;
+    let filterByStatus = null;
+    let filterByDisasterTypeId = null;
+
+    let onitemclick = null;
+
+    let statuses = [
+        { id: null, name: "<%= language('general.all') %>" },
+        { id: "handlingRequired", name: "<%= language('report.status.handling_required') %>" },
+        { id: "noHandlingRequired", name: "<%= language('report.status.no_handling_required') %>" },
+        { id: "closed", name: "<%= language('report.status.closed') %>" }
+    ];
+    let disasterTypes = [
+        { id: null, name: "<%= language('general.all') %>" }
+    ];
+
+    document.addEventListener("DOMContentLoaded", async function() {
+        disasterTypes = [...disasterTypes, ...await fetchDisasterTypes()];
+    })
+
+    noticeButtonElement.onclick = async function() {
+        const selectedDomicile = await selectDomicileAsync(noticeElement);
+        setFilter(selectedDomicile.districtId, selectedDomicile.displayName);
+    }
+
+    async function fetchReports() {
+        let url = new URL(location.origin + "/api/report<%= component.role === 'officer' || component.role === 'volunteer' ?  '?districtId=' + account.districtId : '' %>");
+
+        if (filterByQuery !== null)
+            url.searchParams.append("query", filterByQuery);
+        if (filterByDistrictId)
+            url.searchParams.set("districtId", filterByDistrictId);
+        if (filterByStatus)
+            url.searchParams.set("status", filterByStatus);
+        if (filterByDisasterTypeId)
+            url.searchParams.set("disasterTypeId", filterByDisasterTypeId);
+        
+        const response = await fetch(url.href);
+        const responseBody = await response.json();
+        const data = responseBody?.data;
+        return data?.reports || [];
+    }
+
+    async function fetchDisasterTypes() {
+        let url = new URL(location.origin + "/api/disaster-type");
+        const response = await fetch(url.href);
+        const responseBody = await response.json();
+        const data = responseBody?.data;
+        return data?.disasterTypes || [];
+    }
+
+    function resetAndAppendItems(listElement, itemsData) {
+        // Reset items
+        listElement.clearItems();
+        // Append items
+        for (const itemData of itemsData || []) {
+            const itemElement = renderItem(itemData);
+            itemElement.onclick = onitemclick.bind(itemElement, itemData);
+            listElement.append(itemElement);
+            // Check if current item is currently showing
+            if (window["matchActiveReportView"])
+                matchActiveReportView(itemData);
+        }
+    }
+
+    function renderItem(itemData) {
+        const pictureElement = document.createElement("img");
+        pictureElement.classList.add("picture");
+        pictureElement.onerror = o => pictureElement.remove();
+        pictureElement.src = "/api/report/" + itemData.id + "/picture";
+
+        const disasterTypeElement = document.createElement("span");
+        disasterTypeElement.classList.add("disaster-type");
+        disasterTypeElement.innerText = itemData.disasterTypeName;
+        addObjectBinding(itemData, "disasterTypeName", function(newValue) {
+            disasterTypeElement.innerText = newValue;
+        });
+
+        const titleElement = document.createElement("span");
+        titleElement.classList.add("title");
+        titleElement.innerText = itemData.title;
+        addObjectBinding(itemData, "title", function(newValue) {
+            titleElement.innerText = newValue;
+        });
+
+        const archiveStatusElement = document.createElement("span");
+        archiveStatusElement.classList.add("archive-status");
+        archiveStatusElement.innerText = "<%= language('general.archived') %>";
+        if (itemData.isArchived == false)
+            archiveStatusElement.classList.add("hidden");
+        addObjectBinding(itemData, "isArchived", function(newValue) {
+            if (newValue == true)
+                archiveStatusElement.classList.remove("hidden");
+            else
+                archiveStatusElement.classList.add("hidden");
+        })
+
+        const headerElement = document.createElement("div");
+        headerElement.classList.add("header");
+        headerElement.append(disasterTypeElement);
+        headerElement.append(titleElement);
+        headerElement.append(archiveStatusElement);
+
+        const timeElement = document.createElement("span");
+        timeElement.classList.add("time");
+        timeElement.innerText = Formatter.Date(itemData.time);
+
+        const submissionCountElement = document.createElement("span");
+        submissionCountElement.classList.add("submission-count");
+        submissionCountElement.innerText = "<%= language('report.submission.count.title') %>".format(itemData.submissionCount);
+        addObjectBinding(itemData, "submissionCount", function(newValue) {
+        submissionCountElement.innerText = "<%= language('report.submission.count.title') %>".format(newValue);
+        });
+        
+        const footerElement = document.createElement("div");
+        footerElement.classList.add("footer");
+        footerElement.append(timeElement);
+        footerElement.append(submissionCountElement);
+
+        const descriptionElement = document.createElement("span");
+        descriptionElement.classList.add("description");
+        descriptionElement.innerText = itemData.description;
+        addObjectBinding(itemData, "description", function(newValue) {
+            descriptionElement.innerText = newValue;
+        });
+
+        const itemContainer = document.createElement("div");
+        itemContainer.classList.add("stack", "clickable");
+        itemContainer.append(pictureElement);
+        itemContainer.append(headerElement);
+        itemContainer.append(descriptionElement);
+        itemContainer.append(footerElement);
+
+        itemData.isItemActive = false;
+        addObjectBinding(itemData, "isItemActive", function(newValue) {
+            if (newValue)
+                itemContainer.classList.add("active");
+            else
+                itemContainer.classList.remove("active");
+        });
+
+        return itemContainer;
+    }
+
+    // Refresh list
+    async function refreshReportList() {
+        listElement.classList.add("loading");
+        const reports = await fetchReports();
+        resetAndAppendItems(listElement, reports);
+        listElement.classList.remove("loading");
+    }
+
+    // Assign external search input
+    function setSearchBox(element) {
+        let searchTimeout = null;
+        searchInputElement = element;
+        searchInputElement.addEventListener("input", async function() {
+            const query = this.value.trim();
+            if (query === filterByQuery)
+                return;
+
+            listElement.classList.add("loading");
+            clearTimeout(searchTimeout);
+
+            if (query === "") {
+                filterByQuery = null;
+                return await refreshReportList();
+            }
+
+            filterByQuery = query;
+            searchTimeout = setTimeout(function() {
+                refreshReportList();
+            }, 500);
+        });
+    }
+
+    function setFilter(districtId, domicileName) {
+        if (districtId == null) {
+            filterByDistrictId = null;
+            noticeElement.classList.add("hidden");
+        }
+        else {
+            filterByDistrictId = districtId;    
+            noticeElement.classList.remove("hidden");
+            noticeDomicileNameElement.innerText = domicileName;
+        }
+        refreshReportList();
+    }
+
+    function getStatusSubmenus() {
+        const items = statuses.map(function(status) {
+            return {
+                label: status.name,
+                isChecked: status.id == filterByStatus,
+                onclick: function() {
+                    filterByStatus = status.id;
+                    refreshReportList();
+                }
+            }
+        });
+        return items;
+    }
+
+    function getDisasterTypeSubmenus() {
+        const items = disasterTypes.map(function(disasterType) {
+            return {
+                label: disasterType.name,
+                isChecked: disasterType.id == filterByDisasterTypeId,
+                onclick: function() {
+                    filterByDisasterTypeId = disasterType.id;
+                    refreshReportList();
+                }
+            }
+        });
+        return items;
+    }
+
+    function showFilterOptions(event) {
+        showContextMenu([
+            {
+                icon: "f47f",
+                label: "<%= language('report.status.title') %>",
+                submenu: getStatusSubmenus()
+            },
+            {
+                icon: "fdf8",
+                label: "<%= language('disaster_type.title') %>",
+                submenu: getDisasterTypeSubmenus()
+            }
+        ], this, event);
+    }
+
+    function setItemClickAction(clickAction) {
+        onitemclick = clickAction;
+    }
+
+    // Export methods
+    listElement.refreshList = refreshReportList;
+    listElement.showFilterOptions = showFilterOptions;
+    listElement.setFilter = setFilter;
+    listElement.setSearchBox = setSearchBox;
+    listElement.setItemClickAction = setItemClickAction;
+</script>

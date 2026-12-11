@@ -5,6 +5,7 @@
     "delete": "Hapus",
     "cancel": "Batal",
     "ok": "Oke",
+    "done": "Selesai",
     "edit": "Edit",
     "next": "Berikutnya",
     "previous": "Sebelumnya",
@@ -21,6 +22,17 @@
     "not_active": "Tidak Aktif",
     "activate": "Aktifkan",
     "deactivate": "Nonaktifkan",
+    "archived": "Diarsipkan",
+    "archive": "Arsipkan",
+    "unarchive": "Keluarkan dari Arsip",
+    "preview": "Pratinjau",
+    "view": "Lihat",
+    "all": "Semua",
+    "close": "Tutup",
+    "success": "Berhasil",
+    "failed": "Gagal",
+    "hide": "Sembunyikan",
+    "show": "Tampilkan",
 
     "errors": {
         "page_not_found": {

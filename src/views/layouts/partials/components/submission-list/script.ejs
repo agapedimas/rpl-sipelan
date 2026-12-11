@@ -5,13 +5,32 @@
     const noticeButtonElement = noticeElement.children[2];
     const noticeDomicileNameElement = noticeElement.children[1].children[0];
     let searchInputElement = null;
+    
     let filterByQuery = null;
     let filterByDistrictId = null;
+    let filterByVerificationStatus = null;
+    let filterByDisasterTypeId = null;
+
     let onitemclick = null;
+
+    let verificationStatuses = [
+        { id: null, name: "<%= language('general.all') %>" },
+        { id: "waiting", name: "<%= language('verification.status.waiting') %>" },
+        { id: "rejected", name: "<%= language('verification.status.rejected') %>" },
+        { id: "verified", name: "<%= language('verification.status.verified') %>" }
+    ];
+
+    let disasterTypes = [
+        { id: null, name: "<%= language('general.all') %>" }
+    ];
 
     noticeButtonElement.onclick = function() {
         setFilter(null);
     }
+
+    document.addEventListener("DOMContentLoaded", async function() {
+        disasterTypes = [...disasterTypes, ...await fetchDisasterTypes()];
+    })
 
     async function fetchSubmissions() {
         let url = new URL(location.origin + "/api/submission?districtId=<%= account.districtId %>");
@@ -20,11 +39,25 @@
         
         if (filterByQuery !== null)
             url.searchParams.append("query", filterByQuery);
+        if (filterByDistrictId)
+            url.searchParams.set("districtId", filterByDistrictId);
+        if (filterByVerificationStatus)
+            url.searchParams.set("verificationStatus", filterByVerificationStatus);
+        if (filterByDisasterTypeId)
+            url.searchParams.set("disasterTypeId", filterByDisasterTypeId);
         
         const response = await fetch(url.href);
         const responseBody = await response.json();
         const data = responseBody?.data;
         return data?.submissions || [];
+    }
+
+    async function fetchDisasterTypes() {
+        let url = new URL(location.origin + "/api/disaster-type");
+        const response = await fetch(url.href);
+        const responseBody = await response.json();
+        const data = responseBody?.data;
+        return data?.disasterTypes || [];
     }
 
     function resetAndAppendItems(listElement, itemsData) {
@@ -59,16 +92,26 @@
         if (itemData.verificationStatus == "verified")
             verificationStatusElement.innerText = "<%= language('verification.status.verified') %>";
 
+        addObjectBinding(itemData, "verificationStatus", function(newValue) {
+        verificationStatusElement.classList.replace("waiting", newValue);
+            if (newValue == "waiting")
+                verificationStatusElement.innerText = "<%= language('verification.status.waiting') %>";
+            if (newValue == "rejected")
+                verificationStatusElement.innerText = "<%= language('verification.status.rejected') %>";
+            if (newValue == "verified")
+                verificationStatusElement.innerText = "<%= language('verification.status.verified') %>";
+        })
+
         const archiveStatusElement = document.createElement("span");
         archiveStatusElement.classList.add("archive-status");
         archiveStatusElement.innerText = "<%= language('general.archived') %>";
         if (itemData.isArchived == false)
             archiveStatusElement.classList.add("hidden");
         addObjectBinding(itemData, "isArchived", function(newValue) {
-            if (newValue)
-                archiveStatusElement.classList.add("hidden");
-            else
+            if (newValue === true)
                 archiveStatusElement.classList.remove("hidden");
+            else
+                archiveStatusElement.classList.add("hidden");
         })
 
         const headerElement = document.createElement("div");
@@ -108,12 +151,16 @@
         addObjectBinding(itemData, "description", function(newValue) {
             descriptionElement.innerText = newValue;
         });
+        
+        const pictureElement = document.createElement("img");
+        pictureElement.classList.add("picture", "hidden");
+        pictureElement.onerror = o => pictureElement.remove();
+        pictureElement.onload = o => pictureElement.classList.remove("hidden");
+        pictureElement.src = "/api/submission/" + itemData.id + "/picture";
 
         const itemContainer = document.createElement("div");
         itemContainer.classList.add("stack", "clickable");
-        itemContainer.append(headerElement);
-        itemContainer.append(descriptionElement);
-        itemContainer.append(footerElement);
+        itemContainer.append(headerElement, descriptionElement, footerElement, pictureElement);
 
         itemData.isItemActive = false;
         addObjectBinding(itemData, "isItemActive", function(newValue) {
@@ -171,6 +218,49 @@
         refreshSubmissionList();
     }
 
+    function getVerificationStatusSubmenus() {
+        const items = verificationStatuses.map(function(verificationStatus) {
+            return {
+                label: verificationStatus.name,
+                isChecked: verificationStatus.id == filterByVerificationStatus,
+                onclick: function() {
+                    filterByVerificationStatus = verificationStatus.id;
+                    refreshSubmissionList();
+                }
+            }
+        });
+        return items;
+    }
+
+    function getDisasterTypeSubmenus() {
+        const items = disasterTypes.map(function(disasterType) {
+            return {
+                label: disasterType.name,
+                isChecked: disasterType.id == filterByDisasterTypeId,
+                onclick: function() {
+                    filterByDisasterTypeId = disasterType.id;
+                    refreshSubmissionList();
+                }
+            }
+        });
+        return items;
+    }
+
+    function showFilterOptions(event) {
+        showContextMenu([
+            {
+                icon: "f47f",
+                label: "<%= language('verification.status.title') %>",
+                submenu: getVerificationStatusSubmenus()
+            },
+            {
+                icon: "fdf8",
+                label: "<%= language('disaster_type.title') %>",
+                submenu: getDisasterTypeSubmenus()
+            }
+        ], this, event);
+    }
+
     function setItemClickAction(clickAction) {
         onitemclick = clickAction;
     }
@@ -178,6 +268,7 @@
 
     // Export methods
     listElement.refreshList = refreshSubmissionList;
+    listElement.showFilterOptions = showFilterOptions;
     listElement.setFilter = setFilter;
     listElement.setSearchBox = setSearchBox;
     listElement.setItemClickAction = setItemClickAction;

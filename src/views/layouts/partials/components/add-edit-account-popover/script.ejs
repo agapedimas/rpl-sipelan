@@ -8,6 +8,7 @@
     const addEditNameInput = document.getElementById("<%= component.type %>NameInput");
     const addEditPhoneInput = document.getElementById("<%= component.type %>PhoneInput");
     const addEditNikInput = document.getElementById("<%= component.type %>NikInput");
+    const addAccountBulkImportButton = document.getElementById("<%= component.type %>AccountBulkImportButton") ?? document.createElement("button");
     let addEditDomicileText;
     let addEditSelectDomicileButton;
 
@@ -59,6 +60,11 @@
         })
     }
 
+    addAccountBulkImportButton.onclick = async function() {
+        await bulkImportAccountAsync(this);
+        addEditAccountCallback();
+    }
+
     async function submitAddAccount() {
         try {
             let path = "/api/account/" + component.role;
@@ -75,13 +81,7 @@
                 return true;
             }
             else {
-                throw new Error(
-                    responseBody.message, { 
-                        cause: { 
-                            details: submitRequest.status 
-                        }
-                    }
-                );
+                throw new Error(responseBody.message, { cause: { details: submitRequest.status } });
             }
         }
         catch (error) {
@@ -123,13 +123,7 @@
                 return true;
             }
             else {
-                throw new Error(
-                    responseBody.message, { 
-                        cause: { 
-                            details: submitRequest.status 
-                        }
-                    }
-                );
+                throw new Error(responseBody.message, { cause: { details: submitRequest.status } });
             }
         }
         catch (error) {
@@ -197,7 +191,7 @@
             addEditAccountPopover.open(element);
         })
     }
-
+    
     if (component.type === "add") {
         window.addAccountAsync = addAccountAsync;
     }

@@ -1,6 +1,10 @@
 {
     "title": "Submisi Laporan",
     
+    "my": {
+        "title": "Submisi Saya"
+    },
+
     "description": {
         "title": "Deskripsi",
         "message": "Coba ceritakan kejadian yang sedang kamu lihat atau alami..."
@@ -25,10 +29,73 @@
         "title": "Detail"
     },
 
+    "select_submission": {
+        "title": "Pilih Submisi Laporan",
+        "notice": {
+            "message": "Menampilkan submisi laporan yang sudah diverifikasi"
+        }
+    },
+
+    "report": {
+        "related": {
+            "title": "Laporan Resmi Terkait"
+        },
+        "suggestion": {
+            "title": "Laporan resmi yang mungkin berkaitan"
+        }
+    },
+
+    "add_to_report": {
+        "title": "Tambahkan ke Laporan Resmi",
+        "confirmation": {
+            "title": "Tambahkan submisi laporan ini ke laporan resmi '{0}'?",
+            "description": "Submisi laporan ini akan tampil dan dapat dilihat oleh seluruh warga."
+        }
+    },
+    "remove_from_report": {
+        "title": "Hapus dari Laporan Resmi",
+        "confirmation": {
+            "title": "Apakah Anda yakin ingin menghapus submisi laporan ini dari laporan resmi?",
+            "description": "Submisi laporan tidak akan lagi ditampilkan ke laporan resmi dan tidak dihapus."
+        }
+    },
+
+    "follow_up_button": {
+        "title": "Tambah Follow Up Laporan"
+    },
+
     "add_dialog": {
         "title": "Submisi Laporan Baru"
     },
     "edit_dialog": {
         "title": "Edit Submisi Laporan"
+    },
+    "unarchive_dialog": {
+        "title": "Keluarkan Submisi Laporan dari Arsipkan",
+        "confirmation": {
+            "title": "Apakah Anda yakin ingin mengeluarkan submisi laporan dari arsip?",
+            "description": "Setelahnya, warga lain dapat kembali melihat submisi laporan ini."
+        }
+    },
+    "archive_dialog": {
+        "title": "Arsipkan Submisi Laporan",
+        "confirmation": {
+            "title": "Apakah Anda yakin ingin mengarsipkan submisi laporan ini?",
+            "description": "Warga lain, kecuali petugas dan relawan, tidak dapat melihat submisi laporan ini lagi sampai dikeluarkan kembali dari arsip."
+        }
+    },
+    "cancel_dialog": {
+        "title": "Batalkan Submisi Laporan",
+        "confirmation": {
+            "title": "Apakah Anda yakin ingin membatalkan submisi laporan ini?",
+            "description": "Submisi laporan Anda akan dihapus dan tidak akan dapat ditampilkan ke laporan resmi."
+        },
+        "confirm_button": "Batalkan",
+        "cancel_button": "Jangan Batalkan"
+    },
+
+    "verify": {
+        "accept": "Setujui",
+        "reject": "Tolak"
     }
 }

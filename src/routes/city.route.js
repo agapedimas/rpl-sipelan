@@ -17,6 +17,16 @@ Routes.postMapping("/api/city",
     CityMiddleware.checkRequiredFields,
     CityMiddleware.checkValidity,
     CityMiddleware.checkExistence,
+    CityMiddleware.checkDuplicates,
+    CityController.add
+);
+
+Routes.postMapping("/api/city/bulk",
+    MainMiddleware.accessAsAdmin,
+    CityMiddleware.checkRequiredFields,
+    CityMiddleware.checkValidity,
+    CityMiddleware.checkExistence,
+    CityMiddleware.checkDuplicatesAndReturn,
     CityController.add
 );
 
@@ -24,6 +34,7 @@ Routes.patchMapping("/api/city",
     MainMiddleware.accessAsAdmin,
     CityMiddleware.checkValidity,
     CityMiddleware.checkExistence,
+    CityMiddleware.checkDuplicates,
     CityController.updateInfo
 );
 

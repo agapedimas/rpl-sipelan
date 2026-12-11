@@ -35,10 +35,24 @@
     function assignLogCategoryInfo(logCategory) {
         logCategoryViewContent.parentElement.name = logCategory.name;
         logCategoryNameText.innerText = logCategory.name;
-        logCategoryTypeText.innerText = logCategory.type;
+
+        if (logCategory.type === "number")
+            logCategoryTypeText.innerText = "<%= language('log_category.type.number') %>";
+        if (logCategory.type === "string")
+            logCategoryTypeText.innerText = "<%= language('log_category.type.string') %>";
+        if (logCategory.type === "boolean")
+            logCategoryTypeText.innerText = "<%= language('log_category.type.boolean') %>";
+        
         logCategoryUnitText.innerText = logCategory.unit;
         
-        if (logCategory.isDeletable) {
+        if (logCategory.isSummarized) {
+            logCategoryIsSummarizedText.innerText = "<%= language('log_category.boolean.true') %>";
+        }
+        else {
+            logCategoryIsSummarizedText.innerText = "<%= language('log_category.boolean.false') %>";
+        }
+        
+        if (logCategory.isDeleteable) {
             deleteLogCategoryButton.disabled = false;
         }
         else {
@@ -58,7 +72,8 @@
                         const isSuccess = await deleteLogCategory();
                         if (isSuccess) {
                             activeLogCategory.isActive = false;
-                            assignLogCategoryInfo(null);
+                            setLogCategoryView(null);
+                            logCategoryList.refreshList();
                         }
                     }
                 },
@@ -98,13 +113,7 @@
                 return true;
             }
             else {
-                throw new Error(
-                    responseBody.message, { 
-                        cause: { 
-                            details: submitRequest.status 
-                        }
-                    }
-                );
+                throw new Error(responseBody.message, { cause: { details: submitRequest.status } });
             }
         }
         catch (error) {

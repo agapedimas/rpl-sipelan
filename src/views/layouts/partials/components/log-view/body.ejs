@@ -1,0 +1,18 @@
+<div class="header cascaded">
+    <span class="title"><%= language('log.title') %></span>
+    <div class="buttons">
+        <% if (component.role === "officer" || component.role === "volunteer") { %> 
+            <button id="addLogButton"><%= language('general.add') %></button>
+        <% } %>
+    </div>
+</div>
+<%- include('./style.ejs', { component }) %>
+<div class="content" id="logViewContent">
+    <section id="logListSection"></section>
+</div>
+<%- include('./script.ejs', { component }) %>
+<% if (component.role === "officer" || component.role === "volunteer") { %> 
+    <%- 
+        include('/layouts/partials/components/add-log-popover/body') 
+    %>
+<% } %>

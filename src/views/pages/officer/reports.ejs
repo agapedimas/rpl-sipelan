@@ -15,25 +15,33 @@
 
     <div class="content">
         <%- 
-            // include('/layouts/partials/components/account-list/body', {
-            //     component: {
-            //         id: "reportList",
-            //         role: "report",
-            //         isFilteredByDistrict: false
-            //     }
-            // }) 
+            include('/layouts/partials/components/report-list/body', {
+                component: {
+                    id: "reportList",
+                    role: "officer"
+                }
+            }) 
         %>
     </div>
 </section>
 <section id="reportViewSection">
     <%- 
-        // include('/layouts/partials/components/account-view/body', {
-        //     component: {
-        //         id: "reportView",
-        //         role: "report",
-        //         allowEditing: true
-        //     }
-        // }) 
+        include('/layouts/partials/components/report-view/body', {
+            component: {
+                id: "reportView",
+                role: "officer"
+            }
+        }) 
+    %>
+</section>
+<section id="logViewSection">
+    <%- 
+        include('/layouts/partials/components/log-view/body', {
+            component: {
+                id: "reportTrackRecordView",
+                role: "officer"
+            }
+        }) 
     %>
 </section>
 
@@ -42,13 +50,28 @@
         reportList.refreshList();
         reportList.setSearchBox(reportSearchInput);
         reportList.setItemClickAction(function(reportData) {
-            setAccountView(reportData);
+            setReportView(reportData);
         });
-        setSectionAsSecondActivity(reportViewSection);
+        setSectionAsSecondActivity(reportViewSection, logViewSection);
     });
 
     addReportButton.onclick = async function() {
-        await addAccountAsync(this);
+        await addReportAsync();
         reportList.refreshList();
     }
+
+    filterReportButton.onclick = function(event) {
+        reportList.showFilterOptions(event);
+    }
 </script>
+<% if (typeof report !== "undefined" && report) { %>
+    <script id="report-data" type="application/json"><%- JSON.stringify(report).replace(/</g, "\\u003c") %></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const reportData = JSON.parse(
+                document.getElementById("report-data").textContent
+            );
+            setReportView(reportData);
+        });
+    </script>
+<% } %>

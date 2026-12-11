@@ -1,0 +1,172 @@
+<script type="module">
+    const component = JSON.parse('<%- JSON.stringify(component) %>');
+    
+    let bulkImportAccountCallback = null;
+    
+    const bulkImportAccountPopover = document.getElementById("bulkImportAccountPopover");
+    const bulkImportAccountList = document.getElementById("bulkImportAccountList");
+    const bulkImportDomicileText = document.getElementById("bulkImportDomicileText") ?? document.createElement("span");;
+    const bulkImportSelectDomicileButton =  document.getElementById("bulkImportSelectDomicileButton") ?? document.createElement("button");
+    const submitBulkImportAccountButton = document.getElementById("submitBulkImportAccountButton");
+    const cancelBulkImportAccountButton = document.getElementById("cancelBulkImportAccountButton");
+    const closeBulkImportAccountButton = document.getElementById("closeBulkImportAccountButton");
+
+    window.selectedDistrictId = null;
+    let selectedAccounts = [];
+
+    bulkImportSelectDomicileButton.onclick = async function() {
+        const selectedDomicile = await selectDomicileAsync(this);
+        window.selectedDistrictId = selectedDomicile.districtId;
+        bulkImportDomicileText.innerText = selectedDomicile.displayName;
+    }
+
+    const bulkImportAccountForm = new PopOverForm(
+        [],
+        submitBulkImportAccountButton,
+        cancelBulkImportAccountButton,
+        bulkImportAccountPopover
+    );
+
+    closeBulkImportAccountButton.onclick = function() {
+        bulkImportAccountCallback();
+    }
+
+    submitBulkImportAccountButton.onaction = function() {
+        return new Promise(async function(resolve) {
+            let isError = false;
+
+            for (const account of selectedAccounts) {
+                try {
+                    const formData = new FormData();
+                    formData.set("name", account.name);
+                    formData.set("phone", Formatter.PhoneNumber(account.phone));
+                    formData.set("nik", Formatter.Nik(account.nik));
+
+                    if ("<%= component.isFilteredByDistrict %>" == "true")
+                        formData.set("districtId", "<%= account.districtId %>");
+                    else 
+                        formData.set("districtId", window.selectedDistrictId);
+
+                    await submitAddAccount(formData);
+                    account.status = "success";
+                }
+                catch (error) {
+                    account.error = error;
+                    account.status = "failed";
+                    isError = true;
+                }
+            }
+            
+            if (isError === true) {
+                submitBulkImportAccountButton.classList.add("hidden");
+                closeBulkImportAccountButton.classList.remove("hidden");
+                return resolve(false);
+            }
+            else {
+                bulkImportAccountCallback();
+                return resolve(true);
+            }
+        })
+    }
+    
+    async function submitAddAccount(formData) {
+        let path = "/api/account/" + component.role;
+        const submitRequest = 
+            await fetch(path, {
+                method: "POST",
+                body: formData
+            });
+
+        const responseBody = await submitRequest.json();
+        const data = responseBody?.data;
+
+        if (submitRequest.ok) {
+            return null;
+        }
+        else {
+            const message = responseBody?.message;
+            throw message || "Something went wrong (" + submitRequest.status + ")";
+        }
+    }
+
+    async function bulkImportAccountAsync(element) {
+        return new Promise(async function(resolve) {
+            bulkImportAccountCallback = function() {
+                resolve();
+                bulkImportAccountPopover.close();
+            }
+            // Reset domicile
+            bulkImportDomicileText.innerText = "<%= language('general.choose_ellipsis') %>";
+            window.selectedDistrictId = null;
+            // Ask user to pick csv file
+            const file = await pickSingleFileAsync(".csv");
+            // Parse from selected file
+            selectedAccounts = parseCsv(await file.text());
+            // Give preview
+            resetAndAppendItems(bulkImportAccountList, selectedAccounts);
+            submitBulkImportAccountButton.classList.remove("hidden");
+            closeBulkImportAccountButton.classList.add("hidden");
+            bulkImportAccountPopover.open(element);
+        })
+    }
+
+    function resetAndAppendItems(listElement, itemsData) {
+        // Reset items
+        listElement.clearItems();
+        // Append items
+        for (const itemData of itemsData || []) {
+            const itemElement = renderItem(itemData);
+            listElement.append(itemElement);
+        }
+    }
+
+    function renderItem(itemData) {
+        const nameElement = document.createElement("span");
+        nameElement.classList.add("name");
+        nameElement.innerText = itemData.name;
+
+        const phoneElement = document.createElement("span");
+        phoneElement.classList.add("phone");
+        phoneElement.innerText = Formatter.PhoneNumber(itemData.phone);
+
+        const nikElement = document.createElement("span");
+        nikElement.classList.add("nik");
+        nikElement.innerText = Formatter.Nik(itemData.nik);
+
+        const textGroupElement = document.createElement("div");
+        textGroupElement.classList.add("text-group");
+        textGroupElement.append(nameElement, phoneElement, nikElement);
+
+        const statusElement = document.createElement("div");
+        statusElement.classList.add("status");
+
+        itemData.status = "waiting";
+        addObjectBinding(itemData, "status", function(newValue) {
+            const iconElement = document.createElement("span");
+            iconElement.classList.add("icon");
+            
+            const labelElement = document.createElement("span");
+            
+            if (newValue === "success") {
+                iconElement.innerText = "\uef1c";
+                labelElement.innerText = "<%= language('general.success') %>";
+            }
+            else if (newValue === "failed") {
+                iconElement.innerText = "\ufe60";
+                labelElement.innerText = itemData.error;
+            }
+            
+            statusElement.classList.add(itemData.status);
+            statusElement.append(iconElement);
+            statusElement.append(labelElement);
+        });
+
+        const itemContainer = document.createElement("div");
+        itemContainer.classList.add("stack");
+        itemContainer.append(textGroupElement, statusElement);
+
+        return itemContainer;
+    }
+
+    window.bulkImportAccountAsync = bulkImportAccountAsync;
+</script>
