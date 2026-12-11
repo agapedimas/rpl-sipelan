@@ -17,10 +17,10 @@ async function add(phone, name, districtId, role, nik) {
     if ([phone, name, districtId, role].some(isMissing))
         return null;
 
-    phone = FormatterUtil.formatPhoneNumber(trimString(phone));
+    phone = typeof phone === "string" ? FormatterUtil.formatPhoneNumber(trimString(phone)) : phone;
     name = trimString(name);
     role = trimString(role);
-    nik = isMissing(nik) ? null : FormatterUtil.formatNik(trimString(nik));
+    nik = isMissing(nik) ? null : (typeof nik === "string" ? FormatterUtil.formatNik(trimString(nik)) : nik);
 
     return await AccountRepository.add(phone, name, districtId, role, nik);
 }
@@ -39,9 +39,9 @@ async function updateInfo(accountId, updatedInfo) {
     if (isMissing(accountId) || !hasProvidedFields(updatedInfo, ["phone", "name", "districtId", "nik"]))
         return false;
 
-    const phone = updatedInfo.phone == null ? null : FormatterUtil.formatPhoneNumber(trimString(updatedInfo.phone));
+    const phone = updatedInfo.phone == null ? null : (typeof updatedInfo.phone === "string" ? FormatterUtil.formatPhoneNumber(trimString(updatedInfo.phone)) : updatedInfo.phone);
     const name = updatedInfo.name == null ? null : trimString(updatedInfo.name);
-    const nik = updatedInfo.nik == null ? null : (isMissing(updatedInfo.nik) ? null : FormatterUtil.formatNik(trimString(updatedInfo.nik)));
+    const nik = updatedInfo.nik == null ? null : (isMissing(updatedInfo.nik) ? null : (typeof updatedInfo.nik === "string" ? FormatterUtil.formatNik(trimString(updatedInfo.nik)) : updatedInfo.nik));
 
     if (hasBlankProvidedField(updatedInfo, ["phone", "name", "districtId"]))
         return false;
@@ -66,7 +66,7 @@ async function getPicture(accountId) {
  * @returns { Promise<boolean> }
  */
 async function setPicture(accountId, pictureBuffer) {
-    if (accountId == null || pictureBuffer == null)
+    if (isMissing(accountId) || pictureBuffer == null)
         return false;
     const resizedPictureBuffer = await ImageUtil.resizeBuffer(
         pictureBuffer, {
@@ -74,7 +74,7 @@ async function setPicture(accountId, pictureBuffer) {
             horizontalAlignment: "center", verticalAlignment: "center"
         } 
     );
-    const isSuccess = await AccountRepository.updatePicture(accountId,resizedPictureBuffer);
+    const isSuccess = await AccountRepository.updatePicture(accountId, resizedPictureBuffer);
     return isSuccess;
 }
 
