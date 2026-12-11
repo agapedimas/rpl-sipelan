@@ -16,7 +16,7 @@ const officerOptions = officerCookie ? { headers: { cookie: officerCookie } } : 
 const submissionId = process.env.TEST_GET_VERIFICATION_SUBMISSION_ID;
 
 // Endpoint verification hanya bisa diuji dengan sesi petugas yang valid.
-suite("GET api verification", {
+suite("API verification", {
     skip: officerCookie ? false : "TEST_OFFICER_COOKIE is required."
 }, () => {
 
