@@ -1,12 +1,10 @@
 const ResponseUtil = require("../utils/response.util");
 const LogService = require("../services/log.service");
 
-const MAX_FILE_SIZE = 10_000_000; // 10 MB
-
 /** @type {import("express").RequestHandler} */
 async function findByLogId(req, res) {
     const log = await LogService.findByLogId(req.params.logId);
-    return ResponseUtil.sendApiResponse(res, 404, null, log);
+    return ResponseUtil.sendApiResponse(res, 200, null, log);
 }
 
 /** @type {import("express").RequestHandler} */
