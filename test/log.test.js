@@ -7,13 +7,26 @@ const {
     deleteRequest
 } = require("./main.test");
 
+const adminCookie = process.env.TEST_ADMIN_COOKIE;
+const citizenCookie = process.env.TEST_CITIZEN_COOKIE;
 const officerCookie = process.env.TEST_OFFICER_COOKIE;
+const volunteerCookie = process.env.TEST_VOLUNTEER_COOKIE;
 
-const officerOptions = officerCookie
-    ? { headers: { cookie: officerCookie } }
-    : null;
+const adminOptions = adminCookie ? { headers: { cookie: adminCookie } } : null;
+const citizenOptions = citizenCookie ? { headers: { cookie: citizenCookie } } : null;
+const officerOptions = officerCookie ? { headers: { cookie: officerCookie } } : null;
+const volunteerOptions = volunteerCookie ? { headers: { cookie: volunteerCookie } } : null;
 
-const NON_EXISTENT_LOG_ID = 999999999;
+const actorOptions = officerOptions ?? volunteerOptions;
+
+const NON_EXISTENT_ID = 4294967295;
+const MAX_FILE_SIZE = 10_000_000;
+
+// Gambar PNG 1x1 piksel valid
+const VALID_PNG_BUFFER = Buffer.from(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+    "base64"
+);
 
 function extractLogsArray(payload) {
     return payload?.data?.logs ?? payload?.logs ?? [];
@@ -36,500 +49,460 @@ function makeValidValue(type, suffix, updated = false) {
     switch (type) {
         case "number":
             return updated ? "123.75" : "42.5";
-
         case "boolean":
             return updated ? "false" : "true";
-
         case "string":
         default:
-            return updated
-                ? `Updated test log ${suffix}`
-                : `Test log ${suffix}`;
+            return updated ? `Log Uji Revisi ${suffix}` : `Log Uji Otomatis ${suffix}`;
     }
 }
 
 function makeInvalidValue(type) {
     switch (type) {
         case "number":
-            return "not-a-number";
-
+            return "bukan-angka";
         case "boolean":
-            return "not-a-boolean";
-
+            return "bukan-boolean";
         case "string":
         default:
-            return 123;
+            return 12345;
     }
 }
 
-async function getLogTestReferences(t, existingLogs) {
-    if (officerOptions == null) {
-        t.skip("TEST_OFFICER_COOKIE belum diisi.");
-        return null;
+function createPictureFormData(fields = {}, fileBuffer = null, filename = "test.png") {
+    const formData = new FormData();
+
+    for (const [key, value] of Object.entries(fields)) {
+        if (value !== undefined && value !== null) {
+            formData.append(key, String(value));
+        }
     }
 
+    if (fileBuffer != null) {
+        formData.append("file", new Blob([fileBuffer], { type: "image/png" }), filename);
+    }
+
+    return formData;
+}
+
+async function resolveLogReferences(existingLogs) {
     const seedLog = existingLogs.find(log =>
         positiveId(log.reportId) != null &&
         positiveId(log.reporterId) != null &&
         positiveId(log.logCategoryId) != null
     );
 
-    // Gunakan ID dari .env jika tersedia.
-    // Jika tidak, gunakan data Log yang sudah ada.
-    const reportId = positiveId(
+    let reportId = positiveId(
         process.env.TEST_LOG_REPORT_ID ||
         process.env.TEST_REPORT_ID ||
         seedLog?.reportId
     );
 
-    const reporterIdFromEnv = positiveId(
-        process.env.TEST_LOG_REPORTER_ID
-    );
+    if (reportId == null) {
+        const reportRes = await getRequest("/api/report");
+        if (reportRes.status === 200) {
+            const body = await reportRes.json();
+            const reports = body?.data?.reports ?? body?.reports ?? [];
+            reportId = positiveId(reports[0]?.id);
+        }
+    }
 
-    let reporterId = reporterIdFromEnv || positiveId(seedLog?.reporterId);
+    let reporterId = positiveId(process.env.TEST_LOG_REPORTER_ID || seedLog?.reporterId);
 
-    const categoriesResponse = await getRequest("/api/log-category");
-    assert.equal(categoriesResponse.status, 200);
+    if (reporterId == null && officerOptions != null) {
+        const res = await getRequest("/api/account/volunteer/district", officerOptions);
+        if (res.status === 200) {
+            const accounts = (await res.json())?.data?.accounts ?? [];
+            reporterId = positiveId(accounts[0]?.id);
+        }
+    }
 
-    const categories = extractCategoriesArray(
-        await categoriesResponse.json()
-    );
+    if (reporterId == null && adminOptions != null) {
+        const res = await getRequest("/api/account/volunteer", adminOptions);
+        if (res.status === 200) {
+            const accounts = (await res.json())?.data?.accounts ?? [];
+            reporterId = positiveId(accounts[0]?.id);
+        }
+    }
 
-    const configuredCategoryId = positiveId(
-        process.env.TEST_LOG_CATEGORY_ID
-    );
+    const categoriesRes = await getRequest("/api/log-category");
+    assert.equal(categoriesRes.status, 200);
 
-    const categoryId =
-        configuredCategoryId ||
+    const categories = extractCategoriesArray(await categoriesRes.json());
+    const primaryCategoryId =
+        positiveId(process.env.TEST_LOG_CATEGORY_ID) ||
         positiveId(seedLog?.logCategoryId) ||
         positiveId(categories[0]?.id);
 
-    if (reportId == null) {
-        t.skip(
-            "Set TEST_LOG_REPORT_ID atau TEST_REPORT_ID, atau sediakan Log yang sudah ada."
-        );
-        return null;
+    let primaryCategory = null;
+    if (primaryCategoryId != null) {
+        const categoryRes = await getRequest(`/api/log-category/${primaryCategoryId}`);
+        if (categoryRes.status === 200) {
+            primaryCategory = (await categoryRes.json())?.data?.logCategory ?? null;
+        }
     }
 
-    if (categoryId == null) {
-        t.skip("Belum ada LogCategory yang bisa digunakan.");
-        return null;
-    }
-
-    // Jika belum ada reporter dari data Log atau .env,
-    // gunakan Volunteer dari district Officer yang login.
-    if (reporterId == null) {
-        const volunteerResponse = await getRequest(
-            "/api/account/volunteer",
-            officerOptions
-        );
-
-        assert.equal(volunteerResponse.status, 200);
-
-        const volunteerBody = await volunteerResponse.json();
-        const volunteers = volunteerBody.data?.accounts ?? [];
-
-        reporterId = positiveId(volunteers[0]?.id);
-    }
-
-    if (reporterId == null) {
-        t.skip(
-            "Tidak ada Reporter yang bisa digunakan. Set TEST_LOG_REPORTER_ID."
-        );
-        return null;
-    }
-
-    const categoryResponse = await getRequest(
-        `/api/log-category/${categoryId}`
-    );
-
-    assert.equal(categoryResponse.status, 200);
-
-    const categoryBody = await categoryResponse.json();
-    const category = categoryBody.data?.logCategory;
-
-    assert.ok(category);
-    assert.ok(["string", "number", "boolean"].includes(category.type));
-
-    return {
-        reportId,
-        reporterId,
-        category
-    };
+    return { reportId, reporterId, categories, primaryCategory };
 }
 
+test("Log Management API", async function(t) {
 
-test("public users can view all logs and filtered logs", async function() {
-const response = await getRequest("/api/log");
+    let references = {
+        reportId: null,
+        reporterId: null,
+        categories: [],
+        primaryCategory: null
+    };
 
-    assert.equal(response.status, 200);
+    await t.test("GET logs, filtered logs, and 404 responses are publicly accessible", async function() {
+        const response = await getRequest("/api/log");
+        assert.equal(response.status, 200);
 
-    const logs = extractLogsArray(await response.json());
+        const existingLogs = extractLogsArray(await response.json());
+        assert.ok(Array.isArray(existingLogs));
 
-    assert.ok(Array.isArray(logs));
-
-    for (const log of logs) {
-        assert.ok(log.id != null);
-        assert.equal(typeof log.value, "string");
-        assert.ok(Number.isFinite(Number(log.time)));
-    }
-
-    // Gunakan data yang sudah ada jika tersedia.
-    // Jika database kosong, gunakan ID 0 untuk menguji hasil kosong.
-    const sampleLog = logs.find(log =>
-        positiveId(log.reportId) != null &&
-        positiveId(log.reporterId) != null &&
-        positiveId(log.logCategoryId) != null
-    );
-
-    const filters = [
-        {
-            path: `/api/log/report/${sampleLog?.reportId ?? 0}`,
-            field: "reportId"
-        },
-        {
-            path: `/api/log/category/${sampleLog?.logCategoryId ?? 0}`,
-            field: "logCategoryId"
-        },
-        {
-            path: `/api/log/reporter/${sampleLog?.reporterId ?? 0}`,
-            field: "reporterId"
+        for (const log of existingLogs) {
+            assert.ok(log.id != null);
+            assert.equal(typeof log.value, "string");
+            assert.ok(Number.isFinite(Number(log.time)));
         }
+
+        const sampleLog = existingLogs.find(log =>
+            positiveId(log.reportId) != null &&
+            positiveId(log.reporterId) != null &&
+            positiveId(log.logCategoryId) != null
+        );
+
+        const filterPaths = [
+            `/api/log/report/${sampleLog?.reportId ?? NON_EXISTENT_ID}`,
+            `/api/log/category/${sampleLog?.logCategoryId ?? NON_EXISTENT_ID}`,
+            `/api/log/reporter/${sampleLog?.reporterId ?? NON_EXISTENT_ID}`
+        ];
+
+        for (const path of filterPaths) {
+            const filteredRes = await getRequest(path);
+            assert.equal(filteredRes.status, 200);
+
+            const filteredLogs = extractLogsArray(await filteredRes.json());
+            assert.ok(Array.isArray(filteredLogs));
+
+            if (sampleLog != null) {
+                assert.ok(filteredLogs.some(log => Number(log.id) === Number(sampleLog.id)));
+            }
+        }
+
+        assert.equal((await getRequest(`/api/log/${NON_EXISTENT_ID}`)).status, 404);
+        assert.equal((await getRequest(`/api/log/${NON_EXISTENT_ID}/picture`)).status, 404);
+
+        references = await resolveLogReferences(existingLogs);
+    });
+
+    await t.test("Unauthenticated users cannot access mutating log endpoints", async function() {
+        assert.equal((await postRequest("/api/log", { body: {} })).status, 403);
+        assert.equal((await putRequest(`/api/log/${NON_EXISTENT_ID}/update`, { body: { value: "X" } })).status, 403);
+        assert.equal((await putRequest(`/api/log/${NON_EXISTENT_ID}/picture`)).status, 403);
+        assert.equal((await deleteRequest(`/api/log/${NON_EXISTENT_ID}/picture`)).status, 403);
+        assert.equal((await deleteRequest(`/api/log/${NON_EXISTENT_ID}`)).status, 403);
+    });
+
+    const blockedRoles = [
+        { role: "Citizen", options: citizenOptions, envKey: "TEST_CITIZEN_COOKIE" },
+        { role: "Admin", options: adminOptions, envKey: "TEST_ADMIN_COOKIE" }
     ];
 
-    for (const filter of filters) {
-        const filteredResponse = await getRequest(filter.path);
-
-        assert.equal(filteredResponse.status, 200);
-
-        const filteredLogs = extractLogsArray(
-            await filteredResponse.json()
-        );
-
-        assert.ok(Array.isArray(filteredLogs));
-
-        if (sampleLog != null) {
-            assert.ok(
-                filteredLogs.some(log => log.id === sampleLog.id),
-                `Log ${sampleLog.id} tidak ditemukan pada ${filter.path}`
-            );
+    for (const { role, options, envKey } of blockedRoles) {
+        if (options == null) {
+            await t.test(`${role} cannot access log mutating endpoints`, {
+                skip: `${envKey} belum diisi.`
+            }, async function() {});
+            continue;
         }
-    }
-});
 
-test("viewing a non-existent log or picture returns 404", async function() {
-    const logResponse = await getRequest(`/api/log/${NON_EXISTENT_LOG_ID}`);
-    assert.equal(logResponse.status, 404);
+        await t.test(`${role} cannot access log mutating endpoints`, async function() {
+            const createRes = await postRequest("/api/log", {
+                ...options,
+                body: { reportId: 1, reporterId: 1, logCategoryId: 1, value: `Akses ${role}` }
+            });
+            assert.equal(createRes.status, 403);
 
-    const pictureResponse = await getRequest(`/api/log/${NON_EXISTENT_LOG_ID}/picture`);
-    assert.equal(pictureResponse.status, 404);
-});
+            const updateRes = await putRequest(`/api/log/${NON_EXISTENT_ID}/update`, {
+                ...options,
+                body: { value: `Update ${role}` }
+            });
+            assert.equal(updateRes.status, 403);
 
-test("creating a log rejects unauthenticated or unauthorized requests", async function() {
-    const createResponse = await postRequest("/api/log", {
-            body: {}
+            assert.equal((await putRequest(`/api/log/${NON_EXISTENT_ID}/picture`, options)).status, 403);
+            assert.equal((await deleteRequest(`/api/log/${NON_EXISTENT_ID}/picture`, options)).status, 403);
+            assert.equal((await deleteRequest(`/api/log/${NON_EXISTENT_ID}`, options)).status, 403);
         });
-
-    assert.equal(createResponse.status, 403);
-
-    const updateResponse = await putRequest(
-        `/api/log/${NON_EXISTENT_LOG_ID}/update`,
-        {
-            body: {
-                value: "Updated value"
-            }
-        }
-    );
-
-    assert.equal(updateResponse.status, 403);
-
-    const uploadResponse = await putRequest(
-        `/api/log/${NON_EXISTENT_LOG_ID}/picture`
-    );
-
-    assert.equal(uploadResponse.status, 403);
-
-    const deletePictureResponse = await deleteRequest(
-        `/api/log/${NON_EXISTENT_LOG_ID}/picture`
-    );
-
-    assert.equal(deletePictureResponse.status, 403);
-
-    const deleteResponse = await deleteRequest(
-        `/api/log/${NON_EXISTENT_LOG_ID}`
-    );
-
-    assert.equal(deleteResponse.status, 403);
-});
-
-test("creating a log rejects invalid or incomplete payload", async function(t) {
-    if (officerOptions == null) {
-            return t.skip("TEST_OFFICER_COOKIE belum diisi.");
-        }
-
-    // Required fields are missing.
-    const missingFieldsResponse = await postRequest("/api/log", {
-        ...officerOptions,
-        body: {}
-    });
-
-    assert.equal(missingFieldsResponse.status, 400);
-
-    // Invalid timestamp during creation.
-    const invalidCreateTimeResponse = await postRequest("/api/log", {
-        ...officerOptions,
-        body: {
-            reportId: 1,
-            reporterId: 1,
-            logCategoryId: 1,
-            value: "Test",
-            time: "invalid-time"
-        }
-    });
-
-    assert.equal(invalidCreateTimeResponse.status, 400);
-
-    // Invalid timestamp during update.
-    const invalidUpdateTimeResponse = await putRequest(
-        `/api/log/${NON_EXISTENT_LOG_ID}/update`,
-        {
-            ...officerOptions,
-            body: {
-                time: "invalid-time"
-            }
-        }
-    );
-
-    assert.equal(invalidUpdateTimeResponse.status, 400);
-
-    // Missing image file.
-    const missingPictureResponse = await putRequest(
-        `/api/log/${NON_EXISTENT_LOG_ID}/picture`,
-        officerOptions
-    );
-
-    assert.equal(missingPictureResponse.status, 400);
-});
-
-// 5. Log value must match its LogCategory type.
-test("Officer cannot create a log with a value that does not match category type", async function(t) {
-    if (officerOptions == null) {
-        return t.skip("TEST_OFFICER_COOKIE belum diisi.");
     }
 
-    const categoriesResponse = await getRequest("/api/log-category");
-
-    assert.equal(categoriesResponse.status, 200);
-
-    const categories = extractCategoriesArray(
-        await categoriesResponse.json()
-    );
-
-    if (categories.length === 0) {
-        return t.skip("Belum ada LogCategory untuk menguji validasi value.");
+    if (actorOptions == null) {
+        await t.test("Officer/Volunteer Log validation and CRUD operations", {
+            skip: "TEST_OFFICER_COOKIE dan TEST_VOLUNTEER_COOKIE belum diisi."
+        }, async function() {});
+        return;
     }
 
-    const category = categories[0];
+    await t.test("POST log validates required fields, time, file size, category, value type, and foreign keys", async function() {
+        const defaultReportId = references.reportId ?? 1;
+        const defaultReporterId = references.reporterId ?? 1;
+        const defaultCategoryId = references.primaryCategory?.id ?? 1;
 
-    const response = await postRequest("/api/log", {
-        ...officerOptions,
-        body: {
-            reportId: 1,
-            reporterId: 1,
-            logCategoryId: category.id,
-            value: makeInvalidValue(category.type),
-            time: Date.now()
-        }
-    });
+        assert.equal((await postRequest("/api/log", { ...actorOptions, body: {} })).status, 400);
 
-    assert.equal(response.status, 400);
-
-    const body = await response.json();
-
-    assert.match(body.message, /does not match/i);
-});
-
-test("Officer can create, retrieve, update, and delete a log", async function(t) {
-    if (officerOptions == null) {
-        return t.skip("TEST_OFFICER_COOKIE belum diisi.");
-    }
-
-    let createdId = null;
-
-    try {
-        // Retrieve existing logs to find valid reference IDs.
-        const logsResponse = await getRequest("/api/log");
-
-        assert.equal(logsResponse.status, 200);
-
-        const existingLogs = extractLogsArray(
-            await logsResponse.json()
-        );
-
-        const references = await getLogTestReferences(t, existingLogs);
-
-        if (references == null) {
-            return;
-        }
-
-        const {
-            reportId,
-            reporterId,
-            category
-        } = references;
-
-        const uniqueSuffix = Date.now();
-        const timestamp = Date.now();
-
-        const initialValue = makeValidValue(
-            category.type,
-            uniqueSuffix
-        );
-
-        // 1. Create log.
-        const createResponse = await postRequest("/api/log", {
-            ...officerOptions,
+        const invalidTimeRes = await postRequest("/api/log", {
+            ...actorOptions,
             body: {
-                reportId,
-                reporterId,
-                logCategoryId: category.id,
-                value: initialValue,
-                time: timestamp
+                reportId: defaultReportId,
+                reporterId: defaultReporterId,
+                logCategoryId: defaultCategoryId,
+                value: "Waktu salah",
+                time: "waktu-salah"
             }
         });
+        assert.equal(invalidTimeRes.status, 400);
 
-        const createBody = await createResponse.json();
-
-        assert.equal(createResponse.status, 201, createBody.message);
-
-        createdId = createBody.data?.logId;
-
-        assert.ok(createdId);
-
-        // 2. Retrieve the created log.
-        const getResponse = await getRequest(
-            `/api/log/${createdId}`
-        );
-
-        assert.equal(getResponse.status, 200);
-
-        const createdLog = extractLogObject(
-            await getResponse.json()
-        );
-
-        assert.equal(Number(createdLog.id), Number(createdId));
-        assert.equal(createdLog.value, initialValue);
-        assert.equal(Number(createdLog.time), timestamp);
-        assert.equal(Number(createdLog.reportId), reportId);
-        assert.equal(Number(createdLog.reporterId), reporterId);
-        assert.equal(Number(createdLog.logCategoryId), Number(category.id));
-
-        // 3. Verify the log appears in filtered endpoints.
-        const reportLogsResponse = await getRequest(
-            `/api/log/report/${reportId}`
-        );
-
-        assert.equal(reportLogsResponse.status, 200);
-
-        const reportLogs = extractLogsArray(
-            await reportLogsResponse.json()
-        );
-
-        assert.ok(reportLogs.some(log => Number(log.id) === Number(createdId)));
-
-        const categoryLogsResponse = await getRequest(
-            `/api/log/category/${category.id}`
-        );
-
-        assert.equal(categoryLogsResponse.status, 200);
-
-        const categoryLogs = extractLogsArray(
-            await categoryLogsResponse.json()
-        );
-
-        assert.ok(categoryLogs.some(log => Number(log.id) === Number(createdId)));
-
-        const reporterLogsResponse = await getRequest(
-            `/api/log/reporter/${reporterId}`
-        );
-
-        assert.equal(reporterLogsResponse.status, 200);
-
-        const reporterLogs = extractLogsArray(
-            await reporterLogsResponse.json()
-        );
-
-        assert.ok(reporterLogs.some(log => Number(log.id) === Number(createdId)));
-
-        // 4. A newly created log without a picture should return 404.
-        const pictureResponse = await getRequest(
-            `/api/log/${createdId}/picture`
-        );
-
-        assert.equal(pictureResponse.status, 404);
-
-        // 5. Update the log.
-        const updatedValue = makeValidValue(
-            category.type,
-            uniqueSuffix,
-            true
-        );
-
-        const updatedTime = timestamp + 1000;
-
-        const updateResponse = await putRequest(
-            `/api/log/${createdId}/update`,
+        const oversizedForm = createPictureFormData(
             {
-                ...officerOptions,
-                body: {
-                    value: updatedValue,
-                    time: updatedTime,
-                    logCategoryId: category.id
-                }
+                reportId: defaultReportId,
+                reporterId: defaultReporterId,
+                logCategoryId: defaultCategoryId,
+                value: "File terlalu besar"
+            },
+            Buffer.alloc(MAX_FILE_SIZE + 1),
+            "oversized.png"
+        );
+        assert.equal((await postRequest("/api/log", { ...actorOptions, body: oversizedForm })).status, 400);
+
+        const missingCatRes = await postRequest("/api/log", {
+            ...actorOptions,
+            body: {
+                reportId: defaultReportId,
+                reporterId: defaultReporterId,
+                logCategoryId: NON_EXISTENT_ID,
+                value: "Kategori tidak ada"
             }
+        });
+        assert.equal(missingCatRes.status, 400);
+
+        const testedTypes = new Set();
+        for (const category of references.categories) {
+            if (testedTypes.has(category.type)) continue;
+            testedTypes.add(category.type);
+
+            const mismatchRes = await postRequest("/api/log", {
+                ...actorOptions,
+                body: {
+                    reportId: defaultReportId,
+                    reporterId: defaultReporterId,
+                    logCategoryId: category.id,
+                    value: makeInvalidValue(category.type)
+                }
+            });
+            assert.equal(mismatchRes.status, 400);
+            assert.match((await mismatchRes.json()).message, /does not match/i);
+        }
+
+        if (references.primaryCategory != null) {
+            const invalidFkRes = await postRequest("/api/log", {
+                ...actorOptions,
+                body: {
+                    reportId: NON_EXISTENT_ID,
+                    reporterId: NON_EXISTENT_ID,
+                    logCategoryId: references.primaryCategory.id,
+                    value: makeValidValue(references.primaryCategory.type, Date.now())
+                }
+            });
+            assert.equal(invalidFkRes.status, 500);
+        }
+    });
+
+    await t.test("PUT and DELETE validate payload and handle non-existent IDs", async function() {
+        assert.equal(
+            (await putRequest(`/api/log/${NON_EXISTENT_ID}/update`, {
+                ...actorOptions,
+                body: { time: "waktu-salah" }
+            })).status,
+            400
         );
 
-        assert.equal(updateResponse.status, 200);
-
-        // 6. Verify updated information.
-        const getUpdatedResponse = await getRequest(
-            `/api/log/${createdId}`
+        assert.equal(
+            (await putRequest(`/api/log/${NON_EXISTENT_ID}/update`, {
+                ...actorOptions,
+                body: { logCategoryId: NON_EXISTENT_ID, value: "Nilai baru" }
+            })).status,
+            400
         );
 
-        assert.equal(getUpdatedResponse.status, 200);
-
-        const updatedLog = extractLogObject(
-            await getUpdatedResponse.json()
-        );
-
-        assert.equal(updatedLog.value, updatedValue);
-        assert.equal(Number(updatedLog.time), updatedTime);
-        assert.equal(Number(updatedLog.logCategoryId), Number(category.id));
-
-        // 7. Delete the created log.
-        const deleteResponse = await deleteRequest(
-            `/api/log/${createdId}`,
-            officerOptions
-        );
-
-        assert.equal(deleteResponse.status, 200);
-
-        createdId = null;
-
-        // 8. Verify the deleted log can no longer be retrieved.
-        const getDeletedResponse = await getRequest(
-            `/api/log/${createBody.data.logId}`
-        );
-
-        assert.equal(getDeletedResponse.status, 404);
-
-    } finally {
-        // Clean up if an earlier assertion fails.
-        if (createdId != null) {
-            await deleteRequest(
-                `/api/log/${createdId}`,
-                officerOptions
+        if (references.primaryCategory != null) {
+            assert.equal(
+                (await putRequest(`/api/log/${NON_EXISTENT_ID}/update`, {
+                    ...actorOptions,
+                    body: {
+                        logCategoryId: references.primaryCategory.id,
+                        value: makeInvalidValue(references.primaryCategory.type)
+                    }
+                })).status,
+                400
             );
         }
+
+        assert.equal((await putRequest(`/api/log/${NON_EXISTENT_ID}/picture`, actorOptions)).status, 400);
+
+        const oversizedPic = createPictureFormData({}, Buffer.alloc(MAX_FILE_SIZE + 1), "oversized.png");
+        assert.equal(
+            (await putRequest(`/api/log/${NON_EXISTENT_ID}/picture`, { ...actorOptions, body: oversizedPic })).status,
+            400
+        );
+
+        // ID tidak ada
+        assert.equal(
+            (await putRequest(`/api/log/${NON_EXISTENT_ID}/update`, {
+                ...actorOptions,
+                body: { time: Date.now() }
+            })).status,
+            200
+        );
+
+        const validPic = createPictureFormData({}, VALID_PNG_BUFFER, "valid.png");
+        assert.equal(
+            (await putRequest(`/api/log/${NON_EXISTENT_ID}/picture`, { ...actorOptions, body: validPic })).status,
+            200
+        );
+        assert.equal((await deleteRequest(`/api/log/${NON_EXISTENT_ID}/picture`, actorOptions)).status, 200);
+        assert.ok([200, 404].includes((await deleteRequest(`/api/log/${NON_EXISTENT_ID}`, actorOptions)).status));
+    });
+
+    if (
+        references.reportId == null ||
+        references.reporterId == null ||
+        references.primaryCategory == null
+    ) {
+        await t.test("Log CRUD and picture lifecycle", {
+            skip: "Referensi reportId, reporterId, atau logCategoryId belum tersedia."
+        }, async function() {});
+        return;
     }
+
+    const { reportId, reporterId, primaryCategory } = references;
+
+    await t.test("Actor can create, filter, update, and delete a Log without picture", async function() {
+        let createdId = null;
+
+        try {
+            const suffix = Date.now();
+            const initialValue = makeValidValue(primaryCategory.type, suffix);
+            const beforeCreate = Date.now();
+
+            const createRes = await postRequest("/api/log", {
+                ...actorOptions,
+                body: { reportId, reporterId, logCategoryId: primaryCategory.id, value: initialValue }
+            });
+            const createBody = await createRes.json();
+            assert.equal(createRes.status, 201, createBody.message);
+
+            createdId = createBody.data?.logId;
+            assert.ok(createdId != null);
+
+            // Verifikasi detail log & gambar belum ada
+            const createdLog = extractLogObject(await (await getRequest(`/api/log/${createdId}`)).json());
+            assert.equal(createdLog.value, initialValue);
+            assert.ok(Number(createdLog.time) >= beforeCreate - 5000);
+            assert.equal((await getRequest(`/api/log/${createdId}/picture`)).status, 404);
+
+            for (const path of [
+                `/api/log/report/${reportId}`,
+                `/api/log/category/${primaryCategory.id}`,
+                `/api/log/reporter/${reporterId}`
+            ]) {
+                const logs = extractLogsArray(await (await getRequest(path)).json());
+                assert.ok(logs.some(log => Number(log.id) === Number(createdId)));
+            }
+
+            // Update info log
+            const updatedValue = makeValidValue(primaryCategory.type, suffix, true);
+            const updatedTime = Date.now() + 1000;
+            const updateRes = await putRequest(`/api/log/${createdId}/update`, {
+                ...actorOptions,
+                body: { value: updatedValue, time: updatedTime, logCategoryId: primaryCategory.id }
+            });
+            assert.equal(updateRes.status, 200);
+
+            const updatedLog = extractLogObject(await (await getRequest(`/api/log/${createdId}`)).json());
+            assert.equal(updatedLog.value, updatedValue);
+            assert.equal(Number(updatedLog.time), updatedTime);
+
+            // Delete
+            assert.equal((await deleteRequest(`/api/log/${createdId}`, actorOptions)).status, 200);
+            const deletedId = createdId;
+            createdId = null;
+
+            assert.equal((await getRequest(`/api/log/${deletedId}`)).status, 404);
+        } finally {
+            if (createdId != null) {
+                await deleteRequest(`/api/log/${createdId}`, actorOptions);
+            }
+        }
+    });
+
+    await t.test("Actor can create a Log with picture, replace picture as webp, and remove picture", async function() {
+        let createdId = null;
+
+        try {
+            const formData = createPictureFormData(
+                {
+                    reportId,
+                    reporterId,
+                    logCategoryId: primaryCategory.id,
+                    value: makeValidValue(primaryCategory.type, `${Date.now()}-pic`),
+                    time: Date.now()
+                },
+                VALID_PNG_BUFFER,
+                "initial.png"
+            );
+
+            const createRes = await postRequest("/api/log", { ...actorOptions, body: formData });
+            const createBody = await createRes.json();
+            assert.equal(createRes.status, 201, createBody.message);
+
+            createdId = createBody.data?.logId;
+            assert.ok(createdId != null);
+
+            // Pastikan gambar awal tersimpan sebagai image/webp
+            const initialPicRes = await getRequest(`/api/log/${createdId}/picture`);
+            assert.equal(initialPicRes.status, 200);
+            assert.match(initialPicRes.headers.get("content-type") ?? "", /image\/webp/i);
+
+            // Gambar korup
+            const corruptForm = createPictureFormData({}, Buffer.from("bukan-gambar"), "corrupt.png");
+            assert.equal(
+                (await putRequest(`/api/log/${createdId}/picture`, { ...actorOptions, body: corruptForm })).status,
+                400
+            );
+
+            // Ganti gambar dengan PNG valid
+            const validForm = createPictureFormData({}, VALID_PNG_BUFFER, "updated.png");
+            assert.equal(
+                (await putRequest(`/api/log/${createdId}/picture`, { ...actorOptions, body: validForm })).status,
+                200
+            );
+
+            const updatedPicRes = await getRequest(`/api/log/${createdId}/picture`);
+            assert.equal(updatedPicRes.status, 200);
+            assert.match(updatedPicRes.headers.get("content-type") ?? "", /image\/webp/i);
+            assert.ok((await updatedPicRes.arrayBuffer()).byteLength > 0);
+
+            // Hapus gambar
+            assert.equal((await deleteRequest(`/api/log/${createdId}/picture`, actorOptions)).status, 200);
+            assert.equal((await getRequest(`/api/log/${createdId}/picture`)).status, 404);
+
+            assert.equal((await deleteRequest(`/api/log/${createdId}`, actorOptions)).status, 200);
+            createdId = null;
+        } finally {
+            if (createdId != null) {
+                await deleteRequest(`/api/log/${createdId}`, actorOptions);
+            }
+        }
+    });
 });

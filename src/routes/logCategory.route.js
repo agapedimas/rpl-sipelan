@@ -6,7 +6,7 @@ const AccountMiddleware = require("../middlewares/account.middleware");
 const PageController = require("../controllers/page.http.controller");
 const LogCategoryController = require("../controllers/logCategory.controller");
 
-// Get track record types
+// GET
 Routes.getMapping("/api/log-category",
     LogCategoryController.findAll
 );
@@ -14,19 +14,19 @@ Routes.getMapping("/api/log-category/:logCategoryId",
     LogCategoryController.findById
 );
 
-// Add track record types
+// POST
 Routes.postMapping("/api/log-category",
     MainMiddleware.accessAsAdmin,
     LogCategoryController.add
 );
 
-// Update track record types
+// PATCH
 Routes.patchMapping("/api/log-category/:logCategoryId",
     MainMiddleware.accessAsAdmin,
     LogCategoryController.updateInfo
 );
 
-// Delete track record types
+// DELETE
 Routes.deleteMapping("/api/log-category/:logCategoryId",
     MainMiddleware.accessAsAdmin,
     LogCategoryController.remove
