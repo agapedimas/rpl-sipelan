@@ -5,12 +5,12 @@ CREATE TABLE IF NOT EXISTS PartOfReport (
     FOREIGN KEY (reportId)
         REFERENCES Report(id)
         ON UPDATE CASCADE
-        ON DELETE RESTRICT,
+        ON DELETE CASCADE,
 
     FOREIGN KEY (submissionId)
         REFERENCES Submission(id)
         ON UPDATE CASCADE
-        ON DELETE RESTRICT,
+        ON DELETE CASCADE,
 
     PRIMARY KEY (reportId, submissionId),
     UNIQUE KEY (submissionId)
