@@ -44,7 +44,6 @@ Routes.postMapping("/api/submission",
 // Update Submission information
 Routes.patchMapping("/api/submission/:submissionId",
     MainMiddleware.accessAsCitizen,
-    SubmissionMiddleware.checkUpdateFields,
     SubmissionMiddleware.checkValidity,
     SubmissionMiddleware.checkExistence,
     SubmissionMiddleware.checkOwnershipAccess,
