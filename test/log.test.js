@@ -92,7 +92,7 @@ async function resolveLogReferences() {
     return { reportId, primaryCategory };
 }
 
-test("Log Management API", async function(t) {
+test("Log API", async function(t) {
 
     let references = {
         reportId: null,

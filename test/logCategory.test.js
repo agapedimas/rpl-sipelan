@@ -31,7 +31,7 @@ function extractLogCategoryObject(payload) {
     return payload?.data?.logCategory ?? null;
 }
 
-test("Log Category Management API", async function(t) {
+test("Log Category API", async function(t) {
     await t.test("GET log categories (list, query filter, by ID, and 404) are publicly accessible", async function() {
         const listResponse = await getRequest("/api/log-category");
         assert.equal(listResponse.status, 200);
