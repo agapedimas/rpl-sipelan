@@ -22,7 +22,7 @@ async function findAllByQuery(query) {
  * @returns { Promise<LogCategory> }
  */
 async function findById(categoryId) {
-    const logCategory = await LogCategoryRepository.findById(categoryId);
+    const logCategory = await LogCategoryRepository.findByLogCategoryId(categoryId);
     return logCategory;
 }
 /**
@@ -30,7 +30,7 @@ async function findById(categoryId) {
  * @returns { Promise<boolean> }
  */
 async function doesLogCategoryExist(logCategoryId) {
-    const logCategory = await LogCategoryRepository.findById(logCategoryId);
+    const logCategory = await LogCategoryRepository.findByLogCategoryId(logCategoryId);
     return logCategory !== null;
 }
 

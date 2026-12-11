@@ -5,51 +5,64 @@ const Account = require("../models/account.model");
 const Authentication = require("../models/authentication.model");
 
 /**
- * @param { typeof Account.prototype.id } accountId 
- * @param { typeof Authentication.prototype.ipAddress } ipAddress 
- * @returns { Promise<typeof Authentication.prototype.id> } Authentication id
+ * Check whether the authentication session exists.
+ * @param { typeof Authentication.prototype.id } authenticationId
+ * @returns { Promise<boolean> }
+ */
+async function isAuthenticated(authenticationId) {
+    const queryResult = 
+        await Database.doQuery(
+            `
+            SELECT id 
+            FROM Authentication 
+            WHERE id = ? 
+            LIMIT 1
+            `,
+            authenticationId
+        );
+    return queryResult.rows?.length > 0;
+}
+
+/**
+ * Create an authentication session and return its ID.
+ * @param { typeof Account.prototype.id } accountId
+ * @param { typeof Authentication.prototype.ipAddress } ipAddress
+ * @returns { Promise<typeof Authentication.prototype.id> } Authentication ID
  */
 async function add(accountId, ipAddress) {
     const currentTime = Date.now();
     const queryResult = 
-        // Allow single-session only
-        await Database.doQuery(`
-            REPLACE INTO Authentication (accountId, ipAddress, time)
-            VALUES (?,?,?)
-        `, [accountId, ipAddress, currentTime]);
+        await Database.doQuery(
+            `
+            INSERT INTO Authentication 
+                (accountId, ipAddress, time)
+            VALUES 
+                (?,?,?)
+            `, 
+            [accountId, ipAddress, currentTime]
+        );
     return queryResult.insertId;
 }
 
 /**
- * @param { typeof Authentication.prototype.id } authenticationId 
+ * Delete the specified authentication session.
+ * @param { typeof Authentication.prototype.id } authenticationId
  * @returns { Promise<boolean> }
  */
 async function remove(authenticationId) {
-    const queryResult = await Database.doQuery(
-        "DELETE FROM Authentication WHERE id = ?", 
-        authenticationId
-    );
+    const queryResult = 
+        await Database.doQuery(
+            `
+            DELETE FROM Authentication 
+            WHERE id = ?
+            `, 
+            authenticationId
+        );
     return queryResult.isSuccess;
 }
 
-/**
- * Check if account is signed in
- * @param { typeof Authentication.prototype.id } authenticationId 
- * @returns { Promise<boolean> }
- */
-async function isAuthenticated(authenticationId) {
-    if (authenticationId == null)
-        return false;
-    
-    const queryResult = await Database.doQuery(
-        "SELECT id FROM Authentication WHERE id = ? LIMIT 1",
-        authenticationId
-    );
-    return queryResult.rows?.length > 0;
-}
-
-
 module.exports = {
-    add, remove,
-    isAuthenticated
+    isAuthenticated,
+    add,
+    remove
 };

@@ -82,7 +82,7 @@ async function getPicture(req, res) {
 /** @type {import("express").RequestHandler} */
 async function archive(req, res) {
     const reportId = req.params.reportId;
-    const isSuccess = await ReportService.updateIsArchived(reportId, true);
+    const isSuccess = await ReportService.updateArchivedState(reportId, true);
 
     if (isSuccess)
         return ResponseUtil.sendApiResponse(res, 200);
@@ -92,7 +92,7 @@ async function archive(req, res) {
 /** @type {import("express").RequestHandler} */
 async function unarchive(req, res) {
     const reportId = req.params.reportId;
-    const isSuccess = await ReportService.updateIsArchived(reportId, false);
+    const isSuccess = await ReportService.updateArchivedState(reportId, false);
 
     if (isSuccess)
         return ResponseUtil.sendApiResponse(res, 200);

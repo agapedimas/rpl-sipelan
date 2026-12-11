@@ -140,8 +140,8 @@ async function getDistrictId(reportId) {
  * @param { typeof Report.prototype.districtId } districtId 
  * @returns { Promise<Boolean> }
  */
-async function updateIsArchived(id, isArchived) {
-    const isSuccess = await ReportRepository.updateIsArchived(id, isArchived);
+async function updateArchivedState(id, isArchived) {
+    const isSuccess = await ReportRepository.updateArchivedState(id, isArchived);
     return isSuccess;
 }
 
@@ -180,7 +180,7 @@ module.exports = {
     getDistrictId,
     add,
     setSubmissionToBePartOfReport,
-    updateIsArchived,
+    updateArchivedState,
     updateInfo,
     remove
 };

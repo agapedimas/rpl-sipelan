@@ -199,7 +199,7 @@ async function updateInfo(submissionId, description, districtId, disasterTypeId)
  * @returns { Promise<boolean> }
  */
 async function archive(submissionId) {
-    const isSuccess = await SubmissionRepository.updateIsArchived(submissionId, true);
+    const isSuccess = await SubmissionRepository.updateArchivedState(submissionId, true);
     return isSuccess;
 }
 
@@ -208,7 +208,7 @@ async function archive(submissionId) {
  * @returns { Promise<boolean> }
  */
 async function unarchive(submissionId) {
-    const isSuccess = await SubmissionRepository.updateIsArchived(submissionId, false);
+    const isSuccess = await SubmissionRepository.updateArchivedState(submissionId, false);
     return isSuccess;
 }
 
