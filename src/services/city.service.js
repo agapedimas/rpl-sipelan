@@ -41,24 +41,17 @@ async function remove(cityId) {
 }
 
 /**
- * @returns { Promise<Array<City>> }
- */
-async function findAll() {
-    const cities = await CityRepository.findAll();
-    return cities;
-}
-
-/**
  * @param { string } query 
+ * @param { typeof Province.prototype.id } provinceId 
  * @returns { Promise<Array<City>> }
  */
-async function findAllByQuery(query) {
+async function findAllByQueryAndProvinceId(query, provinceId) {
     // Prevent SQL execution if query is empty
     if (!query)
         return [];
     query = query.trim();
 
-    const cities = await CityRepository.findAllByQuery(query);
+    const cities = await CityRepository.findAllByQueryAndProvinceId(query, provinceId);
     return cities;
 }
 
@@ -105,7 +98,7 @@ async function getProvince(cityId) {
 
 module.exports = {
     add, updateInfo, remove,
-    findAll, findAllByQuery, findAllByProvinceId, findByCityId,
+    findAllByQueryAndProvinceId, findAllByProvinceId, findByCityId,
     getProvince,
     doesCityExist
 }

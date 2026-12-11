@@ -1,0 +1,162 @@
+<script type="module">
+    const component = JSON.parse('<%- JSON.stringify(component) %>');
+    
+    let activeProvince = null;
+    let addEditProvinceCallback = null;
+
+    const addEditProvincePopover = document.getElementById("<%= component.type %>ProvincePopover");
+    const addEditNameInput = document.getElementById("<%= component.type %>ProvinceNameInput");
+    const submitAddEditProvinceButton = document.getElementById("submit<%= component.type %>ProvinceButton");
+    const cancelAddEditProvinceButton = document.getElementById("cancel<%= component.type %>ProvinceButton");
+
+    const addEditProvinceForm = new PopOverForm(
+        [
+            new Field(addEditNameInput)
+        ],
+        submitAddEditProvinceButton,
+        cancelAddEditProvinceButton,
+        addEditProvincePopover
+    );
+
+    let addEditProvinceFormData = new FormData();
+
+    submitAddEditProvinceButton.onaction = function() {
+        return new Promise(async function(resolve) {
+            let isSuccess = false;
+            
+            if (component.type === "add")
+                isSuccess = await submitAddProvince();
+            else if (component.type === "edit")
+                isSuccess = await submitEditProvince();
+
+            if (isSuccess === false)
+                return resolve(false);
+            
+            addEditProvinceCallback();
+            return resolve(true);
+        })
+    }
+
+    async function submitAddProvince() {
+        try {
+            const submitRequest = 
+                await fetch("/api/province/", {
+                    method: "POST",
+                    body: addEditProvinceFormData
+                });
+
+            const responseBody = await submitRequest.json();
+            const data = responseBody?.data;
+
+            if (submitRequest.ok) {
+                return true;
+            }
+            else {
+                throw new Error(
+                    responseBody.message, { 
+                        cause: { 
+                            details: submitRequest.status 
+                        }
+                    }
+                );
+            }
+        }
+        catch (error) {
+            Components.Notification.Send({ 
+                Id: "add_province_failed", 
+                Title: "<%= language('profile.errors.title') %>", 
+                Message: error.message || "<%= language('profile.errors.UNKNOWN') %>".format(error.cause.details), 
+                Icon: "\ufe64", 
+                Buttons: [{Text: "<%= language('general.ok') %>"}] 
+            }); 
+
+            return false;
+        }
+    }
+
+    async function submitEditProvince() {
+        // No need to do patch request if user doesn't update their profile.
+        const updatedInfo = [...addEditProvinceFormData.entries()];
+        if (updatedInfo.length == 0)
+            return true;
+
+        try {
+            const submitRequest = 
+                await fetch("/api/province/" + activeProvince.id, {
+                    method: "PATCH",
+                    body: addEditProvinceFormData
+                });
+
+            const responseBody = await submitRequest.json();
+            const data = responseBody?.data;
+
+            if (submitRequest.ok) {
+                for (const info of updatedInfo) {
+                    const key = info[0];
+                    const newValue = info[1];
+                    activeProvince[key] = newValue;
+                }
+                return true;
+            }
+            else {
+                throw new Error(
+                    responseBody.message, { 
+                        cause: { 
+                            details: submitRequest.status 
+                        }
+                    }
+                );
+            }
+        }
+        catch (error) {
+            Components.Notification.Send({ 
+                Id: "update_province_failed", 
+                Title: "<%= language('profile.errors.title') %>", 
+                Message: error.message || "<%= language('profile.errors.UNKNOWN') %>".format(error.cause.details), 
+                Icon: "\ufe64", 
+                Buttons: [{Text: "<%= language('general.ok') %>"}] 
+            }); 
+
+            return false;
+        }
+    }
+
+    async function addProvinceAsync(element) {
+        return new Promise(function(resolve) {
+            addEditProvinceCallback = function() {
+                resolve();
+                addEditProvincePopover.close();
+            }
+            addEditNameInput.value = "";
+            
+            addEditProvinceFormData = new FormData();
+            addEditNameInput.oninput = function() {
+                addEditProvinceFormData.set("name", this.value);
+            }
+
+            addEditProvincePopover.open(element);
+        })
+    }
+    async function editProvinceAsync(element, province) {
+        return new Promise(function(resolve) {
+            addEditProvinceCallback = function() {
+                resolve();
+                addEditProvincePopover.close();
+            }
+            activeProvince = province;
+            addEditNameInput.value = province.name;
+            
+            addEditProvinceFormData = new FormData();
+            addEditNameInput.oninput = function() {
+                addEditProvinceFormData.set("name", this.value);
+            }
+
+            addEditProvincePopover.open(element);
+        })
+    }
+    
+    if (component.type === "add")
+        window.addProvinceAsync = addProvinceAsync;
+    else if (component.type === "edit")
+        window.editProvinceAsync = editProvinceAsync;
+</script>

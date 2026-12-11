@@ -36,6 +36,7 @@ async function initialize() {
     require("./routes/log.route");
     require("./routes/logCategory.route");
     require("./routes/submission.route");
+    require("./routes/submission.page.route");
     require("./routes/static.http.route");
 
 	const appPort = Configurations.get("app").port;

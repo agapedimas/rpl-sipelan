@@ -23,7 +23,7 @@ async function findAll() {
 async function findByDistrictId(districtId) {
     const queryResult = 
         await Database.doQuery(
-            "SELECT * FROM Domicile WHERE districtId = ? LIMIT 1", 
+            "SELECT * FROM DomicileStats WHERE districtId = ? LIMIT 1", 
             districtId
         );
     const dataResults = SqlUtil.convertRowToClass(queryResult.rows, Domicile);

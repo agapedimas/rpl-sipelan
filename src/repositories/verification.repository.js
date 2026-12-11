@@ -12,7 +12,7 @@ const Verification = require("../models/verification.model");
 async function findAll(){
     const queryResult = 
         await Database.doQuery(
-            `SELECT * FROM Verification`
+            `SELECT * FROM VerificationView`
         );
 
     const dataResults = SqlUtil.convertRowToClass(queryResult.rows, Verification);
@@ -27,7 +27,7 @@ async function findAll(){
 async function findAllByStatus(status){
     const queryResult = 
         await Database.doQuery(
-            `SELECT * FROM Verification WHERE status = ?`,
+            `SELECT * FROM VerificationView WHERE status = ?`,
             status
         );
     
@@ -36,19 +36,19 @@ async function findAllByStatus(status){
 }
 
 /**
- * Show all of the verification records that matched with the given submission id
+ * Show verification record that matched with the given submission id
  * @param { typeof Verification.prototype.submissionId } submissionId 
- * @returns { Promise<typeof Array<Verification>> }
+ * @returns { Promise<Verification?> }
  */
-async function findAllBySubmissionId(submissionId) {
+async function findBySubmissionId(submissionId) {
     const queryResult = 
         await Database.doQuery(
-            `SELECT * FROM Verification WHERE submissionId = ?`,
+            `SELECT * FROM VerificationView WHERE submissionId = ? LIMIT 1`,
             submissionId
         );
 
     const dataResults = SqlUtil.convertRowToClass(queryResult.rows, Verification);
-    return dataResults || [];
+    return dataResults?.at(0) || null;
 }
 
 /**
@@ -59,28 +59,12 @@ async function findAllBySubmissionId(submissionId) {
 async function findAllByVerifierId(verifierId) {
     const queryResult = 
         await Database.doQuery(
-            `SELECT * FROM Verification WHERE verifierId = ?`,
+            `SELECT * FROM VerificationView WHERE verifierId = ?`,
             verifierId
         );
 
     const dataResults = SqlUtil.convertRowToClass(queryResult.rows, Verification);
     return dataResults || [];
-}
-
-/**
- * Show a single verification record in the database that matched with the given verification id
- * @param { typeof Verification.prototype.id } id 
- * @returns { Promise<typeof Verification?> }
- */
-async function findByVerificationId(id){
-    const queryResult = 
-        await Database.doQuery(
-            `SELECT * FROM Verification WHERE id = ?`,
-            id
-        );
-
-    const dataResults = SqlUtil.convertRowToClass(queryResult.rows, Verification);
-    return dataResults?.at(0) || null;
 }
 
 // ===================== CREATE QUERY ============================
@@ -106,7 +90,6 @@ async function add(status, time, reason, submissionId, verifierId) {
 }
 
 module.exports = {
-    findAll, findAllByStatus, findAllBySubmissionId, findAllByVerifierId,
-    findByVerificationId,
+    findAll, findAllByStatus, findBySubmissionId, findAllByVerifierId,
     add
 };

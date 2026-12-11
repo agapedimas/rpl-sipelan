@@ -17,15 +17,11 @@ Routes.getMapping("/api/account/officer",
 );
 // Allows admin to find all volunteers
 Routes.getMapping("/api/account/volunteer", 
-    MainMiddleware.accessAsAdmin,
+    MainMiddleware.accessAsAdminOrOfficer,
+    // Show volunteers on officer's district only
+    AccountMiddleware.setDistrictIdQuerySameAsOfficer,
     AccountController.findAllVolunteers
 );
-// Allows officer to find all volunteers on their District only
-Routes.getMapping("/api/account/volunteer/district", 
-    MainMiddleware.accessAsOfficer,
-    AccountController.findAllVolunteersByDistrictId
-);
-
 // Create account
 Routes.postMapping("/api/account/officer", 
     MainMiddleware.accessAsAdmin,
@@ -39,6 +35,8 @@ Routes.postMapping("/api/account/officer",
 Routes.postMapping("/api/account/volunteer", 
     MainMiddleware.accessAsAdminOrOfficer,
     AccountMiddleware.setRoleToVolunteer,
+    // Add volunteers on officer's district only
+    AccountMiddleware.setDistrictIdBodySameAsOfficer,
     AccountMiddleware.checkRequiredFields,
     AccountMiddleware.checkValidity,
     AccountMiddleware.checkExistence,
@@ -49,6 +47,7 @@ Routes.postMapping("/api/account/volunteer",
 // Update account info
 Routes.patchMapping("/api/account/:accountId", 
     MainMiddleware.accessTheirOwn,
+    AccountMiddleware.checkIfAllowedToUpdateTheirOwn,
     AccountMiddleware.checkValidity,
     AccountMiddleware.checkExistence,
     AccountMiddleware.checkDuplicates,
@@ -65,12 +64,13 @@ Routes.patchMapping("/api/account/officer/:accountId",
 );
 Routes.patchMapping("/api/account/volunteer/:accountId", 
     MainMiddleware.accessAsAdminOrOfficer,
+    // Update volunteers on officer's district only
+    AccountMiddleware.checkIfSameDistrictIdForOfficer,
     AccountMiddleware.checkValidity,
     AccountMiddleware.checkExistence,
     AccountMiddleware.checkDuplicates,
     AccountController.updateInfo
 );
-
 // Activate / deactivate account
 Routes.patchMapping("/api/account/officer/:accountId/deactivate", 
     MainMiddleware.accessAsAdmin,
@@ -82,29 +82,43 @@ Routes.patchMapping("/api/account/officer/:accountId/activate",
 );
 Routes.patchMapping("/api/account/volunteer/:accountId/deactivate", 
     MainMiddleware.accessAsAdminOrOfficer,
+    // Update volunteers on officer's district only
+    AccountMiddleware.checkIfSameDistrictIdForOfficer,
     AccountController.deactivate
 );
 Routes.patchMapping("/api/account/volunteer/:accountId/activate", 
     MainMiddleware.accessAsAdminOrOfficer,
+    // Update volunteers on officer's district only
+    AccountMiddleware.checkIfSameDistrictIdForOfficer,
     AccountController.activate
 );
 
 // Front-end
 Routes.getMapping("/profile",
     MainMiddleware.viewAsCitizen,
-    AccountController.assignAccountInfo,
+    AccountMiddleware.assignAccountInfo,
     PageController.sendRenderedPage("profile", "citizen"));
 
 // Admin
 Routes.getMapping("/admin/profile",
     MainMiddleware.viewAsAdmin,
-    AccountController.assignAccountInfo,
+    AccountMiddleware.assignAccountInfo,
     PageController.sendRenderedPage("profile", "admin"));
 Routes.getMapping("/admin/officers",
     MainMiddleware.viewAsAdmin,
-    AccountController.assignAccountInfo,
+    AccountMiddleware.assignAccountInfo,
     PageController.sendRenderedPage("officers", "admin"));
 Routes.getMapping("/admin/volunteers",
     MainMiddleware.viewAsAdmin,
-    AccountController.assignAccountInfo,
+    AccountMiddleware.assignAccountInfo,
     PageController.sendRenderedPage("volunteers", "admin"));
+
+// Officer
+Routes.getMapping("/officer/profile",
+    MainMiddleware.viewAsOfficer,
+    AccountMiddleware.assignAccountInfo,
+    PageController.sendRenderedPage("profile", "officer"));
+Routes.getMapping("/officer/volunteers",
+    MainMiddleware.viewAsOfficer,
+    AccountMiddleware.assignAccountInfo,
+    PageController.sendRenderedPage("volunteers", "officer"));

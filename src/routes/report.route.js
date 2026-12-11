@@ -1,72 +1,53 @@
 const Routes = require("../routes");
 
 const MainMiddleware = require("../middlewares/main.http.middleware");
+const AccountMiddleware = require("../middlewares/account.middleware");
 const ReportMiddleware = require("../middlewares/report.middleware");
 
-const AccountController = require("../controllers/account.controller");
 const PageController = require("../controllers/page.http.controller");
 const ReportController = require("../controllers/report.controller");
 
 // GET
-Routes.getMapping("/api/reports",
-    MainMiddleware.accessAsVolunteerOrOfficer,
-    ReportMiddleware.checkAccessDistrict,
+Routes.getMapping("/api/report",
+    MainMiddleware.accessAsCitizenOrVolunteerOrOfficer,
     ReportController.findAll
 );
-
-Routes.getMapping("/api/reports/disaster/:disasterTypeId",
-    MainMiddleware.accessAsVolunteerOrOfficer,
-    ReportMiddleware.checkAccessDistrict,
-    ReportController.findAllByDisasterTypeId
-);
-
-Routes.getMapping("/api/reports/archive",
-    MainMiddleware.accessAsVolunteerOrOfficer,
-    ReportMiddleware.checkAccessDistrict,
-    ReportController.findAllByIsArchivedStatus
-);
-
-Routes.getMapping("/api/reports/time",
-    MainMiddleware.accessAsVolunteerOrOfficer,
-    ReportMiddleware.checkAccessDistrict,
-    ReportController.findAllByTime
-);
-
-Routes.getMapping("/api/reports/:reportId",
-    MainMiddleware.accessAsVolunteerOrOfficer,
-    ReportMiddleware.checkAccessDistrict,
+Routes.getMapping("/api/report/:reportId",
+    MainMiddleware.accessAsCitizenOrVolunteerOrOfficer,
     ReportController.findByReportId
 );
 
 // POST
-Routes.postMapping("/api/reports",
+Routes.postMapping("/api/report",
     MainMiddleware.accessAsVolunteerOrOfficer,
     ReportMiddleware.checkAccessDistrict,
+    // Validasi sebelum controller membuat report dan relasi submission.
+    ReportMiddleware.validateReportStatus,
     ReportController.add
 );
 
 // PUT
-Routes.putMapping("/api/reports/:reportId/archive",
+Routes.putMapping("/api/report/:reportId/archive",
     MainMiddleware.accessAsVolunteerOrOfficer,
     ReportMiddleware.checkAccessDistrict,
     ReportController.updateIsArchived
 );
 
-Routes.putMapping("/api/reports/:reportId/status",
+Routes.putMapping("/api/report/:reportId/status",
     MainMiddleware.accessAsVolunteerOrOfficer,
     ReportMiddleware.validateReportStatus,
     ReportMiddleware.checkAccessDistrict,
     ReportController.updateStatus
 );
 
-Routes.putMapping("/api/reports/:reportId/description",
+Routes.putMapping("/api/report/:reportId/description",
     MainMiddleware.accessAsVolunteerOrOfficer,
     ReportMiddleware.checkAccessDistrict,
     ReportController.updateDescription
 );
 
 // DELETE
-Routes.deleteMapping("/api/reports/:reportId",
+Routes.deleteMapping("/api/report/:reportId",
     MainMiddleware.accessAsVolunteerOrOfficer,
     ReportMiddleware.checkAccessDistrict,
     ReportController.removeReport
@@ -74,6 +55,12 @@ Routes.deleteMapping("/api/reports/:reportId",
 
 // Frontend
 Routes.getMapping("/reports",
-    AccountController.assignAccountInfo,
+    AccountMiddleware.assignAccountInfo,
     PageController.sendRenderedPage("reports", "citizen")
+);
+// Frontend
+Routes.getMapping("/officer/reports",
+    MainMiddleware.viewAsOfficer,
+    AccountMiddleware.assignAccountInfo,
+    PageController.sendRenderedPage("reports", "officer")
 );

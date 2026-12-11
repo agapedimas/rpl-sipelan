@@ -25,7 +25,6 @@ Routes.postMapping("/api/signup",
     AccountMiddleware.setRoleToCitizen,
     AccountController.add);
 
-
 // Frontend
 Routes.getMapping("/signin", 
     AuthenticationMiddleware.checkIfAuthenticationNeededAndRedirect,

@@ -8,8 +8,18 @@
     const addEditNameInput = document.getElementById("<%= component.type %>NameInput");
     const addEditPhoneInput = document.getElementById("<%= component.type %>PhoneInput");
     const addEditNikInput = document.getElementById("<%= component.type %>NikInput");
-    const addEditDomicileText = document.getElementById("<%= component.type %>DomicileText");
-    const addEditSelectDomicileButton = document.getElementById("<%= component.type %>SelectDomicileButton");
+    let addEditDomicileText;
+    let addEditSelectDomicileButton;
+
+    if (component.isFilteredByDistrict == true) {
+        addEditDomicileText = document.createElement("span");
+        addEditSelectDomicileButton = document.createElement("button");
+    }
+    else {
+        addEditDomicileText = document.getElementById("<%= component.type %>DomicileText");
+        addEditSelectDomicileButton = document.getElementById("<%= component.type %>SelectDomicileButton");
+    }
+
     const submitAddEditAccountButton = document.getElementById("submit<%= component.type %>AccountButton");
     const cancelAddEditAccountButton = document.getElementById("cancel<%= component.type %>AccountButton");
 
@@ -51,8 +61,9 @@
 
     async function submitAddAccount() {
         try {
+            let path = "/api/account/" + component.role;
             const submitRequest = 
-                await fetch("/api/account/" + component.role, {
+                await fetch(path, {
                     method: "POST",
                     body: addEditAccountFormData
                 });
@@ -93,8 +104,9 @@
             return true;
 
         try {
+            let path = "/api/account/" + activeAccount.role + "/" + activeAccount.id;
             const submitRequest = 
-                await fetch("/api/account/" + activeAccount.role + "/" + activeAccount.id, {
+                await fetch(path, {
                     method: "PATCH",
                     body: addEditAccountFormData
                 });
@@ -139,12 +151,13 @@
                 resolve();
                 addEditAccountPopover.close();
             }
+            addEditAccountFormData = new FormData();
+
             addEditNameInput.value = "";
             addEditPhoneInput.value = "";
             addEditNikInput.value = "";
             addEditDomicileText.innerText = "<%= language('general.choose_ellipsis') %>";
-            
-            addEditAccountFormData = new FormData();
+
             addEditNameInput.oninput = function() {
                 addEditAccountFormData.set("name", this.value);
             }

@@ -1,0 +1,173 @@
+<script type="module">
+    const component = JSON.parse('<%- JSON.stringify(component) %>');
+    
+    let activeDistrict = null;
+    let addEditDistrictCallback = null;
+
+    const addEditDistrictPopover = document.getElementById("<%= component.type %>DistrictPopover");
+    const addEditNameInput = document.getElementById("<%= component.type %>DistrictNameInput");
+    const addEditPostalCodeInput = document.getElementById("<%= component.type %>PostalCodeInput");
+    const submitAddEditDistrictButton = document.getElementById("submit<%= component.type %>DistrictButton");
+    const cancelAddEditDistrictButton = document.getElementById("cancel<%= component.type %>DistrictButton");
+
+    const addEditDistrictForm = new PopOverForm(
+        [
+            new Field(addEditNameInput),
+            new Field(addEditPostalCodeInput)
+        ],
+        submitAddEditDistrictButton,
+        cancelAddEditDistrictButton,
+        addEditDistrictPopover
+    );
+
+    let addEditDistrictFormData = new FormData();
+
+    submitAddEditDistrictButton.onaction = function() {
+        return new Promise(async function(resolve) {
+            let isSuccess = false;
+            
+            if (component.type === "add")
+                isSuccess = await submitAddDistrict();
+            else if (component.type === "edit")
+                isSuccess = await submitEditDistrict();
+
+            if (isSuccess === false)
+                return resolve(false);
+            
+            addEditDistrictCallback();
+            return resolve(true);
+        })
+    }
+
+    async function submitAddDistrict() {
+        try {
+            const submitRequest = 
+                await fetch("/api/district/", {
+                    method: "POST",
+                    body: addEditDistrictFormData
+                });
+
+            const responseBody = await submitRequest.json();
+            const data = responseBody?.data;
+
+            if (submitRequest.ok) {
+                return true;
+            }
+            else {
+                throw new Error(
+                    responseBody.message, { 
+                        cause: { 
+                            details: submitRequest.status 
+                        }
+                    }
+                );
+            }
+        }
+        catch (error) {
+            Components.Notification.Send({ 
+                Id: "add_district_failed", 
+                Title: "<%= language('profile.errors.title') %>", 
+                Message: error.message || "<%= language('profile.errors.UNKNOWN') %>".format(error.cause.details), 
+                Icon: "\ufe64", 
+                Buttons: [{Text: "<%= language('general.ok') %>"}] 
+            }); 
+
+            return false;
+        }
+    }
+
+    async function submitEditDistrict() {
+        // No need to do patch request if user doesn't update their profile.
+        const updatedInfo = [...addEditDistrictFormData.entries()];
+        if (updatedInfo.length == 0)
+            return true;
+
+        try {
+            const submitRequest = 
+                await fetch("/api/district/" + activeDistrict.id, {
+                    method: "PATCH",
+                    body: addEditDistrictFormData
+                });
+
+            const responseBody = await submitRequest.json();
+            const data = responseBody?.data;
+
+            if (submitRequest.ok) {
+                for (const info of updatedInfo) {
+                    const key = info[0];
+                    const newValue = info[1];
+                    activeDistrict[key] = newValue;
+                }
+                return true;
+            }
+            else {
+                throw new Error(
+                    responseBody.message, { 
+                        cause: { 
+                            details: submitRequest.status 
+                        }
+                    }
+                );
+            }
+        }
+        catch (error) {
+            Components.Notification.Send({ 
+                Id: "update_district_failed", 
+                Title: "<%= language('profile.errors.title') %>", 
+                Message: error.message || "<%= language('profile.errors.UNKNOWN') %>".format(error.cause.details), 
+                Icon: "\ufe64", 
+                Buttons: [{Text: "<%= language('general.ok') %>"}] 
+            }); 
+
+            return false;
+        }
+    }
+
+    async function addDistrictAsync(cityId, element) {
+        return new Promise(function(resolve) {
+            addEditDistrictCallback = function() {
+                resolve();
+                addEditDistrictPopover.close();
+            }
+            addEditNameInput.value = "";
+            addEditPostalCodeInput.value = "";
+            
+            addEditDistrictFormData = new FormData();
+            addEditDistrictFormData.set("cityId", cityId);
+            addEditNameInput.oninput = function() {
+                addEditDistrictFormData.set("name", this.value);
+            }
+            addEditPostalCodeInput.oninput = function() {
+                addEditDistrictFormData.set("postalCode", this.value);
+            }
+
+            addEditDistrictPopover.open(element);
+        })
+    }
+    async function editDistrictAsync(element, district) {
+        return new Promise(function(resolve) {
+            addEditDistrictCallback = function() {
+                resolve();
+                addEditDistrictPopover.close();
+            }
+            activeDistrict = district;
+            addEditNameInput.value = district.name;
+            addEditPostalCodeInput.value = district.postalCode;
+            
+            addEditDistrictFormData = new FormData();
+            addEditNameInput.oninput = function() {
+                addEditDistrictFormData.set("name", this.value);
+            }
+            addEditPostalCodeInput.oninput = function() {
+                addEditDistrictFormData.set("postalCode", this.value);
+            }
+
+            addEditDistrictPopover.open(element);
+        })
+    }
+
+    if (component.type === "add")
+        window.addDistrictAsync = addDistrictAsync;
+    else if (component.type === "edit")
+        window.editDistrictAsync = editDistrictAsync;
+</script>

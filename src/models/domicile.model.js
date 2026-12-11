@@ -20,6 +20,16 @@ class Domicile extends Model {
     #postalCode;
     /** @type {string} */
     #displayName;
+    /** @type {number} */
+    #reportsCount;
+    /** @type {number} */
+    #submissionsCount;
+    /** @type {number} */
+    #officersCount;
+    /** @type {number} */
+    #volunteersCount;
+    /** @type {number} */
+    #citizensCount;
 
     /**
      * @param {typeof District.prototype.id} districtId
@@ -28,10 +38,20 @@ class Domicile extends Model {
      * @param {typeof City.prototype.name} cityName
      * @param {typeof Province.prototype.id} provinceId
      * @param {typeof Province.prototype.name} provinceName
-     * @param {typeof District.prototype.postalCode} postalCode
      * @param {string} displayName
+     * @param {number} reportsCount
+     * @param {number} submissionsCount
+     * @param {number} officersCount
+     * @param {number} volunteersCount
+     * @param {number} citizensCount
      */
-    constructor(districtId, districtName, cityId, cityName, provinceId, provinceName, postalCode, displayName) {
+    constructor(
+        districtId, districtName, 
+        cityId, cityName, 
+        provinceId, provinceName, 
+        postalCode, displayName,
+        reportsCount, submissionsCount, officersCount, volunteersCount, citizensCount
+    ) {
         super();
         this.#districtId = districtId;
         this.#districtName = districtName;
@@ -40,14 +60,20 @@ class Domicile extends Model {
         this.#provinceId = provinceId;
         this.#provinceName = provinceName;
         this.#postalCode = postalCode;
-        this.#displayName = displayName
+        this.#displayName = displayName;
+        this.#reportsCount = reportsCount;
+        this.#submissionsCount = submissionsCount;
+        this.#officersCount = officersCount;
+        this.#volunteersCount = volunteersCount;
+        this.#citizensCount = citizensCount;
     }
 
+
     get district() {
-        return new District(this.#districtId, this.#districtName, this.#postalCode);
+        return new District(this.#districtId, this.#cityId, this.#districtName, this.#postalCode);
     }
     get city() {
-        return new City(this.#cityId, this.#cityName);
+        return new City(this.#cityId, this.#provinceId, this.#cityName);
     }
     get province() {
         return new Province(this.#provinceId, this.#provinceName);
@@ -76,6 +102,21 @@ class Domicile extends Model {
     }
     get displayName() {
         return this.#displayName;
+    }
+    get reportsCount() {
+        return this.#reportsCount;
+    }
+    get submissionsCount() {
+        return this.#submissionsCount;
+    }
+    get officersCount() {
+        return this.#officersCount;
+    }
+    get volunteersCount() {
+        return this.#volunteersCount;
+    }
+    get citizensCount() {
+        return this.#citizensCount;
     }
 }
 

@@ -1,7 +1,34 @@
 {
     "title": "Submisi Laporan",
-    "description": "Deskripsi",
-    "time": "Waktu",
-    "picture": "Foto",
-    "reporter": "Pelapor"
+    
+    "description": {
+        "title": "Deskripsi",
+        "message": "Coba ceritakan kejadian yang sedang kamu lihat atau alami..."
+    },
+    "time": {
+        "title": "Waktu"
+    },
+    "location": {
+        "title": "Lokasi"
+    },
+    "picture": {
+        "title": "Foto",
+        "add": "Tambah foto",
+        "edit": "Ganti foto"
+    },
+    "reporter": {
+        "title": "Pelapor"
+    },
+
+    "not_selected": "Belum ada submisi laporan yang dipilih",
+    "details": {
+        "title": "Detail"
+    },
+
+    "add_dialog": {
+        "title": "Submisi Laporan Baru"
+    },
+    "edit_dialog": {
+        "title": "Edit Submisi Laporan"
+    }
 }

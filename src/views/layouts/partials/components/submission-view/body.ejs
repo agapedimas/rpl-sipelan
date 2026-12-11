@@ -1,0 +1,89 @@
+<div class="header">
+    <span class="title"></span>
+    <div class="buttons">
+        <% if (component.role === "citizen") { %> 
+            <button id="editSubmissionButton"><%= language('general.edit') %></button>
+        <% } %>
+    </div>
+</div>
+<%- include('./style.ejs', { component }) %>
+<div class="content" id="submissionViewContent">
+    <div class="noSelectionView">
+        <span>
+            <%= language('submission.not_selected') %>
+        </span>
+    </div>
+    <section id="submissionBriefSection">
+        <img id="submissionPicture" class="hidden"/>
+        <div id="submissionDescription"></div>
+        <% if (component.role === "officer" || component.role === "volunteer") { %> 
+            <div id="submissionAuthor">
+                <img id="submissionAuthorPicture"/>
+                <span id="submissionAuthorName"></span>
+            </div>
+        <% } %>
+    </section>
+    <section id="submissionDetailsSection" ad-header="<%= language('submission.details.title') %>">
+        <div class="list">
+            <div class="stack">
+                <div class="row">
+                    <span class="icon">&#xedf4;</span>
+                    <span id="submissionDateText"></span>
+                </div>
+                <div class="row">
+                    <span class="icon">&#xf67a;</span>
+                    <span id="submissionDomicileText"></span>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section ad-header="<%= language('verification.title') %>">
+        <div class="list">
+            <div class="stack">
+                <span><%= language('verification.status.title') %></span>
+                <span id="verificationStatusText"></span>
+            </div>
+            <div class="stack">
+                <span><%= language('verification.verifier.title') %></span>
+                <span id="verificationVerifierText"></span>
+            </div>
+            <div class="stack">
+                <span><%= language('verification.time.title') %></span>
+                <span id="verificationTimeText"></span>
+            </div>
+            <div class="stack vertical">
+                <span><%= language('verification.reason.title') %></span>
+                <span id="verificationReasonText"></span>
+            </div>
+        </div>
+    </section>
+    <section id="submissionOfficialReportSection" ad-header="<%= language('report.title') %>">
+        <div class="list">
+            <div class="stack clickable">
+                <div class="vertical">
+                    <span id="submissionOfficialReportTitleText"></span>
+                    <span id="submissionOfficialReportDescriptionText"></span>
+                    <span id="submissionOfficialReportTimeText"></span>
+                </div>
+                <span class="icon">&#xef59;</span>
+            </div>
+        </div>
+    </section>
+</div>
+<%- include('./script.ejs', { component }) %>
+<% if (component.role === "citizen") { %> 
+    <%- 
+        include('/layouts/partials/components/add-edit-submission-popover/body', { 
+            component: {
+                type: "add"
+            }
+        }) 
+    %>
+    <%- 
+        include('/layouts/partials/components/add-edit-submission-popover/body', { 
+            component: {
+                type: "edit"
+            }
+        }) 
+    %>
+<% } %>

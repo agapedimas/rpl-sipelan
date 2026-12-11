@@ -8,6 +8,22 @@ const DistrictService = require("../services/district.service");
 const OtpService = require("../services/otp.service");
 
 /** 
+ * Only Citizens and Admins can update their account info.
+ * @type {import("express").RequestHandler} 
+ */
+async function checkIfAllowedToUpdateTheirOwn(req, res, next) {
+    const accountId = req.session.accountId;
+    const role = await AccountService.getRole(accountId);
+
+    if (role === "citizen" || role === "admin") {
+        return next();
+    }
+    else {
+        return ResponseUtil.sendApiResponse(res, 403, "Account with role '" + role + "' is not allowed to update their account info.");
+    }
+}
+
+/** 
  * If user ask to change their Phone Number, then give them an OTP verification.
  * @type {import("express").RequestHandler} 
  */
@@ -87,7 +103,7 @@ async function checkExistence(req, res, next) {
     const { phone, name, districtId, role, nik } = req.body;
 
     if (districtId != null) {
-        if (DistrictService.doesDistrictExist(districtId) == false)
+        if (!(await DistrictService.doesDistrictExist(districtId)))
             return ResponseUtil.sendApiResponse(res, 400, "District with id '" + districtId + "' does not exist.");
     }
 
@@ -132,6 +148,24 @@ async function checkDuplicates(req, res, next) {
 }
 
 /** @type {import("express").RequestHandler} */
+async function checkIfSameDistrictIdForOfficer(req, res, next) {
+    const officerAccountId = req.session.accountId;
+    const otherAccountId = req.params.accountId;
+    const role = await AccountService.getRole(officerAccountId);
+    
+    if (role === "officer") {
+        const officerDistrictId = await AccountService.getDistrictId(officerAccountId);
+        const otherDistrictId = await AccountService.getDistrictId(otherAccountId);
+
+        if (officerDistrictId !== otherDistrictId) {
+            return ResponseUtil.sendApiResponse(res, 403, "Officers are only allowed to modify volunteers account on their district.");
+        }
+    }
+
+    return next();
+}
+
+/** @type {import("express").RequestHandler} */
 async function setRoleToCitizen(req, res, next) {
     req.body.role = "citizen";
     return next();
@@ -149,13 +183,51 @@ async function setRoleToOfficer(req, res, next) {
     return next();
 }
 
+async function setDistrictIdBodySameAsOfficer(req, res, next) {
+    const accountId = req.session.accountId;
+    const accountRole = await AccountService.getRole(accountId);
+
+    if (accountRole === "officer") {
+        const districtId = await AccountService.getDistrictId(accountId);
+        req.body.districtId = districtId;
+    }
+
+    return next();
+}
+
+async function setDistrictIdQuerySameAsOfficer(req, res, next) {
+    const accountId = req.session.accountId;
+    const accountRole = await AccountService.getRole(accountId);
+
+    if (accountRole === "officer") {
+        const districtId = await AccountService.getDistrictId(accountId);
+        req.query.districtId = districtId;
+    }
+    
+    return next();
+}
+
+/** @type {import("express").RequestHandler} */
+async function assignAccountInfo(req, res, next) {
+    const accountId = req.session.accountId;
+
+    if (accountId) {
+        const account = await AccountService.findByAccountId(accountId);
+        res.locals.account = account;
+    }
+
+    return next();
+}
+
 module.exports = {
+    checkIfAllowedToUpdateTheirOwn,
     checkIfPhoneNumberChanged,
     checkRequiredFields,
     checkValidity,
     checkExistence,
     checkDuplicates,
-    setRoleToCitizen,
-    setRoleToVolunteer,
-    setRoleToOfficer
+    checkIfSameDistrictIdForOfficer,
+    setRoleToCitizen, setRoleToVolunteer, setRoleToOfficer,
+    setDistrictIdBodySameAsOfficer, setDistrictIdQuerySameAsOfficer,
+    assignAccountInfo
 }

@@ -1,22 +1,64 @@
 const ResponseUtil = require("../utils/response.util");
 const VerificationService = require("../services/verification.service");
+const AccountService = require("../services/account.service");
+const SubmissionService = require("../services/submission.service");
+
+/**
+ * Validate verification fields before district and duplicate checks query the database.
+ * @type {import("express").RequestHandler}
+ */
+function validateVerificationInput(req, res, next) {
+    const { status, reason, submissionId } = req.body;
+
+    // Validasi lebih awal agar request tidak valid tidak memicu query lanjutan.
+    if (ValidatorUtil.areFieldsEmpty([status, reason, submissionId])) {
+        return ResponseUtil.sendApiResponse(
+            res, 422, "Status, reason, and submissionId are required."
+        );
+    }
+
+    if (!["verified", "rejected"].includes(status)) {
+        return ResponseUtil.sendApiResponse(res, 400, "Invalid verification status.");
+    }
+
+    if (typeof reason !== "string") {
+        return ResponseUtil.sendApiResponse(res, 400, "Reason must be a string.");
+    }
+
+    return next();
+}
 /**
  * check akses ke lokasi district
  * @type {import("express").RequestHandler}
- * @returns 
  */
 async function checkDistrictAccess(req, res, next) {
+    const { submissionId } = req.params;
     // ambil account id dari session
     const accountId = req.session.accountId;
     // asumsikan district id diambli dari session, karena akan kepakai di banyak page contoh: submission, report, verification
     // sehingga butuh simpan data waktu satu kali sesi jabat tangan, supaya tidak selalu hit db
-    const districtId = req.session.districtId;
-    const account = await AccountRepository.findByAccountId(accountId);
+    const accountDistrictId = await AccountService.getDistrictId(accountId);
+    const submission = await SubmissionService.findBySubmissionId(submissionId);
 
-    if (account == null) // null dan undifiend
-        return ResponseUtil.sendApiResponse(res, 403, "Account is not found.");
+    if (submission.districtId !== accountDistrictId)
+        return ResponseUtil.sendApiResponse(res, 403, "You do not have access to this district.");
     
-    if (String(account.districtId) !== String(districtId))
+    return next();
+}
+
+/** @type {import("express").RequestHandler} */
+async function checkDistrictOrOwnerAccess(req, res, next) {
+    const { submissionId } = req.params;
+    const accountId = req.session.accountId;
+    const accountDistrictId = await AccountService.getDistrictId(accountId);
+    const submission = await SubmissionService.findBySubmissionId(submissionId);
+
+    // Give access for Report Submission's owner
+    if (submission.citizenId == accountId)
+        return next();
+
+    // Make sure that Officers and Volunteers are only allowed to access submission on their district
+    if (submission.districtId !== accountDistrictId)
         return ResponseUtil.sendApiResponse(res, 403, "You do not have access to this district.");
     
     return next();
@@ -29,16 +71,18 @@ async function checkDistrictAccess(req, res, next) {
  */
 async function checkIsVerifiedBefore(req, res, next) {
     // ambil submissionId
-    const { submissionId } = req.body;
-    const verifications = await VerificationService.findAllBySubmissionId(submissionId);
+    const { submissionId } = req.params;
+    const verification = await VerificationService.findBySubmissionId(submissionId);
 
-    if (verifications.length !== 0) {
-        return ResponseUtil.sendApiResponse(res, 403, "This submission is already verified");
-    }
+    if (verification != null)
+        return ResponseUtil.sendApiResponse(res, 403, "This submission is already verified.");
     
     return next();
 }
 
 module.exports = {
-    checkDistrictAccess, checkIsVerifiedBefore
+    validateVerificationInput,
+    checkDistrictAccess, 
+    checkDistrictOrOwnerAccess,
+    checkIsVerifiedBefore
 };

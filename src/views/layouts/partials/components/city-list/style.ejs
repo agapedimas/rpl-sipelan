@@ -1,0 +1,33 @@
+<style>
+    .list.city {
+        transition: 0.25s opacity;
+        margin: -0.75em 0 0;
+    }
+    section.searching .list.city.loading {
+        opacity: 0.5;
+        pointer-events: none;
+    }
+    .list.city.loading + .progressring {
+        width: 25px;
+        margin: 0 auto;
+    }
+    .list.city:not(.loading) + .progressring {
+        display: none;
+    }
+    .list.city:has(.stack) + .progressring {
+        margin-top: var(--padding);
+    }
+        .list.city .stack {
+            padding: 0.75em var(--padding) !important;
+        }
+        .list.city .stack.active {
+            background: var(--background-list-hover);
+        }
+            .list.city .stack .name {
+                font-weight: 500;
+            }
+            .list.city .stack .icon {
+                font-size: 0.7em;
+                color: var(--foreground-description);
+            }
+</style>

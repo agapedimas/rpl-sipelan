@@ -123,8 +123,8 @@
 
     async function deactivateAccount() {
         try {
-            const url = "/api/account/<%= component.role %>/" + activeAccount.id + "/deactivate";
-            const submitRequest = await fetch(url, { method: "PATCH" });
+            let path = "/api/account/<%= component.role %>/" + activeAccount.id + "/deactivate";
+            const submitRequest = await fetch(path, { method: "PATCH" });
 
             const responseBody = await submitRequest.json();
             const data = responseBody?.data;
@@ -157,8 +157,9 @@
 
     async function activateAccount() {
         try {
-            const url = "/api/account/<%= component.role %>/" + activeAccount.id + "/activate";
-            const submitRequest = await fetch(url, { method: "PATCH" });
+            let path = "/api/account/<%= component.role %>/" + activeAccount.id + "/deactivate";
+
+            const submitRequest = await fetch(path, { method: "PATCH" });
 
             const responseBody = await submitRequest.json();
             const data = responseBody?.data;

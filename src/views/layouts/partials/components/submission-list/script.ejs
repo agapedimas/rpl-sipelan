@@ -1,0 +1,184 @@
+<script type="module">
+    const component = JSON.parse('<%- JSON.stringify(component) %>');
+    const listElement = document.getElementById(component.id);
+    const noticeElement = document.getElementById(component.id + "Notice");
+    const noticeButtonElement = noticeElement.children[2];
+    const noticeDomicileNameElement = noticeElement.children[1].children[0];
+    let searchInputElement = null;
+    let filterByQuery = null;
+    let filterByDistrictId = null;
+    let onitemclick = null;
+
+    noticeButtonElement.onclick = function() {
+        setFilter(null);
+    }
+
+    async function fetchSubmissions() {
+        let url = new URL(location.origin + "/api/submission?districtId=<%= account.districtId %>");
+        if (component.role === "citizen")
+            url.pathname += "/my";
+        
+        if (filterByQuery !== null)
+            url.searchParams.append("query", filterByQuery);
+        
+        const response = await fetch(url.href);
+        const responseBody = await response.json();
+        const data = responseBody?.data;
+        return data?.submissions || [];
+    }
+
+    function resetAndAppendItems(listElement, itemsData) {
+        // Reset items
+        listElement.clearItems();
+        // Append items
+        for (const itemData of itemsData || []) {
+            const itemElement = renderItem(itemData);
+            itemElement.onclick = onitemclick.bind(itemElement, itemData);
+            listElement.append(itemElement);
+            // Check if current item is currently showing
+            if (window["matchActiveSubmissionView"])
+                matchActiveSubmissionView(itemData);
+        }
+    }
+
+    function renderItem(itemData) {
+        const disasterTypeElement = document.createElement("span");
+        disasterTypeElement.classList.add("disaster-type");
+        disasterTypeElement.innerText = itemData.disasterTypeName;
+        addObjectBinding(itemData, "disasterTypeName", function(newValue) {
+            disasterTypeElement.innerText = newValue;
+        });
+
+        const verificationStatusElement = document.createElement("span");
+        verificationStatusElement.classList.add("verification-status", itemData.verificationStatus);
+
+        if (itemData.verificationStatus == "waiting")
+            verificationStatusElement.innerText = "<%= language('verification.status.waiting') %>";
+        if (itemData.verificationStatus == "rejected")
+            verificationStatusElement.innerText = "<%= language('verification.status.rejected') %>";
+        if (itemData.verificationStatus == "verified")
+            verificationStatusElement.innerText = "<%= language('verification.status.verified') %>";
+
+        const archiveStatusElement = document.createElement("span");
+        archiveStatusElement.classList.add("archive-status");
+        archiveStatusElement.innerText = "<%= language('general.archived') %>";
+        if (itemData.isArchived == false)
+            archiveStatusElement.classList.add("hidden");
+        addObjectBinding(itemData, "isArchived", function(newValue) {
+            if (newValue)
+                archiveStatusElement.classList.add("hidden");
+            else
+                archiveStatusElement.classList.remove("hidden");
+        })
+
+        const headerElement = document.createElement("div");
+        headerElement.classList.add("header");
+        headerElement.append(disasterTypeElement);
+        headerElement.append(verificationStatusElement);
+        headerElement.append(archiveStatusElement);
+
+        const timeElement = document.createElement("span");
+        timeElement.classList.add("time");
+        timeElement.innerText = Formatter.Date(itemData.time);
+
+        const footerElement = document.createElement("div");
+        footerElement.classList.add("footer");
+        footerElement.append(timeElement);
+
+        if (component.role === "officer" || component.role === "volunteer") {
+            const profilePictureElement = document.createElement("img");
+            profilePictureElement.classList.add("profilePicture");
+            profilePictureElement.src = "/pp/" + itemData.citizenId;
+            
+            const authorNameElement = document.createElement("div");
+            authorNameElement.classList.add("name");
+            authorNameElement.innerText = itemData.citizenName;
+
+            const authorElement = document.createElement("div");
+            authorElement.classList.add("author");
+            authorElement.append(profilePictureElement);
+            authorElement.append(authorNameElement);
+
+            footerElement.append(authorElement);
+        }
+
+        const descriptionElement = document.createElement("span");
+        descriptionElement.classList.add("description");
+        descriptionElement.innerText = itemData.description;
+        addObjectBinding(itemData, "description", function(newValue) {
+            descriptionElement.innerText = newValue;
+        });
+
+        const itemContainer = document.createElement("div");
+        itemContainer.classList.add("stack", "clickable");
+        itemContainer.append(headerElement);
+        itemContainer.append(descriptionElement);
+        itemContainer.append(footerElement);
+
+        itemData.isItemActive = false;
+        addObjectBinding(itemData, "isItemActive", function(newValue) {
+            if (newValue)
+                itemContainer.classList.add("active");
+            else
+                itemContainer.classList.remove("active");
+        });
+
+        return itemContainer;
+    }
+
+    // Refresh list
+    async function refreshSubmissionList() {
+        listElement.classList.add("loading");
+        const submissions = await fetchSubmissions();
+        resetAndAppendItems(listElement, submissions);
+        listElement.classList.remove("loading");
+    }
+
+    // Assign external search input
+    function setSearchBox(element) {
+        let searchTimeout = null;
+        searchInputElement = element;
+        searchInputElement.addEventListener("input", async function() {
+            const query = this.value.trim();
+            if (query === filterByQuery)
+                return;
+
+            listElement.classList.add("loading");
+            clearTimeout(searchTimeout);
+
+            if (query === "") {
+                filterByQuery = null;
+                return await refreshSubmissionList();
+            }
+
+            filterByQuery = query;
+            searchTimeout = setTimeout(function() {
+                refreshSubmissionList();
+            }, 500);
+        });
+    }
+
+    function setFilter(districtId, domicileName) {
+        if (districtId == null) {
+            filterByDistrictId = null;
+            noticeElement.classList.add("hidden");
+        }
+        else {
+            filterByDistrictId = districtId;    
+            noticeElement.classList.remove("hidden");
+            noticeDomicileNameElement.innerText = domicileName;
+        }
+        refreshSubmissionList();
+    }
+
+    function setItemClickAction(clickAction) {
+        onitemclick = clickAction;
+    }
+
+
+    // Export methods
+    listElement.refreshList = refreshSubmissionList;
+    listElement.setFilter = setFilter;
+    listElement.setSearchBox = setSearchBox;
+    listElement.setItemClickAction = setItemClickAction;
+</script>

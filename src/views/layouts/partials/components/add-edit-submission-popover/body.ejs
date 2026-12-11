@@ -1,0 +1,45 @@
+<%- include('./style') %>
+
+<div class="popover" id="<%= component.type %>SubmissionPopover">
+    <div class="activity">
+        <div class="header cascaded">
+            <span class="title"><%= language('submission.' + component.type + '_dialog.title') %></span>
+            <div class="buttons">
+                <button id="cancel<%= component.type %>SubmissionButton"><%= language('general.cancel') %></button>
+                <button id="submit<%= component.type %>SubmissionButton">
+                    <div class="progressring"></div>
+                    <span><%= component.type == "add" ?  language('general.submit') : language('general.save') %></span>
+                </button>
+            </div>
+        </div>
+        <div class="content">
+            <div class="picture" id="<%= component.type %>PictureContainer">
+                <div class="placeholder">
+                    <span class="icon">&#xf87a;</span>
+                    <span class="text"><%= language('submission.picture.add') %></span>
+                </div>
+                <img id="<%= component.type %>PictureImage"/>
+            </div>
+            <div class="list form">
+                <div id="<%= component.type %>SelectDomicileButton" class="stack clickable">
+                    <span><%= language('submission.location.title') %></span>
+                    <span id="<%= component.type %>DomicileText"></span>
+                    <span class="icon">&#xef59;</span>
+                </div>
+                <div class="stack">
+                    <span><%= language('disaster_type.title') %></span>
+                    <select id="<%= component.type %>DisasterTypeInput" class="plain"></select>
+                </div>
+            </div>
+            <div class="list form">
+                <div class="stack vertical">
+                    <span><%= language('submission.description.title') %></span>
+                    <textarea id="<%= component.type %>DescriptionInput" class="plain" placeholder="<%= language('submission.description.message') %>"></textarea>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include('./script') %>
+<%- include('../select-domicile-popover/body') %>

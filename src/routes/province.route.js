@@ -1,6 +1,7 @@
 const Routes = require("../routes");
 
 const ProvinceController = require("../controllers/province.controller");
+const ProvinceMiddleware = require("../middlewares/province.middleware");
 const MainMiddleware = require("../middlewares/main.http.middleware");
 
 Routes.getMapping("/api/province",
@@ -13,15 +14,20 @@ Routes.getMapping("/api/province/:provinceId",
 
 Routes.postMapping("/api/province",
     MainMiddleware.accessAsAdmin,
+    ProvinceMiddleware.checkRequiredFields,
+    ProvinceMiddleware.checkValidity,
     ProvinceController.add
 );
 
-Routes.putMapping("/api/province/:provinceId",
+Routes.patchMapping("/api/province/:provinceId",
     MainMiddleware.accessAsAdmin,
+    ProvinceMiddleware.checkValidity,
+    ProvinceMiddleware.checkExistence,
     ProvinceController.updateInfo
 );
 
 Routes.deleteMapping("/api/province/:provinceId",
     MainMiddleware.accessAsAdmin,
+    ProvinceMiddleware.checkExistence,
     ProvinceController.remove
 );

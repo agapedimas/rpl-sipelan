@@ -153,23 +153,10 @@ async function findAllVolunteersByDistrictId(req, res) {
     return ResponseUtil.sendApiResponse(res, 200, null, { accounts });
 }
 
-/** @type {import("express").RequestHandler} */
-async function assignAccountInfo(req, res, next) {
-    const accountId = req.session.accountId;
-
-    if (accountId) {
-        const account = await AccountService.findByAccountId(accountId);
-        res.locals.account = account;
-    }
-
-    return next();
-}
-
 module.exports = {
     add,
     updateInfo,
     activate, deactivate,
     getPicture, setPicture, removePicture,
-    assignAccountInfo,
     findAllOfficers, findAllVolunteers, findAllVolunteersByDistrictId
 }

@@ -24,22 +24,121 @@
     },
     
     "district": {
-        "title": "Kecamatan"
+        "title": "Kecamatan",
+        "add_dialog": {
+            "title": "Kecamatan Baru"
+        },
+        "edit_dialog": {
+            "title": "Edit Kecamatan"
+        },
+        "delete_dialog": {
+            "title": "Hapus Kecamatan",
+            "confirmation": {
+                "title": "Apakah Anda yakin ingin menghapus {0}?",
+                "description": "Kecamatan {0} belum pernah dipakai sehingga tidak berdampak ke mana pun."
+            }
+        },
+        "deactivate_dialog": {
+            "title": "Nonaktifkan Kecamatan",
+            "confirmation": {
+                "title": "Apakah Anda yakin ingin menonaktifkan {0}?",
+                "description": "Setelahnya, kecamatan {0} tidak dapat dipakai. Tindakan ini tidak akan berpengaruh ke data yang pernah menggunakan kecamatan ini. Admin bisa mengaktifkan kembali kapan saja."
+            }
+        },
+        "activate_dialog": {
+            "title": "Aktifkan Kecamatan",
+            "confirmation": {
+                "title": "Apakah Anda yakin ingin mengaktifkan {0}?",
+                "description": "Kecamatan {0} dapat digunakan kembali seperti pada umumnya."
+            }
+        }
     },
 
     "city": {
-        "title": "Kota"
+        "title": "Kota",
+        "add_dialog": {
+            "title": "Kota Baru"
+        },
+        "edit_dialog": {
+            "title": "Edit Kota"
+        },
+        "delete_dialog": {
+            "title": "Hapus Kota",
+            "confirmation": {
+                "title": "Apakah Anda yakin ingin menghapus {0}?",
+                "description": "Kota {0} belum pernah dipakai sehingga tidak berdampak ke mana pun."
+            }
+        },
+        "deactivate_dialog": {
+            "title": "Nonaktifkan Kota",
+            "confirmation": {
+                "title": "Apakah Anda yakin ingin menonaktifkan {0}?",
+                "description": "Setelahnya, kota {0} tidak dapat dipakai. Tindakan ini tidak akan berpengaruh ke data yang pernah menggunakan kota ini. Admin bisa mengaktifkan kembali kapan saja."
+            }
+        },
+        "activate_dialog": {
+            "title": "Aktifkan Kota",
+            "confirmation": {
+                "title": "Apakah Anda yakin ingin mengaktifkan {0}?",
+                "description": "Kota {0} dapat digunakan kembali seperti pada umumnya."
+            }
+        }
     },
 
     "province": {
-        "title": "Provinsi"
+        "title": "Provinsi",
+        "add_dialog": {
+            "title": "Provinsi Baru"
+        },
+        "edit_dialog": {
+            "title": "Edit Provinsi"
+        },
+        "delete_dialog": {
+            "title": "Hapus Provinsi",
+            "confirmation": {
+                "title": "Apakah Anda yakin ingin menghapus {0}?",
+                "description": "Provinsi {0} belum pernah dipakai sehingga tidak berdampak ke mana pun."
+            }
+        },
+        "deactivate_dialog": {
+            "title": "Nonaktifkan Provinsi",
+            "confirmation": {
+                "title": "Apakah Anda yakin ingin menonaktifkan {0}?",
+                "description": "Setelahnya, provinsi {0} tidak dapat dipakai. Tindakan ini tidak akan berpengaruh ke data yang pernah menggunakan provinsi ini. Admin bisa mengaktifkan kembali kapan saja."
+            }
+        },
+        "activate_dialog": {
+            "title": "Aktifkan Provinsi",
+            "confirmation": {
+                "title": "Apakah Anda yakin ingin mengaktifkan {0}?",
+                "description": "Provinsi {0} dapat digunakan kembali seperti pada umumnya."
+            }
+        }
     },
 
-    "postalCode": {
+    "postal_code": {
         "title": "Kode Pos"
     },
 
     "filter_active" : {
         "notice": "Menampilkan untuk domisili {0}"
+    },
+
+    "not_selected": "Belum ada domisili yang dipilih",
+
+    "active_official_reports_count": {
+        "title": "Total Laporan Resmi"
+    },
+    "active_report_submissions_count": {
+        "title": "Total Submisi Laporan"
+    },
+    "active_officers_count": {
+        "title": "Total Petugas"
+    },
+    "active_volunteers_count": {
+        "title": "Total Relawan"
+    },
+    "active_citizens_count": {
+        "title": "Total Warga"
     }
 }

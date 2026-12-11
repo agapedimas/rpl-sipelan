@@ -1,0 +1,29 @@
+<style>
+    .list.district {
+        transition: 0.25s opacity;
+        margin: -0.75em 0 0;
+    }
+    section.searching .list.district.loading {
+        opacity: 0.5;
+        pointer-events: none;
+    }
+    .list.district.loading + .progressring {
+        width: 25px;
+        margin: 0 auto;
+    }
+    .list.district:not(.loading) + .progressring {
+        display: none;
+    }
+    .list.district:has(.stack) + .progressring {
+        margin-top: var(--padding);
+    }
+        .list.district .stack {
+            padding: 0.75em var(--padding) !important;
+        }
+        .list.district .stack.active {
+            background: var(--background-list-hover);
+        }
+            .list.district .stack .name {
+                font-weight: 500;
+            }
+</style>

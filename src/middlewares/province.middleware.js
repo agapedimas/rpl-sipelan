@@ -1,0 +1,63 @@
+const ResponseUtil = require("../utils/response.util");
+const ValidatorUtil = require("../utils/validator.util");
+const LanguageUtil = require("../utils/language.util");
+
+const ProvinceService = require("../services/province.service");
+const CityService = require("../services/city.service");
+const DistrictService = require("../services/district.service");
+
+
+/** 
+ * Make sure required fields are providen
+ * @type {import("express").RequestHandler} 
+ */
+async function checkRequiredFields(req, res, next) {
+    let { name } = req.body;
+
+    if (ValidatorUtil.areFieldsEmpty([name]) === true) {
+        return ResponseUtil.sendApiResponse(res, 422, "Name is required.");
+    }
+
+    return next();
+}
+
+/** 
+ * Make sure given Name is valid
+ * @type {import("express").RequestHandler} 
+ */
+async function checkValidity(req, res, next) {
+    let { name } = req.body;
+
+    if (name != null) {
+        const nameValidationResult = ValidatorUtil.checkEntityNameValidity(name);
+        if (nameValidationResult !== "OK")
+            return ResponseUtil.sendApiResponse(res, 400,
+                LanguageUtil.getString(req.session.languageId, "province.name.errors." + nameValidationResult));
+    }
+
+    return next();
+}
+
+/** 
+ * Make sure given Province ID and City ID exist
+ * @type {import("express").RequestHandler} 
+ */
+async function checkExistence(req, res, next) {
+    let { provinceId } = req.params;
+    let { name } = req.body;
+    
+    if (provinceId != null) {
+        if (await ProvinceService.doesProvinceExist(provinceId) === false) {
+            return ResponseUtil.sendApiResponse(res, 400, "Province is not found.");
+       }
+    }
+
+    return next();
+}
+
+
+module.exports = {
+    checkRequiredFields,
+    checkValidity,
+    checkExistence
+}

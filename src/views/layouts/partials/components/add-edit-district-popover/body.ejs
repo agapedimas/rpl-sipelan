@@ -1,0 +1,30 @@
+<%- include('./style') %>
+
+<div class="popover" id="<%= component.type %>DistrictPopover">
+    <div class="activity">
+        <div class="header cascaded">
+            <span class="title"><%= language('domicile.district.' + component.type + '_dialog.title') %></span>
+            <div class="buttons">
+                <button id="cancel<%= component.type %>DistrictButton"><%= language('general.cancel') %></button>
+                <button id="submit<%= component.type %>DistrictButton">
+                    <div class="progressring"></div>
+                    <span><%= language('general.save') %></span>
+                </button>
+            </div>
+        </div>
+        <div class="content">
+            <div class="list form">
+                <div class="stack">
+                    <span><%= language('domicile.name.title') %></span>
+                    <input id="<%= component.type %>DistrictNameInput" type="text" class="plain"/>
+                </div>
+                <div class="stack">
+                    <span><%= language('domicile.postal_code.title') %></span>
+                    <input id="<%= component.type %>PostalCodeInput" type="text" class="plain"/>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include('./script') %>

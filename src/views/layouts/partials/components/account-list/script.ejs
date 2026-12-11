@@ -15,14 +15,9 @@
 
     async function fetchAccounts() {
         let url = new URL(location.origin + "/api/account/" + component.role);
-        if (component.isFilteredByDistrict === true) {
-            url.pathname += "/district";
-        }
-        else {
-            if (filterByDistrictId !== null)
-                url.searchParams.append("districtId", filterByDistrictId);
-        }
-
+        if (filterByDistrictId !== null)
+            url.searchParams.append("districtId", filterByDistrictId);
+        
         if (filterByQuery !== null)
             url.searchParams.append("query", filterByQuery);
         
@@ -88,7 +83,8 @@
         const textGroupElement = document.createElement("div");
         textGroupElement.classList.add("textGroup");
         textGroupElement.append(headerElement);
-        textGroupElement.append(domicileElement);
+        if (!component.isFilteredByDistrict)
+            textGroupElement.append(domicileElement);
 
         const itemContainer = document.createElement("div");
         itemContainer.classList.add("stack", "clickable", "iconed");

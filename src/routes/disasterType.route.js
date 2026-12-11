@@ -1,7 +1,10 @@
 const Routes = require("../routes");
+
+const MainMiddleware = require("../middlewares/main.http.middleware");
+const AccountMiddleware = require("../middlewares/account.middleware");
+
 const PageController = require("../controllers/page.http.controller");
 const DisasterTypeController = require("../controllers/disasterType.controller");
-const MainMiddleware = require("../middlewares/main.http.middleware");
 
 Routes.getMapping("/api/disaster-type",
     DisasterTypeController.find
@@ -20,8 +23,10 @@ Routes.postMapping("/api/disaster-type",
     DisasterTypeController.add
 );
 
-// Harusnya ada patch di sini untuk edit
-// Routes.patchMapping("/api/disaster-type/:disasterTypeId")
+Routes.patchMapping("/api/disaster-type/:disasterTypeId",
+    MainMiddleware.accessAsAdmin,
+    DisasterTypeController.deactivate
+);
 
 Routes.deleteMapping("/api/disaster-type/:disasterTypeId",
     MainMiddleware.accessAsAdmin,
@@ -31,5 +36,6 @@ Routes.deleteMapping("/api/disaster-type/:disasterTypeId",
 // Frontend
 Routes.getMapping("/admin/disaster-types",
     MainMiddleware.viewAsAdmin,
+    AccountMiddleware.assignAccountInfo,
     PageController.sendRenderedPage("disaster-types", "admin")
 );

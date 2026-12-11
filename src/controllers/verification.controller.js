@@ -24,6 +24,15 @@ async function add(req, res){
         return ResponseUtil.sendApiResponse(res, 400, "Description must be a string.");
     }
 
+    // Pastikan alasan bermakna dan status sesuai enum sebelum menyimpan verifikasi.
+    if (reason.trim().length === 0) {
+        return ResponseUtil.sendApiResponse(res, 400, "Reason cannot be empty.");
+    }
+
+    if (!["verified", "rejected"].includes(status)) {
+        return ResponseUtil.sendApiResponse(res, 400, "Invalid verification status.");
+    }
+
     // periksa apakah submission id ada atau tidak
     const submission = await SubmissionService.findBySubmissionId(submissionId);
 
@@ -62,7 +71,6 @@ async function findAllVerification(req, res) {
     // Diisi lewat input box (drop box), kemudian gunakan GET supaya data diubah ke URL jadi query parameter
     const { status } = req.query;
 
-    let verifications;
     // kalo ada status yang di pass ke controller maka jalankan handle findbystatus
     if (status) {
         if (typeof status !== "string" || !["verified", "rejected"].includes(status)) {
@@ -76,19 +84,14 @@ async function findAllVerification(req, res) {
 }
 
 /** @type {import("express").RequestHandler} */
-async function findAllBySubmissionId(req, res) {
+async function findBySubmissionId(req, res) {
     const { submissionId } = req.params;
-    const verifications = await VerificationService.findAllBySubmissionId(submissionId);
-    
-    return sendApiResponseVerifications(res, verifications);
-}
+    const verification = await VerificationService.findBySubmissionId(submissionId);
 
-/** @type {import("express").RequestHandler} */
-async function findByVerificationId(req, res) {
-    const { verificationId } = req.params;
-    const verification = await VerificationService.findByVerificationId(verificationId);
-    
-    return sendApiResponseVerification(res, verification);
+    if (verification)
+        return ResponseUtil.sendApiResponse(res, 200, null, { verification: verification });
+    else
+        return ResponseUtil.sendApiResponse(res, 200);
 }
 
 /**
@@ -98,29 +101,16 @@ async function findByVerificationId(req, res) {
  */
 function sendApiResponseVerifications(res, verifications){
     if(!Array.isArray(verifications) || !verifications.length){
-        return ResponseUtil.sendApiResponse(res, 500, "Couldnt load the data");
+        return ResponseUtil.sendApiResponse(res, 404, "Couldnt load the data");
     } else {
         return ResponseUtil.sendApiResponse(res, 200, "Getting verifications data", { verifications: verifications });
     }
 }
 
-/**
- * Helper function for sending response of a single verification data
- * @param {typeof Promise<Array<Verification>>} verification 
- * @returns { import("express").Response } httpResponse
- */
-function sendApiResponseVerification(res, verification){
-    if(verification === null){
-        return ResponseUtil.sendApiResponse(res, 500, "Couldnt load the data");
-    } else {
-        return ResponseUtil.sendApiResponse(res, 200, "Getting verification data", { verification: verification });
-    }
-}
-
 module.exports = {
     add,
-    findAllBySubmissionId,
-    findByVerificationId, findAllVerification
+    findBySubmissionId,
+    findAllVerification
 };
 
 

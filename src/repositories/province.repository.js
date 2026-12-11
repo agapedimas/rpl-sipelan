@@ -22,7 +22,7 @@ async function findAll() {
 async function findAllByQuery(query) {
     const queryResult = 
         await Database.doQuery(
-            "SELECT * FROM Province WHERE name LIKE ?", 
+            "SELECT * FROM Province WHERE LOWER(name) LIKE LOWER(?)", 
             "%" + query + "%"
         );
     const dataResults = SqlUtil.convertRowToClass(queryResult.rows, Province);
