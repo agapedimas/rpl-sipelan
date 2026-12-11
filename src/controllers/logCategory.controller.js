@@ -20,7 +20,7 @@ async function findById(req, res) {
     const logCategory = await LogCategoryService.findById(logCategoryId);
 
     if (!logCategory)
-        return ResponseUtil.sendApiResponse(res, 404, ResponseUtil.getLocalizedMessage(req, "log_category.errors.not_found"));
+        return ResponseUtil.sendApiResponse(res, 404, "Log category not found.");
 
     return ResponseUtil.sendApiResponse(res, 200, null, { logCategory });
 }
@@ -34,7 +34,7 @@ async function add(req, res) {
     if (logCategoryId)
         return ResponseUtil.sendApiResponse(res, 201, null, { logCategoryId });
     else
-        return ResponseUtil.sendApiResponse(res, 500, ResponseUtil.getLocalizedMessage(req, "general.errors.internal_error"));
+        return ResponseUtil.sendApiResponse(res, 500, "Something went wrong.");
 }
 
 /** @type {import("express").RequestHandler} */
@@ -52,7 +52,7 @@ async function updateInfo(req, res) {
     if (isSuccess === true)
         return ResponseUtil.sendApiResponse(res, 200);
     else
-        return ResponseUtil.sendApiResponse(res, 500, ResponseUtil.getLocalizedMessage(req, "general.errors.internal_error"));
+        return ResponseUtil.sendApiResponse(res, 500, "Something went wrong.");
 }
 
 /** @type {import("express").RequestHandler} */
@@ -63,7 +63,7 @@ async function remove(req, res) {
     if (isSuccess === true)
         return ResponseUtil.sendApiResponse(res, 200);
     else
-        return ResponseUtil.sendApiResponse(res, 500, ResponseUtil.getLocalizedMessage(req, "general.errors.internal_error"));
+        return ResponseUtil.sendApiResponse(res, 500, "Something went wrong.");
 }
 
 module.exports = {

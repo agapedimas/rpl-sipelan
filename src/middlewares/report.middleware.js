@@ -26,10 +26,10 @@ async function checkDistrictAccess(req, res, next) {
     const account = await AccountService.findByAccountId(accountId);
 
     if (account == null)
-        return ResponseUtil.sendApiResponse(res, 403, ResponseUtil.getLocalizedMessage(req, "general.errors.account_not_found"));
+        return ResponseUtil.sendApiResponse(res, 403, "Account is not found.");
 
     if (String(account.districtId) !== String(districtId))
-        return ResponseUtil.sendApiResponse(res, 403, ResponseUtil.getLocalizedMessage(req, "general.errors.district_access_denied"));
+        return ResponseUtil.sendApiResponse(res, 403, "You do not have access to this district.");
 
     return next();
 }
@@ -43,7 +43,7 @@ async function checkRequiredFields(req, res, next) {
     let { title, description, status, isArchived, time, disasterTypeId, submissionIds, districtId } = req.body;
 
     if (ValidatorUtil.areFieldsEmpty([title, description, status, disasterTypeId]) === true) {
-        return ResponseUtil.sendApiResponse(res, 422, ResponseUtil.getLocalizedMessage(req, "report.errors.required_fields"));
+        return ResponseUtil.sendApiResponse(res, 422, "Title, Description, Status, and Disaster Type are required.");
     }
 
     return next();
@@ -58,7 +58,7 @@ async function checkValidity(req, res, next) {
 
     if (title != null) {
         if (title.length > 255)
-            return ResponseUtil.sendApiResponse(res, 422, ResponseUtil.getLocalizedMessage(req, "report.errors.title_too_long"));
+            return ResponseUtil.sendApiResponse(res, 422, "Title cannot exceed 255 characters");
     }
 
     if (description != null) {
@@ -67,7 +67,7 @@ async function checkValidity(req, res, next) {
 
     if (status != null) {
         if (!["closed", "handlingRequired", "noHandlingRequired"].includes(status)) {
-            return ResponseUtil.sendApiResponse(res, 422, ResponseUtil.getLocalizedMessage(req, "report.errors.invalid_status"));
+            return ResponseUtil.sendApiResponse(res, 422, "Invalid report status");
         }
     }
     
@@ -92,13 +92,13 @@ async function checkExistence(req, res, next) {
 
     if (districtId != null) {
         if (await DistrictService.doesDistrictExist(districtId) === false) {
-            return ResponseUtil.sendApiResponse(res, 400, ResponseUtil.getLocalizedMessage(req, "domicile.district.errors.not_found", districtId));
+            return ResponseUtil.sendApiResponse(res, 400, "District with id '" + districtId + "' is not found.");
         }
     }
 
     if (disasterTypeId != null) {
         if (await DisasterTypeService.doesDisasterTypeExist(disasterTypeId) === false) {
-            return ResponseUtil.sendApiResponse(res, 400, ResponseUtil.getLocalizedMessage(req, "disaster_type.errors.not_found", disasterTypeId));
+            return ResponseUtil.sendApiResponse(res, 400, "Disaster type with id '" + disasterTypeId + "' is not found.");
         }
     }
 
@@ -109,12 +109,12 @@ async function checkExistence(req, res, next) {
         // Only Officers can accesss archived reports
         if (accountRole == "officer") {
             if (await ReportService.doesReportExist(reportId) === false) {
-                return ResponseUtil.sendApiResponse(res, 400, ResponseUtil.getLocalizedMessage(req, "report.errors.not_found"));
+                return ResponseUtil.sendApiResponse(res, 400, "Report is not found.");
             }
         }
         else {
             if (await ReportService.doesReportExistOrNotArchived(reportId) === false) {
-                return ResponseUtil.sendApiResponse(res, 400, ResponseUtil.getLocalizedMessage(req, "report.errors.not_found"));
+                return ResponseUtil.sendApiResponse(res, 400, "Report is not found.");
             }
         }
     }
@@ -122,7 +122,7 @@ async function checkExistence(req, res, next) {
     if (submissionIds != null) {
         for (const submissionId of submissionIds) {
             if (await SubmissionService.doesSubmissionExist(submissionId) === false) {
-                return ResponseUtil.sendApiResponse(res, 400, ResponseUtil.getLocalizedMessage(req, "submission.errors.not_found", submissionId));
+                return ResponseUtil.sendApiResponse(res, 400, "Submission with id '" + submissionId + "' is not found.");
             }
         }
     }

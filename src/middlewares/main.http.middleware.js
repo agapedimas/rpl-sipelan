@@ -48,7 +48,7 @@ async function accessAs(allowedRoles, req, res, next) {
     const authenticationId = req.session.authenticationId;
 
     if (await AuthenticationService.isSignedIn(authenticationId) === false)
-        return ResponseUtil.sendApiResponse(res, 403, ResponseUtil.getLocalizedMessage(req, "general.errors.sign_in_required"));
+        return ResponseUtil.sendApiResponse(res, 403, "Please sign in to continue.");
 
     // Check if account still exists
     const accountId = req.session.accountId;
@@ -58,13 +58,13 @@ async function accessAs(allowedRoles, req, res, next) {
     // client's browser, sign it out.
     if (account == null) {
         await AuthenticationService.signOut(authenticationId);
-        return ResponseUtil.sendApiResponse(res, 403, ResponseUtil.getLocalizedMessage(req, "general.errors.sign_in_required"));
+        return ResponseUtil.sendApiResponse(res, 403, "Please sign in to continue.");
     }
 
     if (allowedRoles.includes(account.role))
         return next();
     else
-        return ResponseUtil.sendApiResponse(res, 403, ResponseUtil.getLocalizedMessage(req, "general.errors.access_denied"));
+        return ResponseUtil.sendApiResponse(res, 403, "You do not have required access to perform this action.");
 }
 
 
@@ -137,7 +137,7 @@ async function accessTheirOwn(req, res, next) {
     const authenticationId = req.session.authenticationId;
 
     if (await AuthenticationService.isSignedIn(authenticationId) === false)
-        return ResponseUtil.sendApiResponse(res, 403, ResponseUtil.getLocalizedMessage(req, "general.errors.sign_in_required"));
+        return ResponseUtil.sendApiResponse(res, 403, "Please sign in to continue.");
 
     // Check if account still exists
     const sessionAccountId = req.session.accountId;
@@ -147,13 +147,13 @@ async function accessTheirOwn(req, res, next) {
     // client's browser, sign it out.
     if (account == null) {
         await AuthenticationService.signOut(authenticationId);
-        return ResponseUtil.sendApiResponse(res, 403, ResponseUtil.getLocalizedMessage(req, "general.errors.sign_in_required"));
+        return ResponseUtil.sendApiResponse(res, 403, "Please sign in to continue.");
     }
     
     if (sessionAccountId == requestedAccountId)
         return next();
     else
-        return ResponseUtil.sendApiResponse(res, 403, ResponseUtil.getLocalizedMessage(req, "general.errors.access_denied"));
+        return ResponseUtil.sendApiResponse(res, 403, "You do not have required access to perform this action.");
 }
 
 

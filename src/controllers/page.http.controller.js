@@ -23,8 +23,7 @@ function renderPage(req, res, pageName, pageType, layoutName, httpCode = 200) {
             layout: "layouts/" + layoutName,
             data: {
                 ...res.locals, 
-                page: {},
-                languageId
+                page: {}
             },
             app: app,
             language: language,

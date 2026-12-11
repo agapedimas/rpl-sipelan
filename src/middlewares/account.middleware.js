@@ -19,7 +19,7 @@ async function checkIfAllowedToUpdateTheirOwn(req, res, next) {
         return next();
     }
     else {
-        return ResponseUtil.sendApiResponse(res, 403, ResponseUtil.getLocalizedMessage(req, "account.errors.role_not_allowed", role));
+        return ResponseUtil.sendApiResponse(res, 403, "Account with role '" + role + "' is not allowed to update their account info.");
     }
 }
 
@@ -45,7 +45,7 @@ async function checkIfPhoneNumberChanged(req, res, next) {
         if (isValid)
             return next();
         else
-            return ResponseUtil.sendApiResponse(res, 401, ResponseUtil.getLocalizedMessage(req, "authentication.errors.invalid_otp"));
+            return ResponseUtil.sendApiResponse(res, 401, "Invalid OTP code.");
     }
 }
 
@@ -58,7 +58,7 @@ async function checkRequiredFields(req, res, next) {
 
     // Make sure required fields are providen
     if (ValidatorUtil.areFieldsEmpty([phone, name, districtId, role]) === true) {
-        return ResponseUtil.sendApiResponse(res, 422, ResponseUtil.getLocalizedMessage(req, "account.errors.required_fields"));
+        return ResponseUtil.sendApiResponse(res, 422, "Phone, Name, DistrictId, and Role are required.");
     }
 
     return next();
@@ -104,12 +104,12 @@ async function checkExistence(req, res, next) {
 
     if (districtId != null) {
         if (!(await DistrictService.doesDistrictExist(districtId)))
-            return ResponseUtil.sendApiResponse(res, 400, ResponseUtil.getLocalizedMessage(req, "account.errors.district_not_found", districtId));
+            return ResponseUtil.sendApiResponse(res, 400, "District with id '" + districtId + "' does not exist.");
     }
 
     if (role != null) {
         if (AccountService.doesRoleExist(role) === false)
-            return ResponseUtil.sendApiResponse(res, 400, ResponseUtil.getLocalizedMessage(req, "account.errors.role_not_found", role));
+            return ResponseUtil.sendApiResponse(res, 400, "Role '" + role + "' does not exist.");
     }
 
     return next();
@@ -129,7 +129,7 @@ async function checkDuplicates(req, res, next) {
             delete req.body.phone;
         }
         else {
-            return ResponseUtil.sendApiResponse(res, 409, ResponseUtil.getLocalizedMessage(req, "account.errors.phone_already_used", phone));
+            return ResponseUtil.sendApiResponse(res, 409, "Account with phone number '" + phone + "' is already used on another account.");
         }
     }
 
@@ -140,7 +140,7 @@ async function checkDuplicates(req, res, next) {
             delete req.body.nik;
         }
         else {
-            return ResponseUtil.sendApiResponse(res, 409, ResponseUtil.getLocalizedMessage(req, "account.errors.nik_already_used", nik));
+            return ResponseUtil.sendApiResponse(res, 409, "Account with NIK '" + nik + "' is already used on another account.");
         }
     }
 
@@ -158,7 +158,7 @@ async function checkIfSameDistrictIdForOfficer(req, res, next) {
         const otherDistrictId = await AccountService.getDistrictId(otherAccountId);
 
         if (officerDistrictId !== otherDistrictId) {
-            return ResponseUtil.sendApiResponse(res, 403, ResponseUtil.getLocalizedMessage(req, "account.errors.officer_scope"));
+            return ResponseUtil.sendApiResponse(res, 403, "Officers are only allowed to modify volunteers account on their district.");
         }
     }
 

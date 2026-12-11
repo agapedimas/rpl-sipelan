@@ -12,7 +12,7 @@ async function add(req, res) {
     if (provinceId != null)
         return ResponseUtil.sendApiResponse(res, 201, null, { provinceId: provinceId });
     else
-        return ResponseUtil.sendApiResponse(res, 500, ResponseUtil.getLocalizedMessage(req, "general.errors.internal_error"));
+        return ResponseUtil.sendApiResponse(res, 500, "Something went wrong.");
 }
 
 /** @type {import("express").RequestHandler} */
@@ -24,7 +24,7 @@ async function updateInfo(req, res) {
     if (isSuccess)
         return ResponseUtil.sendApiResponse(res, 200);
     else
-        return ResponseUtil.sendApiResponse(res, 500, ResponseUtil.getLocalizedMessage(req, "general.errors.internal_error"));
+        return ResponseUtil.sendApiResponse(res, 500, "Something went wrong.");
 }
 
 /** @type {import("express").RequestHandler} */
@@ -35,7 +35,7 @@ async function remove(req, res) {
     if (isSuccess)
         return ResponseUtil.sendApiResponse(res, 200);
     else
-        return ResponseUtil.sendApiResponse(res, 500, ResponseUtil.getLocalizedMessage(req, "general.errors.internal_error"));
+        return ResponseUtil.sendApiResponse(res, 500, "Something went wrong.");
 }
 
 

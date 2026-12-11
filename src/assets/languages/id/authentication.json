@@ -19,7 +19,7 @@
         "title": "Halo, {0}!",
         "description": "Sebelum lanjut, masukkan kode OTP yang sudah kami kirimkan ke {0}."
     },
-    "otpCode": {
+    "otpCode": { 
         "title": "Kode OTP",
         "errors": {
             "invalid": "Kode OTP salah."
@@ -28,9 +28,6 @@
     "change_phone_suggestion": "Salah nomor?",
     "errors": {
         "incorrect_credentials": "Email atau kata sandi salah.",
-        "something_went_wrong": "Terjadi kesalahan. Coba lagi nanti.",
-        "invalid_otp": "Kode OTP tidak valid.",
-        "account_deactivated": "Akun ini dinonaktifkan. Hubungi administrator untuk informasi lebih lanjut.",
-        "already_signed_in": "Pengguna sudah masuk."
+        "something_went_wrong": "Terjadi kesalahan. Coba lagi nanti."
     }
 }

@@ -14,7 +14,7 @@
         "change": {
             "title": "Ganti Foto Profil",
             "errors": {
-                "title": "Gagal Mengubah Foto",
+                "title": "Tidak Dapat Mengubah Foto",
                 "TOO_BIG": "Ukuran file tidak boleh lebih dari 3 MB.",
                 "NOT_SUPPORTED": "Jenis file tidak didukung.",
                 "UNKNOWN": "Terjadi kesalahan. Silakan coba lagi nanti. ({0})"
@@ -32,7 +32,5 @@
     "errors": {
         "title": "Gagal Mengubah Profil",
         "UNKNOWN": "Terjadi kesalahan. Silakan coba lagi nanti. ({0})"
-    },
-
-    "language": "Bahasa"
+    }
 }

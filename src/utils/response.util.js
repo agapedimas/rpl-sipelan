@@ -1,26 +1,3 @@
-const LanguageUtil = require("./language.util");
-
-/**
- * Resolve and format a localized API response message.
- * @param { import("express").Request } req
- * @param { string } key
- * @param { any[] } values
- * @returns { string }
- */
-function getLocalizedMessage(req, key, ...values) {
-    const languageId = req?.session?.languageId || "id";
-    let message =
-        LanguageUtil.getString(languageId, key) ||
-        LanguageUtil.getString("id", key);
-
-    if (typeof message !== "string")
-        return key;
-
-    return message.replace(/\{(\d+)\}/g, (match, index) =>
-        values[index] == null ? match : String(values[index])
-    );
-}
-
 /**
  * Method to standardize API responses
  * @param { import("express").Response } res 
@@ -60,7 +37,6 @@ function sendBufferResponse(res, buffer) {
 
 module.exports = {
     sendApiResponse,
-    getLocalizedMessage,
     sendFileResponse,
     sendBufferResponse
 }

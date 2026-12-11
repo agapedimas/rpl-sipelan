@@ -1,12 +1,7 @@
 {
     "title": "Jenis Bencana",
     "name": {
-        "title": "Nama",
-        "errors": {
-            "INVALID": "Nama hanya boleh berisi huruf.",
-            "TOO_SHORT": "Nama minimal 3 karakter.",
-            "TOO_LONG": "Nama maksimal 255 karakter."
-        }
+        "title": "Nama"
     },
     "active_official_reports_count": {
         "title": "Total Laporan Resmi"
@@ -14,6 +9,7 @@
     "active_report_submissions_count": {
         "title": "Total Submisi Laporan"
     },
+
     "add_dialog": {
         "title": "Jenis Bencana Baru"
     },
@@ -44,19 +40,16 @@
     },
     "errors": {
         "add": {
-            "title": "Gagal Menambah Jenis Bencana",
+            "title": "Jenis bencana gagal ditambahkan",
             "description": "Terjadi kesalahan saat menambahkan jenis bencana. Silakan coba lagi nanti. ({0})"
         },
         "update": {
-            "title": "Gagal Memperbarui Jenis Bencana",
+            "title": "Jenis bencana gagal diperbarui",
             "description": "Terjadi kesalahan saat memperbarui jenis bencana. Silakan coba lagi nanti. ({0})"
         },
         "delete": {
-            "title": "Gagal Menghapus Jenis Bencana",
+            "title": "Jenis bencana gagal dihapus",
             "description": "Terjadi kesalahan saat menghapus jenis bencana. Silakan coba lagi nanti. ({0})"
-        },
-        "name_required": "Nama jenis bencana wajib diisi.",
-        "name_too_long": "Nama jenis bencana terlalu panjang.",
-        "not_found": "Jenis bencana dengan ID '{0}' tidak ditemukan."
+        }
     }
 }

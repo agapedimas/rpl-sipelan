@@ -14,7 +14,7 @@ async function checkRequiredFields(req, res, next) {
     let { name } = req.body;
 
     if (ValidatorUtil.areFieldsEmpty([name]) === true) {
-        return ResponseUtil.sendApiResponse(res, 422, ResponseUtil.getLocalizedMessage(req, "disaster_type.errors.name_required"));
+        return ResponseUtil.sendApiResponse(res, 422, "Name is required.");
     }
 
     return next();
@@ -32,10 +32,10 @@ async function checkValidity(req, res, next) {
         const nameValidationResult = ValidatorUtil.checkEntityNameValidity(name);
         if (nameValidationResult !== "OK")
             return ResponseUtil.sendApiResponse(res, 400,
-                LanguageUtil.getString(req.session.languageId, "disaster_type.name.errors." + nameValidationResult));
+                LanguageUtil.getString(req.session.languageId, "disasterType.name.errors." + nameValidationResult));
 
         if (name.length > 128)
-            return ResponseUtil.sendApiResponse(res, 400, ResponseUtil.getLocalizedMessage(req, "disaster_type.errors.name_too_long"));
+            return ResponseUtil.sendApiResponse(res, 400, "Name is too long.");
     }
 
     return next();
@@ -51,7 +51,7 @@ async function checkExistence(req, res, next) {
     
     if (disasterTypeId != null) {
         if (await DisasterTypeService.doesDisasterTypeExist(disasterTypeId) === false) {
-            return ResponseUtil.sendApiResponse(res, 400, ResponseUtil.getLocalizedMessage(req, "disaster_type.errors.not_found"));
+            return ResponseUtil.sendApiResponse(res, 400, "Disaster Type is not found.");
        }
     }
 

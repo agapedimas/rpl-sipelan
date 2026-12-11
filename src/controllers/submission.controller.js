@@ -51,7 +51,7 @@ async function findBySubmissionId(req, res) {
     const submission = await SubmissionService.findBySubmissionId(submissionId);
 
     if (submission == null)
-        return ResponseUtil.sendApiResponse(res, 404, ResponseUtil.getLocalizedMessage(req, "submission.errors.not_found"));
+        return ResponseUtil.sendApiResponse(res, 404, "Submission is not found.");
 
     return ResponseUtil.sendApiResponse(
         res, 200, null, { submission: submission }
@@ -69,7 +69,7 @@ async function getPicture(req, res) {
         return ResponseUtil.sendBufferResponse(res, pictureBuffer);
     }
     else {
-        return ResponseUtil.sendApiResponse(res, 404, ResponseUtil.getLocalizedMessage(req, "submission.errors.picture_not_found"));
+        return ResponseUtil.sendApiResponse(res, 404, "Submission picture is not found.");
     }
 }
 
@@ -83,7 +83,7 @@ async function addSubmissionToReport(req, res) {
     if (isSuccess)
         return ResponseUtil.sendApiResponse(res, 201);
     else
-        return ResponseUtil.sendApiResponse(res, 500, ResponseUtil.getLocalizedMessage(req, "general.errors.internal_error"));
+        return ResponseUtil.sendApiResponse(res, 500, "Something went wrong.");
 }
 
 /** @type {import("express").RequestHandler} */
@@ -94,7 +94,7 @@ async function removeSubmissionFromReport(req, res) {
     if (isSuccess)
         return ResponseUtil.sendApiResponse(res, 200);
     else
-        return ResponseUtil.sendApiResponse(res, 500, ResponseUtil.getLocalizedMessage(req, "general.errors.internal_error"));
+        return ResponseUtil.sendApiResponse(res, 500, "Something went wrong.");
 }
 
 /** @type {import("express").RequestHandler} */
@@ -113,12 +113,12 @@ async function add(req, res) {
     const submissionId = await SubmissionService.add(description, districtId, citizenId, disasterTypeId);
 
     if (submissionId == null)
-        return ResponseUtil.sendApiResponse(res, 500, ResponseUtil.getLocalizedMessage(req, "general.errors.internal_error"));
+        return ResponseUtil.sendApiResponse(res, 500, "Something went wrong.");
 
     if (reportId) {
         const isSuccess = await SubmissionService.addSubmissionToReport(submissionId, reportId);
         if (isSuccess == false)
-            return ResponseUtil.sendApiResponse(res, 500, ResponseUtil.getLocalizedMessage(req, "submission.errors.add_to_report_failed"));
+            return ResponseUtil.sendApiResponse(res, 500, "Unable to add submission to report.");
     }
 
     return ResponseUtil.sendApiResponse(res, 201, null, { submissionId: submissionId });
@@ -142,7 +142,7 @@ async function updateInfo(req, res) {
     if (isSuccess)
         return ResponseUtil.sendApiResponse(res, 200);
     else
-        return ResponseUtil.sendApiResponse(res, 500, ResponseUtil.getLocalizedMessage(req, "general.errors.internal_error"));
+        return ResponseUtil.sendApiResponse(res, 500, "Something went wrong.");
 }
 
 /** @type {import("express").RequestHandler} */
@@ -153,7 +153,7 @@ async function archive(req, res) {
     if (isSuccess)
         return ResponseUtil.sendApiResponse(res, 200);
     else
-        return ResponseUtil.sendApiResponse(res, 500, ResponseUtil.getLocalizedMessage(req, "general.errors.internal_error"));
+        return ResponseUtil.sendApiResponse(res, 500, "Something went wrong.");
 }
 
 /** @type {import("express").RequestHandler} */
@@ -164,7 +164,7 @@ async function unarchive(req, res) {
     if (isSuccess)
         return ResponseUtil.sendApiResponse(res, 200);
     else
-        return ResponseUtil.sendApiResponse(res, 500, ResponseUtil.getLocalizedMessage(req, "general.errors.internal_error"));
+        return ResponseUtil.sendApiResponse(res, 500, "Something went wrong.");
 }
 
 
@@ -177,7 +177,7 @@ async function cancel(req, res) {
     if (isSuccess)
         return ResponseUtil.sendApiResponse(res, 200);
     else
-        return ResponseUtil.sendApiResponse(res, 500, ResponseUtil.getLocalizedMessage(req, "general.errors.internal_error"));
+        return ResponseUtil.sendApiResponse(res, 500, "Something went wrong.");
 }
 
 
@@ -188,14 +188,14 @@ async function setPicture(req, res) {
 
     // File harus ada
     if (pictureBuffer == null)
-        return ResponseUtil.sendApiResponse(res, 400, ResponseUtil.getLocalizedMessage(req, "general.errors.no_files"));
+        return ResponseUtil.sendApiResponse(res, 400, "No files are provided.");
 
     const isSuccess = await SubmissionService.setPicture(submissionId, pictureBuffer);
 
     if (isSuccess)
         return ResponseUtil.sendApiResponse(res, 201);
     else
-        return ResponseUtil.sendApiResponse(res, 500, ResponseUtil.getLocalizedMessage(req, "general.errors.internal_error"));
+        return ResponseUtil.sendApiResponse(res, 500, "Something went wrong.");
 }
 
 
@@ -207,7 +207,7 @@ async function removePicture(req, res) {
     if (isSuccess)
         return ResponseUtil.sendApiResponse(res, 200);
     else
-        return ResponseUtil.sendApiResponse(res, 500, ResponseUtil.getLocalizedMessage(req, "general.errors.internal_error"));
+        return ResponseUtil.sendApiResponse(res, 500, "Something went wrong.");
 }
 
 module.exports = {

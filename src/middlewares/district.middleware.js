@@ -15,7 +15,7 @@ async function checkRequiredFields(req, res, next) {
 
     // Make sure required fields are providen
     if (ValidatorUtil.areFieldsEmpty([name, postalCode, cityId]) === true) {
-        return ResponseUtil.sendApiResponse(res, 422, ResponseUtil.getLocalizedMessage(req, "domicile.district.errors.required_fields"));
+        return ResponseUtil.sendApiResponse(res, 422, "Name, Postal Code, and City ID are required.");
     }
 
     return next();
@@ -32,7 +32,7 @@ async function checkValidity(req, res, next) {
         const nameValidationResult = ValidatorUtil.checkEntityNameValidity(name);
         if (nameValidationResult !== "OK")
             return ResponseUtil.sendApiResponse(res, 400,
-                LanguageUtil.getString(req.session.languageId, "domicile.name.errors." + nameValidationResult));
+                LanguageUtil.getString(req.session.languageId, "district.name.errors." + nameValidationResult));
     }
 
     return next();
@@ -46,14 +46,14 @@ async function checkDuplicates(req, res, next) {
         const district = await DistrictService.findByDistrictNameAndCityId(name, cityId);
         if (district != null) {
             const city = await CityService.findByCityId(cityId);
-            return ResponseUtil.sendApiResponse(res, 409, ResponseUtil.getLocalizedMessage(req, "domicile.district.errors.already_exists", name, city.name));
+            return ResponseUtil.sendApiResponse(res, 409, "District '" + name + "' on city '" + city.name + "' is already exist.");
         }
     }
 
     if (postalCode != null) {
         const district = await DistrictService.findByPostalCode(postalCode);
         if (district != null) {
-            return ResponseUtil.sendApiResponse(res, 409, ResponseUtil.getLocalizedMessage(req, "domicile.district.errors.postal_code_in_use", postalCode));
+            return ResponseUtil.sendApiResponse(res, 409, "District with postal code '" + postalCode + "' is already exist.");
         }
     }
 
@@ -70,13 +70,13 @@ async function checkExistence(req, res, next) {
 
     if (cityId != null) {
         if (await CityService.doesCityExist(cityId) === false) {
-            return ResponseUtil.sendApiResponse(res, 400, ResponseUtil.getLocalizedMessage(req, "domicile.city.errors.not_found", cityId));
+            return ResponseUtil.sendApiResponse(res, 400, "City with id '" + cityId + "' is not found.");
         }
     }
 
     if (districtId != null) {
         if (await DistrictService.doesDistrictExist(districtId) === false) {
-            return ResponseUtil.sendApiResponse(res, 400, ResponseUtil.getLocalizedMessage(req, "domicile.district.errors.not_found"));
+            return ResponseUtil.sendApiResponse(res, 400, "District is not found.");
         }
     }
 

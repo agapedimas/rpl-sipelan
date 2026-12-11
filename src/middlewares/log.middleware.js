@@ -19,7 +19,7 @@ async function checkDistrictAccess(req, res, next) {
     const reportDistrictId = await ReportService.getDistrictId(reportId);
 
     if (String(reporterDistrictId) !== String(reportDistrictId))
-        return ResponseUtil.sendApiResponse(res, 403, ResponseUtil.getLocalizedMessage(req, "general.errors.district_access_denied"));
+        return ResponseUtil.sendApiResponse(res, 403, "You do not have access to this district.");
 
     return next();
 }
@@ -33,7 +33,7 @@ async function checkRequiredFields(req, res, next) {
     const { logCategoryId, value, time } = req.body;
 
     if (ValidatorUtil.areFieldsEmpty([logCategoryId, value, time]) === true) {
-        return ResponseUtil.sendApiResponse(res, 422, ResponseUtil.getLocalizedMessage(req, "log.errors.required_fields"));
+        return ResponseUtil.sendApiResponse(res, 422, "Log Category ID, value, and time are required.");
     }
 
     return next();
@@ -56,12 +56,12 @@ async function checkValidity(req, res, next) {
         req.body.time = time;
 
         if (!Number.isSafeInteger(time) || time <= 0 || Number.isNaN(new Date(time).getTime()))
-            return ResponseUtil.sendApiResponse(res, 400, ResponseUtil.getLocalizedMessage(req, "log.errors.invalid_time"));
+            return ResponseUtil.sendApiResponse(res, 400, "Time is invalid and should be in UNIX.");
     }
 
     if (pictureBuffer != null) {
         if (pictureBuffer.length > 3000000)
-            return ResponseUtil.sendApiResponse(res, 400, ResponseUtil.getLocalizedMessage(req, "general.errors.file_too_large"));
+            return ResponseUtil.sendApiResponse(res, 400, "File size should not exceed 3 MB.");
     } 
 
     return next();
@@ -76,12 +76,12 @@ async function checkExistence(req, res, next) {
 
     if (logCategoryId != null) {
         if (await LogCategoryService.doesLogCategoryExist(logCategoryId) === false) {
-            return ResponseUtil.sendApiResponse(res, 400, ResponseUtil.getLocalizedMessage(req, "log.errors.category_not_found", logCategoryId));
+            return ResponseUtil.sendApiResponse(res, 400, "Log category with id '" + logCategoryId + "' is not found.");
         }
     }
     if (reportId != null) {
         if (await ReportService.doesReportExist(reportId) === false) {
-            return ResponseUtil.sendApiResponse(res, 400, ResponseUtil.getLocalizedMessage(req, "report.errors.not_found"));
+            return ResponseUtil.sendApiResponse(res, 400, "Report is not found.");
         }
     }
 

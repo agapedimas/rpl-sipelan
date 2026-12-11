@@ -1,5 +1,6 @@
 {
     "title": "Domisili",
+
     "select_dialog": {
         "title": "Pilih Domisili",
         "province": {
@@ -12,6 +13,7 @@
             "title": "Pilih Kecamatan"
         }
     },
+
     "name": {
         "title": "Nama",
         "errors": {
@@ -20,6 +22,7 @@
             "TOO_LONG": "Nama maksimal 255 karakter."
         }
     },
+    
     "district": {
         "title": "Kecamatan",
         "add_dialog": {
@@ -61,13 +64,10 @@
             "delete": {
                 "title": "Kecamatan gagal dihapus",
                 "description": "Terjadi kesalahan saat menghapus kecamatan. Silakan coba lagi nanti. ({0})"
-            },
-            "not_found": "Kecamatan dengan ID '{0}' tidak ditemukan.",
-            "required_fields": "Nama, kode pos, dan ID kota wajib diisi.",
-            "postal_code_in_use": "Kecamatan dengan kode pos '{0}' sudah terdaftar.",
-            "already_exists": "Kecamatan '{0}' di kota '{1}' sudah terdaftar."
+            }
         }
     },
+
     "city": {
         "title": "Kota",
         "add_dialog": {
@@ -109,14 +109,10 @@
             "delete": {
                 "title": "Kota gagal dihapus",
                 "description": "Terjadi kesalahan saat menghapus kota. Silakan coba lagi nanti. ({0})"
-            },
-            "required_fields": "Nama dan ID provinsi wajib diisi.",
-            "not_found_simple": "Kota tidak ditemukan.",
-            "not_found": "Kota dengan ID '{0}' tidak ditemukan.",
-            "id_required": "ID kota wajib diisi.",
-            "already_exists": "Kota '{0}' di provinsi '{1}' sudah terdaftar."
+            }
         }
     },
+
     "province": {
         "title": "Provinsi",
         "add_dialog": {
@@ -148,31 +144,30 @@
         },
         "errors": {
             "add": {
-                "title": "Gagal Menambah Provinsi",
+                "title": "Provinsi gagal ditambahkan",
                 "description": "Terjadi kesalahan saat menambahkan provinsi. Silakan coba lagi nanti. ({0})"
             },
             "update": {
-                "title": "Gagal Memperbarui Provinsi",
+                "title": "Provinsi gagal diperbarui",
                 "description": "Terjadi kesalahan saat memperbarui provinsi. Silakan coba lagi nanti. ({0})"
             },
             "delete": {
-                "title": "Gagal Menghapus Provinsi",
+                "title": "Provinsi gagal dihapus",
                 "description": "Terjadi kesalahan saat menghapus provinsi. Silakan coba lagi nanti. ({0})"
-            },
-            "name_required": "Nama provinsi wajib diisi.",
-            "not_found_simple": "Provinsi tidak ditemukan.",
-            "not_found": "Provinsi dengan ID '{0}' tidak ditemukan.",
-            "id_required": "ID provinsi wajib diisi.",
-            "already_exists": "Provinsi '{0}' sudah terdaftar."
+            }
         }
     },
+
     "postal_code": {
         "title": "Kode Pos"
     },
-    "filter_active": {
+
+    "filter_active" : {
         "notice": "Menampilkan untuk domisili {0}"
     },
+
     "not_selected": "Belum ada domisili yang dipilih",
+
     "active_official_reports_count": {
         "title": "Total Laporan Resmi"
     },
@@ -188,6 +183,7 @@
     "active_citizens_count": {
         "title": "Total Warga"
     },
+
     "bulk_import": {
         "title": "Impor domisili sekaligus..."
     }

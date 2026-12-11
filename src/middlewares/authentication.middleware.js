@@ -16,9 +16,9 @@ async function checkAccountExistenceForOtp(req, res, next) {
     else {
         // Reject request if account is deactivated
         if (account.isActive == false)
-            return ResponseUtil.sendApiResponse(res, 403, ResponseUtil.getLocalizedMessage(req, "authentication.errors.account_deactivated"));
+            return ResponseUtil.sendApiResponse(res, 403, "This account is deactivated. Please contact your administrator for more information."); 
         // Assign OTP info to session and continue to request OTP
-        req.session.otpInfo = {
+        req.session.otpInfo = { 
             accountId: account.id,
             accountPhone: FormatterUtil.censorPhoneNumber(account.phone),
             accountName: account.name
@@ -34,7 +34,7 @@ async function checkIfAuthenticationNeeded(req, res, next) {
 
     // Check if user already signed in
     if (await AuthenticationService.isSignedIn(authenticationId) === true) {
-        return ResponseUtil.sendApiResponse(res, 400, ResponseUtil.getLocalizedMessage(req, "authentication.errors.already_signed_in"));
+        return ResponseUtil.sendApiResponse(res, 400, "User is already signed in.");
     }
     else {
         return next();
@@ -65,7 +65,7 @@ async function checkIfAuthenticationNeededAndRedirect(req, res, next) {
     else {
         return next();
     }
-}
+} 
 
 /** @type {import("express").RequestHandler} */
 async function checkIfOtpPending(req, res, next) {

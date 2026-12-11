@@ -1,17 +1,32 @@
 const Language = require("../utils/language.util");
-const ResponseUtil = require("../utils/response.util");
 
 /** @type {import("express").RequestHandler} */
 function setLanguage(req, res, next) {
     if (Language.SUPPORTED_LANGUAGES.includes(req.params.languageId)) {
         req.session.languageId = req.params.languageId;
-        return ResponseUtil.sendApiResponse(res, 200);
+        return res.api.sendSuccess();
     }
     else {
-        return ResponseUtil.sendApiResponse(res, 404, "Language is not available.");
+        return res.api.sendError(404, "Language is not available.");
     }
 }
 
+/** @type {import("express").RequestHandler} */
+function getLanguagedFile(req, res, next) {
+    if (Language.SUPPORTED_LANGUAGES.includes(req.params.languageId)) {
+        // If user visit page with language path
+        if (req.path.endsWith(".js") == false && req.path.endsWith(".css") == false) {
+            req.session.languageId = req.params.languageId;
+            return res.redirect("/" + req.params[0]);
+        }
+
+        req.filePath = "./public/" + req.params[0];
+    }
+
+    return next();
+}
+
 module.exports = {
-    setLanguage
+    setLanguage,
+    getLanguagedFile
 }

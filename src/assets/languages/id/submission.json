@@ -1,8 +1,10 @@
 {
     "title": "Submisi Laporan",
+    
     "my": {
         "title": "Submisi Saya"
     },
+
     "description": {
         "title": "Deskripsi",
         "message": "Coba ceritakan kejadian yang sedang kamu lihat atau alami..."
@@ -27,16 +29,19 @@
     "reporter": {
         "title": "Pelapor"
     },
+
     "not_selected": "Belum ada submisi laporan yang dipilih",
     "details": {
         "title": "Detail"
     },
+
     "select_submission": {
         "title": "Pilih Submisi Laporan",
         "notice": {
             "message": "Menampilkan submisi laporan yang sudah diverifikasi"
         }
     },
+
     "report": {
         "related": {
             "title": "Laporan Resmi Terkait"
@@ -45,6 +50,7 @@
             "title": "Laporan resmi yang mungkin berkaitan"
         }
     },
+
     "add_to_report": {
         "title": "Tambahkan ke Laporan Resmi",
         "confirmation": {
@@ -59,9 +65,11 @@
             "description": "Submisi laporan tidak akan lagi ditampilkan ke laporan resmi dan tidak dihapus."
         }
     },
+
     "follow_up_button": {
         "title": "Tambah Follow Up Laporan"
     },
+
     "add_dialog": {
         "title": "Submisi Laporan Baru"
     },
@@ -91,47 +99,39 @@
         "confirm_button": "Batalkan",
         "cancel_button": "Jangan Batalkan"
     },
+
     "verify": {
         "accept": "Setujui",
         "reject": "Tolak"
     },
     "errors": {
         "add": {
-            "title": "Gagal Menambahkan Submisi Laporan",
+            "title": "Submisi laporan gagal ditambahkan",
             "description": "Terjadi kesalahan saat menambahkan submisi laporan. Silakan coba lagi nanti. ({0})"
         },
         "update": {
-            "title": "Tidak Dapat Memperbarui Submisi Laporan",
+            "title": "Submisi laporan gagal diperbarui",
             "description": "Terjadi kesalahan saat memperbarui submisi laporan. Silakan coba lagi nanti. ({0})"
         },
         "cancel": {
-            "title": "Tidak Dapat Membatalkan Submisi Laporan",
+            "title": "Submisi laporan gagal dibatalkan",
             "description": "Terjadi kesalahan saat membatalkan submisi laporan. Silakan coba lagi nanti. ({0})"
         },
         "archive": {
-            "title": "Gagal Mengarsipkan Submisi Laporan",
+            "title": "Submisi laporan gagal diarsipkan",
             "description": "Terjadi kesalahan saat mengarsipkan submisi laporan. Silakan coba lagi nanti. ({0})"
         },
         "unarchive": {
-            "title": "Gagal Mengeluarkan Submisi Laporan dari Arsip",
+            "title": "Submisi laporan gagal dikeluarkan dari arsip",
             "description": "Terjadi kesalahan saat mengeluarkan submisi laporan dari arsip. Silakan coba lagi nanti. ({0})"
         },
         "add_to_report": {
-            "title": "Gagal Menambahkan Submisi Laporan ke Laporan Resmi",
+            "title": "Submisi laporan gagal ditambahkan ke laporan resmi",
             "description": "Terjadi kesalahan saat menambahkan submisi ke laporan resmi. Silakan coba lagi nanti. ({0})"
         },
         "remove_from_report": {
-            "title": "Gagal Menghapus Submisi Laporan dari Laporan Resmi",
+            "title": "Submisi laporan gagal dihapus dari laporan resmi",
             "description": "Terjadi kesalahan saat menghapus submisi dari laporan resmi. Silakan coba lagi nanti. ({0})"
-        },
-        "not_found": "Submisi laporan tidak ditemukan.",
-        "required_fields": "Deskripsi, ID kecamatan, dan ID jenis bencana wajib diisi.",
-        "description_must_be_text": "Deskripsi harus berupa teks.",
-        "already_in_report": "Submisi ini sudah ditambahkan ke laporan resmi tersebut.",
-        "not_owner": "Anda bukan pemilik submisi ini.",
-        "archived_cannot_update": "Submisi yang diarsipkan tidak dapat diperbarui.",
-        "verified_cannot_update": "Submisi yang sudah diverifikasi atau ditolak tidak dapat diperbarui.",
-        "picture_not_found": "Foto submisi laporan tidak ditemukan.",
-        "add_to_report_failed": "Submisi gagal ditambahkan ke laporan resmi."
+        }
     }
 }

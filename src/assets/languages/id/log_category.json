@@ -16,6 +16,7 @@
         "title": "Unit",
         "tips": "Beri tanda _ sehingga nanti dapat diisi dengan suatu nilai nantinya."
     },
+
     "add_dialog": {
         "title": "Kategori Catatan Baru"
     },
@@ -44,27 +45,23 @@
             "description": "Kategori {0} dapat digunakan kembali seperti pada umumnya."
         }
     },
+
     "boolean": {
         "true": "Ya",
         "false": "Tidak"
     },
     "errors": {
         "add": {
-            "title": "Gagal Menambah Kategori Catatan",
+            "title": "Kategori catatan gagal ditambahkan",
             "description": "Terjadi kesalahan saat menambahkan kategori catatan. Silakan coba lagi nanti. ({0})"
         },
         "update": {
-            "title": "Gagal Memperbarui Kategori Catatan",
+            "title": "Kategori catatan gagal diperbarui",
             "description": "Terjadi kesalahan saat memperbarui kategori catatan. Silakan coba lagi nanti. ({0})"
         },
         "delete": {
-            "title": "Gagal Menghapus Kategori Catatan",
+            "title": "Kategori catatan gagal dihapus",
             "description": "Terjadi kesalahan saat menghapus kategori catatan. Silakan coba lagi nanti. ({0})"
-        },
-        "required_fields": "Nama, tipe, dan pengaturan ringkasan wajib diisi.",
-        "name_too_long": "Nama kategori catatan terlalu panjang.",
-        "invalid_type": "Tipe data harus berupa teks, angka, atau boolean.",
-        "invalid_summary_flag": "Pengaturan ringkasan harus berupa boolean.",
-        "not_found": "Kategori catatan tidak ditemukan."
+        }
     }
 }

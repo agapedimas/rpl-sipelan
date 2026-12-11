@@ -1,179 +1,40 @@
 {
-    "title": "Account",
     "id": {
         "title": "ID"
-    },
-    "name": {
-        "title": "Name",
-        "errors": {
-            "INVALID": "Name may only contain letters.",
-            "TOO_SHORT": "Name must be at least 3 characters long.",
-            "TOO_LONG": "Name must not exceed 255 characters."
-        }
-    },
-    "nik": {
-        "title": "Population Identification Number",
-        "short": {
-            "title": "NIK"
-        },
-        "errors": {
-            "INVALID": "NIK must consist of exactly 16 digits."
-        }
-    },
-    "picture": {
-        "title": "Profile Picture",
-        "errors": {
-            "TOO_LARGE": "Photo size must not exceed 3 MB."
-        }
-    },
-    "phone": {
-        "title": "Phone Number",
-        "errors": {
-            "INVALID": "Invalid phone number.",
-            "TOO_SHORT": "Phone number must contain at least 6 digits.",
-            "TOO_LONG": "Phone number must not exceed 15 digits."
-        }
-    },
-    "role": {
-        "title": "Role",
-        "officer": "Officer",
-        "volunteer": "Volunteer",
-        "admin": "Admin",
-        "citizen": "Citizen"
-    },
-    "domicile": "Domicile",
-    "officer": {
-        "title": "Officers",
-        "not_selected": "No officer selected",
-        "add_dialog": {
-            "title": "New Officer"
-        },
-        "edit_dialog": {
-            "title": "Edit Officer"
-        },
-        "delete_dialog": {
-            "title": "Delete Officer",
-            "confirmation": {
-                "title": "Are you sure you want to delete {0}?",
-                "description": "{0} has no activities affecting report submissions or official reports."
-            }
-        },
-        "deactivate_dialog": {
-            "title": "Deactivate Officer",
-            "confirmation": {
-                "title": "Are you sure you want to deactivate {0}?",
-                "description": "After deactivation, {0} will no longer be able to perform any activities. This action will not affect any other data previously created. An admin can reactivate the account at any time."
-            }
-        },
-        "activate_dialog": {
-            "title": "Activate Officer",
-            "confirmation": {
-                "title": "Are you sure you want to activate {0}?",
-                "description": "{0} will regain access to their account and be able to perform activities as usual."
-            }
-        }
-    },
-    "volunteer": {
-        "title": "Volunteers",
-        "add_dialog": {
-            "title": "New Volunteer"
-        },
-        "edit_dialog": {
-            "title": "Edit Volunteer"
-        },
-        "not_selected": "No volunteer selected",
-        "delete_dialog": {
-            "title": "Delete Volunteer",
-            "confirmation": {
-                "title": "Are you sure you want to delete {0}?",
-                "description": "{0} has no activities affecting report submissions or official reports."
-            }
-        },
-        "deactivate_dialog": {
-            "title": "Deactivate Volunteer",
-            "confirmation": {
-                "title": "Are you sure you want to deactivate {0}?",
-                "description": "After deactivation, {0} will no longer be able to perform any activities. This action will not affect any other data previously created. An admin can reactivate the account at any time."
-            }
-        },
-        "activate_dialog": {
-            "title": "Activate Volunteer",
-            "confirmation": {
-                "title": "Are you sure you want to activate {0}?",
-                "description": "{0} will regain access to their account and be able to perform activities as usual."
-            }
-        }
-    },
-    "admin": {
-        "title": "Admins",
-        "not_selected": "No admin selected"
-    },
-    "citizen": {
-        "title": "Citizens",
-        "not_selected": "No citizen selected"
-    },
-    "bulk_import": {
-        "title": "Import accounts in bulk..."
-    },
-    "errors": {
-        "add": {
-            "title": "Failed to Add Account",
-            "description": "An error occurred while adding the account. Please try again later. ({0})"
-        },
-        "update": {
-            "title": "Failed to Update Account",
-            "description": "An error occurred while updating the account. Please try again later. ({0})"
-        },
-        "deactivate": {
-            "title": "Failed to Deactivate Account",
-            "description": "An error occurred while deactivating the account. Please try again later. ({0})"
-        },
-        "activate": {
-            "title": "Failed to Activate Account",
-            "description": "An error occurred while activating the account. Please try again later. ({0})"
-        },
-        "delete": {
-            "title": "Failed to Delete Account",
-            "description": "An error occurred while deleting the account. Please try again later. ({0})"
-        },
-        "role_not_allowed": "Accounts with the role '{0}' are not allowed to modify their account information.",
-        "required_fields": "Phone number, name, district ID, and role are required.",
-        "district_not_found": "District with ID '{0}' was not found.",
-        "phone_already_used": "Phone number '{0}' is already in use by another account.",
-        "nik_already_used": "NIK '{0}' is already in use by another account.",
-        "officer_scope": "Officers may only modify volunteer accounts within their district.",
-        "role_not_found": "Role '{0}' was not found."
     },
     "email": {
         "title": "Email",
         "errors": {
-            "INVALID": "Invalid email address.",
-            "TOO_LONG": "Email address is too long."
+            "TOO_LONG": "Email length is too long.",
+            "INVALID": "Email is invalid."
         }
     },
     "password": {
         "title": "Password",
         "errors": {
-            "TOO_LONG": "Password must not exceed 64 characters.",
-            "TOO_SHORT": "Password must be at least 8 characters long.",
-            "INVALID": "Invalid password."
+            "TOO_LONG": "Password max length is 64 characters.",
+            "TOO_SHORT": "Password minimum length is 8 characters.",
+            "INVALID": "Password is invalid."
         }
     },
     "passwordconfirm": {
         "title": "Confirm Password",
         "errors": {
-            "NOT_MATCH": "Passwords do not match."
+            "NOT_MATCH": "Password confirmation doesn't match."
         }
     },
     "fullname": {
         "title": "Full Name",
         "errors": {
-            "INVALID": "Name may only contain letters.",
-            "TOO_LONG": "Name must not exceed 255 characters.",
-            "TOO_SHORT": "Name must be at least 3 characters long."
+            "INVALID": "Name should only contains alphabetics.",
+            "TOO_LONG": "Name max length is 255 characters.",
+            "TOO_SHORT": "Name minimum length is 3 characters."
         }
     },
     "created": {
-        "title": "Created At"
+        "title": "Created at"
+    },
+    "role": {
+        "title": "Role"
     }
 }

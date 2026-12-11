@@ -1,57 +1,23 @@
 {
     "back": "Back",
     "refresh": "Refresh",
-    "homepage": "Home",
-    "delete": "Delete",
+    "homepage": "Homepage",
     "cancel": "Cancel",
     "ok": "OK",
-    "done": "Done",
     "edit": "Edit",
-    "next": "Next",
-    "previous": "Previous",
-    "choose": "Choose",
-    "choose_ellipsis": "Choose...",
-    "verify": "Verify",
-    "change": "Change",
-    "save": "Save",
-    "submit": "Submit",
-    "clear": "Clear",
-    "search": "Search",
-    "add": "Add",
-    "active": "Active",
-    "not_active": "Inactive",
-    "activate": "Activate",
-    "deactivate": "Deactivate",
-    "archived": "Archived",
-    "archive": "Archive",
-    "unarchive": "Unarchive",
-    "preview": "Preview",
-    "view": "View",
-    "all": "All",
-    "close": "Close",
-    "success": "Success",
-    "failed": "Failed",
-    "hide": "Hide",
-    "show": "Show",
+
     "errors": {
         "page_not_found": {
-            "title": "The page you are looking for could not be found.",
-            "message": "There may be a typo or another issue."
+            "title": "The page you’re looking for can’t be found.",
+			"message": "Could it be a typo? Or something else?"
         },
         "page_forbidden": {
-            "title": "You do not have permission to view this page.",
-            "message": "Check the URL or sign in with an account that has the required permissions."
+            "title": "Ahh... You don’t have permission to see that here.",
+			"message": "Please re-check the url or sign in with privileged account."
         },
         "page_trouble": {
-            "title": "Oops...\nSomething went wrong.",
-            "message": "We are working on it. Please wait and try again later."
-        },
-        "district_access_denied": "You do not have access to this district.",
-        "file_too_large": "File size must not exceed 3 MB.",
-        "internal_error": "An error occurred. Please try again later.",
-        "account_not_found": "Account not found.",
-        "sign_in_required": "Please sign in to continue.",
-        "access_denied": "You do not have permission to perform this action.",
-        "no_files": "No files were provided."
+            "title": "Oops...\nWe’re having trouble at the moment.",
+			"message": "We’re working on it. Please wait and try again later."
+        }
     }
 }

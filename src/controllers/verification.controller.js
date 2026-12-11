@@ -18,14 +18,14 @@ async function add(req, res){
     const submission = await SubmissionService.findBySubmissionId(submissionId);
 
     if (submission == null) { // undifiend or null
-        return ResponseUtil.sendApiResponse(res, 404, ResponseUtil.getLocalizedMessage(req, "verification.errors.submission_not_in_database"));
+        return ResponseUtil.sendApiResponse(res, 404, "The Submission ID is not present in the database");
     }
 
     const verificationId = await VerificationService.add(status, time, reason, submissionId, verifierId);
     if(verificationId !== null){
-        return ResponseUtil.sendApiResponse(res, 201, ResponseUtil.getLocalizedMessage(req, "verification.responses.saved"), { verificationId: verificationId });
+        return ResponseUtil.sendApiResponse(res, 201, "Saved to database", { verificationId: verificationId });
     } else {
-        return ResponseUtil.sendApiResponse(res, 500, ResponseUtil.getLocalizedMessage(req, "general.errors.internal_error"));
+        return ResponseUtil.sendApiResponse(res, 500, "Couldnt save the data, something went wrong");
     }
 }
 

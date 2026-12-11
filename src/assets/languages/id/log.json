@@ -10,9 +10,9 @@
         "title": "Foto",
         "add": "Tambahkan foto",
         "errors": {
-            "title": "Gagal Mengunggah Foto Rekam Jejak",
-            "TOO_BIG": "Ukuran foto tidak boleh lebih dari 3 MB.",
-            "NOT_SUPPORTED": "Jenis file foto tidak didukung."
+            "title": "Foto rekam jejak gagal diunggah",
+            "TOO_BIG": "Ukuran foto rekam jejak tidak boleh lebih dari 3 MB.",
+            "NOT_SUPPORTED": "Jenis file foto rekam jejak tidak didukung."
         }
     },
     "reporter": {
@@ -21,6 +21,7 @@
     "summary": {
         "title": "Ringkasan"
     },
+
     "add_dialog": {
         "title": "Rekam Jejak Baru"
     },
@@ -39,11 +40,6 @@
         "delete": {
             "title": "Rekam jejak gagal dihapus",
             "description": "Terjadi kesalahan saat menghapus rekam jejak. Silakan coba lagi nanti. ({0})"
-        },
-        "required_fields": "ID kategori catatan, isi, dan waktu wajib diisi.",
-        "invalid_time": "Waktu tidak valid. Gunakan waktu UNIX.",
-        "category_not_found": "Kategori catatan dengan ID '{0}' tidak ditemukan.",
-        "create_failed": "Rekam jejak gagal dibuat.",
-        "picture_not_found": "Foto rekam jejak tidak ditemukan."
+        }
     }
 }
