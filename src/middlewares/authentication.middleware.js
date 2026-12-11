@@ -14,6 +14,9 @@ async function checkAccountExistenceForOtp(req, res, next) {
         return ResponseUtil.sendApiResponse(res, 200, null, { redirectUrl: "/signup?phone=" + encodeURIComponent(phone) });
     }
     else {
+        // Reject request if account is deactivated
+        if (account.isActive == false)
+            return ResponseUtil.sendApiResponse(res, 403, "This account is deactivated. Please contact your administrator for more information."); 
         // Assign OTP info to session and continue to request OTP
         req.session.otpInfo = { 
             accountId: account.id,

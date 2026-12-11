@@ -49,7 +49,7 @@ async function add(accountId, ipAddress) {
  * @param { typeof Authentication.prototype.id } authenticationId
  * @returns { Promise<boolean> }
  */
-async function remove(authenticationId) {
+async function removeByAuthenticationId(authenticationId) {
     const queryResult = 
         await Database.doQuery(
             `
@@ -61,8 +61,26 @@ async function remove(authenticationId) {
     return queryResult.isSuccess;
 }
 
+/**
+ * Delete the specified authentication session.
+ * @param { typeof Authentication.prototype.accountId } accountId
+ * @returns { Promise<boolean> }
+ */
+async function removeByAccountId(accountId) {
+    const queryResult = 
+        await Database.doQuery(
+            `
+            DELETE FROM Authentication 
+            WHERE accountId = ?
+            `, 
+            accountId
+        );
+    return queryResult.isSuccess;
+}
+
 module.exports = {
     isAuthenticated,
     add,
-    remove
+    removeByAuthenticationId,
+    removeByAccountId
 };

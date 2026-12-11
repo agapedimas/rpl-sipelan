@@ -13,16 +13,16 @@
             </div>
         </div>
         <div class="content">
-            <% if (component.type === "add") { %>
-                <div class="list" id="relatedOfficialReportList" ad-header="<%= language('submission.report.related.title') %>">
-                    <div class="stack">
-                        <div class="vertical">
-                            <span id="relatedOfficialReportTitleText" class="title"></span>
-                            <span id="relatedOfficialReportDescriptionText" class="description"></span>
-                            <span id="relatedOfficialReportTimeText" class="time"></span>
-                        </div>
+            <div class="list" id="<%= component.type %>RelatedOfficialReportList" ad-header="<%= language('submission.report.related.title') %>">
+                <div class="stack">
+                    <div class="vertical">
+                        <span id="<%= component.type %>RelatedOfficialReportTitleText" class="title"></span>
+                        <span id="<%= component.type %>RelatedOfficialReportDescriptionText" class="description"></span>
+                        <span id="<%= component.type %>RelatedOfficialReportTimeText" class="time"></span>
                     </div>
                 </div>
+            </div>
+            <% if (component.type === "add") { %>
                 <div class="list" id="suggestedOfficialReportList" ad-header="<%= language('submission.report.suggestion.title') %>" ad-action="Tutup">
                     <div class="stack clickable">
                         <div class="vertical">

@@ -5,7 +5,7 @@ const ValidatorUtil = require("../utils/validator.util");
 const LanguageUtil = require("../utils/language.util");
 
 const AccountService = require("../services/account.service");
-const DistrictService = require("../services/district.service");
+const AuthenticationService = require("../services/authentication.service");
 
 /** @type {import("express").RequestHandler} */
 async function add(req, res) {
@@ -54,6 +54,9 @@ async function deactivate(req, res) {
     const accountId = req.params.accountId;
 
     const isSuccess = await AccountService.deactivate(accountId);
+
+    // Sign out
+    AuthenticationService.signOutAllSessions(accountId);
 
     if (isSuccess)
         return ResponseUtil.sendApiResponse(res, 200);
