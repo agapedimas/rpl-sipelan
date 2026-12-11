@@ -1,3 +1,4 @@
+const { isMissing, trimString } = require("../utils/serviceInput.util");
 const Verification = require("../models/verification.model");
 const VerificationRepository = require("../repositories/verification.repository");
 
@@ -11,27 +12,10 @@ const VerificationRepository = require("../repositories/verification.repository"
  * @returns { Promise<typeof Verification.prototype.id> }
  */
 async function add(status, time, reason, submissionId, verifierId) {
-    const verificationId = await VerificationRepository.add(status, time, reason, submissionId, verifierId);
-    return verificationId;
-}
+    if (isMissing(status) || isMissing(time) || isMissing(submissionId) || isMissing(verifierId))
+        return null;
 
-/**
- * Get all of the verification records
- * @returns { Promise<Array<Verification>> }
- */
-async function findAll() {
-    const verifications = await VerificationRepository.findAll();
-    return verifications;
-}
-
-/**
- * Get all of the verification records that matched with the given status
- * @param { typeof Verification.prototype.status } status 
- * @returns { Promise<typeof Array<Verification>> }
- */
-async function findAllByStatus(status) {
-    const verificationStatus = await VerificationRepository.findAllByStatus(status);
-    return verificationStatus;
+    return await VerificationRepository.add(trimString(status), time, isMissing(reason) ? null : trimString(reason), submissionId, verifierId);
 }
 
 /**
@@ -40,18 +24,10 @@ async function findAllByStatus(status) {
  * @returns { Promise<Verification?> }
  */
 async function findBySubmissionId(submissionId) {
-    const verifications = await VerificationRepository.findBySubmissionId(submissionId);
-    return verifications;
-}
+    if (isMissing(submissionId))
+        return null;
 
-/**
- * Get all of verification records that matched with the given verifier id
- * @param { typeof Verification.prototype.verifierId } verifierId 
- * @returns { Promise<typeof Array<Verification>> }
- */
-async function findAllByVerifierId(verifierId) {
-    const verifications = await VerificationRepository.findAllByVerifierId(verifierId);
-    return verifications;
+    return await VerificationRepository.findBySubmissionId(submissionId);
 }
 
 /**
@@ -59,8 +35,10 @@ async function findAllByVerifierId(verifierId) {
  * @returns { Promise<boolean> }
  */
 async function isSubmissionVerifiedOrRejected(submissionId) {
-    const verification = await VerificationRepository.findBySubmissionId(submissionId);
-    return verification !== null;
+    if (isMissing(submissionId))
+        return false;
+
+    return (await VerificationRepository.findBySubmissionId(submissionId)) != null;
 }
 
 /**
@@ -68,12 +46,14 @@ async function isSubmissionVerifiedOrRejected(submissionId) {
  * @returns { Promise<boolean> }
  */
 async function isSubmissionVerified(submissionId) {
-    const verification = await VerificationRepository.findBySubmissionId(submissionId);
-    return verification?.status === "verified";
+    if (isMissing(submissionId))
+        return false;
+
+    return (await VerificationRepository.findBySubmissionId(submissionId))?.status === "verified";
 }
 
 module.exports = {
-    findAll, findAllByStatus, findBySubmissionId, findAllByVerifierId,
+    findBySubmissionId,
     isSubmissionVerifiedOrRejected, isSubmissionVerified,
     add
 };

@@ -1,3 +1,4 @@
+const { isMissing, trimString, hasProvidedFields, hasBlankProvidedField } = require("../utils/serviceInput.util");
 const formatterUtil = require("../utils/formatter.util");
 
 const Report = require("../models/report.model");
@@ -16,16 +17,20 @@ const ReportRepository = require("../repositories/report.repository");
  * @returns { Promise<typeof Report.prototype.id> }
  */
 async function add(status, title, description, disasterTypeId, districtId, submissionIds) {
-    const timeStampMs = Date.now();
-
-    const reportId = await ReportRepository.add(status, title, description, timeStampMs, disasterTypeId, districtId);
-    
-    if (reportId == null)
+    if ([status, title, description, disasterTypeId, districtId].some(isMissing))
         return null;
 
-    if (submissionIds)
-        await ReportRepository.setSubmissionToBePartOfReport(reportId, submissionIds);
+    status = trimString(status);
+    title = trimString(title);
+    description = trimString(description);
+    if (Array.isArray(submissionIds) === false && submissionIds != null)
+        return null;
 
+    const reportId = await ReportRepository.add(status, title, description, Date.now(), disasterTypeId, districtId);
+    if (reportId == null)
+        return null;
+    if (Array.isArray(submissionIds))
+        await ReportRepository.setSubmissionToBePartOfReport(reportId, submissionIds);
     return reportId;
 }
 
@@ -35,8 +40,10 @@ async function add(status, title, description, disasterTypeId, districtId, submi
  * @returns {Promise<boolean>}
  */
 async function setSubmissionToBePartOfReport(reportId, submissionIds) {
-    const isSuccess = await ReportRepository.setSubmissionToBePartOfReport(reportId, submissionIds);
-    return isSuccess;
+    if (isMissing(reportId) || !Array.isArray(submissionIds))
+        return false;
+
+    return await ReportRepository.setSubmissionToBePartOfReport(reportId, submissionIds);
 }
 
 /**
@@ -45,8 +52,10 @@ async function setSubmissionToBePartOfReport(reportId, submissionIds) {
  * @returns { Promise<Array<ReportListItem>> }
  */
 async function findAllByDistrictId(districtId) {
-    const reports = await ReportRepository.findAllByDistrictId(districtId);
-    return reports;
+    if (isMissing(districtId))
+        return [];
+
+    return await ReportRepository.findAllByDistrictId(districtId);
 }
 
 /**
@@ -59,8 +68,12 @@ async function findAllByDistrictId(districtId) {
  * @returns { Promise<Array<ReportListItem>> }
  */
 async function findAllByDistrictIdAndQueryOrStatusOrDisasterTypeId(districtId, query, status, disasterTypeId, includesArchived) {
-    const reports = await ReportRepository.findAllByDistrictIdAndQueryOrStatusOrDisasterTypeId(districtId, query, status, disasterTypeId, includesArchived);
-    return reports;
+    if (isMissing(districtId))
+        return [];
+
+    return await ReportRepository.findAllByDistrictIdAndQueryOrStatusOrDisasterTypeId(
+        districtId, isMissing(query) ? null : trimString(query), status, disasterTypeId, includesArchived
+    );
 }
 
 /**
@@ -69,8 +82,10 @@ async function findAllByDistrictIdAndQueryOrStatusOrDisasterTypeId(districtId, q
  * @returns { Promise<ReportListItem?> }
  */
 async function findByReportId(id) {
-    const report = await ReportRepository.findByReportId(id);
-    return report;
+    if (isMissing(id))
+        return null;
+
+    return await ReportRepository.findByReportId(id);
 }
 
 /**
@@ -79,8 +94,10 @@ async function findByReportId(id) {
  * @returns { Promise<Report?> }
  */
 async function findBySubmissionId(submissionId) {
-    const report = await ReportRepository.findBySubmissionId(submissionId);
-    return report;
+    if (isMissing(submissionId))
+        return null;
+
+    return await ReportRepository.findBySubmissionId(submissionId);
 }
 
 /**
@@ -91,8 +108,10 @@ async function findBySubmissionId(submissionId) {
  * @returns { Promise<Report?> }
  */
 async function getSuggestion(query, districtId, disasterTypeId) {
-    const report = await ReportRepository.getSuggestion(query, districtId, disasterTypeId);
-    return report;
+    if ([query, districtId, disasterTypeId].some(isMissing))
+        return null;
+
+    return await ReportRepository.getSuggestion(trimString(query), districtId, disasterTypeId);
 }
 
 /**
@@ -100,8 +119,10 @@ async function getSuggestion(query, districtId, disasterTypeId) {
  * @returns { Promise<boolean> }
  */
 async function doesReportExist(reportId) {
-    const report = await ReportRepository.findByReportId(reportId);
-    return report !== null;
+    if (isMissing(reportId))
+        return false;
+
+    return (await ReportRepository.findByReportId(reportId)) != null;
 }
 
 /**
@@ -109,8 +130,10 @@ async function doesReportExist(reportId) {
  * @returns { Promise<boolean> }
  */
 async function doesReportExistOrNotArchived(reportId) {
-    const report = await ReportRepository.findByReportId(reportId);
-    return report?.isArchived === false;
+    if (isMissing(reportId))
+        return false;
+
+    return (await ReportRepository.findByReportId(reportId))?.isArchived === false;
 }
 
 /**
@@ -119,8 +142,10 @@ async function doesReportExistOrNotArchived(reportId) {
  * @returns { Promise<typeof Submission.prototype.id[]> }
  */
 async function getSubmissionIds(reportId) {
-    const submissionIds = await ReportRepository.getSubmissionIds(reportId);
-    return submissionIds;
+    if (isMissing(reportId))
+        return [];
+
+    return await ReportRepository.getSubmissionIds(reportId);
 }
 
 /**
@@ -129,8 +154,10 @@ async function getSubmissionIds(reportId) {
  * @returns { Promise<typeof Report.prototype.districtId?> }
  */
 async function getDistrictId(reportId) {
-    const districtId = await ReportRepository.getDistrictId(reportId);
-    return districtId;
+    if (isMissing(reportId))
+        return null;
+
+    return await ReportRepository.getDistrictId(reportId);
 }
 
 /**
@@ -140,9 +167,11 @@ async function getDistrictId(reportId) {
  * @param { typeof Report.prototype.districtId } districtId 
  * @returns { Promise<Boolean> }
  */
-async function updateIsArchived(id, isArchived) {
-    const isSuccess = await ReportRepository.updateIsArchived(id, isArchived);
-    return isSuccess;
+async function updateArchivedState(id, isArchived) {
+    if (isMissing(id) || typeof isArchived !== "boolean")
+        return false;
+
+    return await ReportRepository.updateArchivedState(id, isArchived);
 }
 
 /**
@@ -156,8 +185,18 @@ async function updateIsArchived(id, isArchived) {
  * @returns { Promise<Boolean> }
  */
 async function updateInfo(id, updatedInfo) {
-    const isSuccess = await ReportRepository.updateInfo(id, updatedInfo.title, updatedInfo.description, updatedInfo.status);
-    return isSuccess;
+    if (isMissing(id) || !hasProvidedFields(updatedInfo, ["title", "description", "status"]))
+        return false;
+
+    if (["title", "description", "status"].some(key => updatedInfo[key] != null && isMissing(updatedInfo[key])))
+        return false;
+
+    return await ReportRepository.updateInfo(
+        id,
+        updatedInfo.title == null ? null : trimString(updatedInfo.title),
+        updatedInfo.description == null ? null : trimString(updatedInfo.description),
+        updatedInfo.status == null ? null : trimString(updatedInfo.status)
+    );
 }
 
 /**
@@ -166,8 +205,10 @@ async function updateInfo(id, updatedInfo) {
  * @returns { Promise<Boolean> }
  */
 async function remove(id) {
-    const isSuccess = await ReportRepository.remove(id);
-    return isSuccess;
+    if (isMissing(id))
+        return false;
+
+    return await ReportRepository.remove(id);
 }
 
 module.exports = {
@@ -180,7 +221,7 @@ module.exports = {
     getDistrictId,
     add,
     setSubmissionToBePartOfReport,
-    updateIsArchived,
+    updateArchivedState,
     updateInfo,
     remove
 };
