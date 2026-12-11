@@ -44,6 +44,8 @@ async function checkDistrictAccess(req, res, next) {
     const accountDistrictId = await AccountService.getDistrictId(accountId);
     const submission = await SubmissionService.findBySubmissionId(submissionId);
 
+    if(!submission) return ResponseUtil.sendApiResponse(res, 400, "Bad Request");
+
     if (submission.districtId !== accountDistrictId)
         return ResponseUtil.sendApiResponse(res, 403, "You do not have access to this district.");
     
@@ -58,6 +60,8 @@ async function checkDistrictOrOwnerAccess(req, res, next) {
     const submission = await SubmissionService.findBySubmissionId(submissionId);
 
     // Give access for Report Submission's owner
+    if(!submission) return ResponseUtil.sendApiResponse(res, 400, "Bad Request");
+
     if (submission.citizenId == accountId)
         return next();
 
