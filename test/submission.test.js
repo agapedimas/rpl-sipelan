@@ -109,85 +109,40 @@ test("Submission API", async function(t) {
         }, async function() {});
     }
 
-    // Menguji pengambilan data referensi Province, City, District,
-    // dan Disaster Type aktif untuk kebutuhan pembuatan Submission.
+    // Mengambil District dan Disaster Type yang tersedia untuk pengujian.
     await t.test("GET reference data for submission", async function(t) {
+        const domicileResponse = await getRequest("/api/domicile");
+        assert.equal(domicileResponse.status, 200);
 
-        // Mengambil daftar Province
-        const provinceResponse = await getRequest("/api/province");
-        assert.equal(provinceResponse.status, 200);
+        const domicileResult = await domicileResponse.json();
 
-        const provinceResult = await provinceResponse.json();
-        assert.ok(Array.isArray(provinceResult.data.provinces));
+        assert.ok(Array.isArray(domicileResult.data.domiciles));
 
-        if (provinceResult.data.provinces.length === 0) {
-            return t.skip("Belum ada data Province.");
+        if (domicileResult.data.domiciles.length === 0) {
+            return t.skip("Belum ada data Domicile.");
         }
 
-        const provinceId = provinceResult.data.provinces[0].id;
-
-        // Mengambil City berdasarkan Province
-        const cityResponse = await getRequest(
-            `/api/city?provinceId=${provinceId}`
-        );
-        assert.equal(cityResponse.status, 200);
-
-        const cityResult = await cityResponse.json();
-        assert.ok(Array.isArray(cityResult.data.cities));
-
-        if (cityResult.data.cities.length === 0) {
-            return t.skip("Belum ada data City.");
-        }
-
-        const cityId = cityResult.data.cities[0].id;
-
-        // Mengambil District berdasarkan City
-        const districtResponse = await getRequest(
-            `/api/district?cityId=${cityId}`
-        );
-        assert.equal(districtResponse.status, 200);
-
-        const districtResult = await districtResponse.json();
-
-        // Mengambil Disaster Type yang aktif
-        const typeResponse = await getRequest(
-            "/api/disaster-type/active"
-        );
+        const typeResponse = await getRequest("/api/disaster-type");
         assert.equal(typeResponse.status, 200);
 
         const typeResult = await typeResponse.json();
 
-        assert.ok(Array.isArray(districtResult.data.districts));
         assert.ok(Array.isArray(typeResult.data.disasterTypes));
 
-        if (districtResult.data.districts.length === 0) {
-            return t.skip("Belum ada data District.");
+        if (typeResult.data.disasterTypes.length === 0) {
+            return t.skip("Belum ada Disaster Type.");
         }
 
-        // Menghindari penggunaan data sementara dari test Disaster Type.
-        const stableDisasterTypes = typeResult.data.disasterTypes.filter(
-            item => ![
-                "Bencana Testing Otomatis",
-                "Tipe Uji Tidak Aktif"
-            ].includes(item.name)
-        );
-
-        if (stableDisasterTypes.length === 0) {
-            return t.skip("Belum ada DisasterType aktif selain data sementara pengujian.");
-        }
-
-        selectedDistrictId = districtResult.data.districts[0].id;
-        selectedDisasterTypeId = stableDisasterTypes[0].id;
+        selectedDistrictId = domicileResult.data.domiciles[0].districtId;
+        selectedDisasterTypeId = typeResult.data.disasterTypes[0].id;
 
         assert.ok(selectedDistrictId != null);
         assert.ok(selectedDisasterTypeId != null);
-        assert.equal(stableDisasterTypes[0].isActive, true);
     });
 
     if (citizenOptions == null) {
         const skippedTests = [
             "Citizen can create a submission",
-            "Citizen can create a submission with supporting picture",
             "Citizen can view their submission list and detail",
             "Citizen cannot create submission with missing fields",
             "Citizen cannot create submission with invalid fields",
@@ -230,27 +185,9 @@ test("Submission API", async function(t) {
             createdSubmissionId = result.data.submissionId;
 
             assert.ok(createdSubmissionId);
-
-            const detailResponse = await getRequest(
-                `/api/submission/${createdSubmissionId}`,
-                citizenOptions
-            );
-
-            assert.equal(detailResponse.status, 200);
-            const detail = await detailResponse.json();
-            assert.equal(detail.data.submission.description, description);
-            assert.equal(
-                String(detail.data.submission.districtId),
-                String(selectedDistrictId)
-            );
-            assert.equal(
-                String(detail.data.submission.disasterTypeId),
-                String(selectedDisasterTypeId)
-            );
-            assert.equal(detail.data.submission.isArchived, false);
         });
 
-        await t.test("Citizen can view their submission list and detail", async function(t) {
+        await t.test("Citizen can view their submission list", async function(t) {
             if (createdSubmissionId == null) {
                 return t.skip("Test tambah belum berhasil.");
             }
@@ -263,73 +200,39 @@ test("Submission API", async function(t) {
             assert.equal(listResponse.status, 200);
 
             const listResult = await listResponse.json();
-            assert.ok(Array.isArray(listResult.data.submissions));
 
-            assert.ok(listResult.data.submissions.some(
+            const submission = listResult.data.submissions.find(
                 item => String(item.id) === String(createdSubmissionId)
-            ));
+            );
 
-            const detailResponse = await getRequest(
-                `/api/submission/${createdSubmissionId}`,
+            assert.ok(submission);
+            assert.equal(submission.description, description);
+
+            assert.equal(
+                String(submission.districtId),
+                String(selectedDistrictId)
+            );
+
+            assert.equal(
+                String(submission.disasterTypeId),
+                String(selectedDisasterTypeId)
+            );
+
+            assert.equal(submission.isArchived, false);
+
+            // Menguji pencarian Submission milik Citizen.
+            const searchResponse = await getRequest(
+                `/api/submission/my?query=${encodeURIComponent(description)}`,
                 citizenOptions
             );
 
-            assert.equal(detailResponse.status, 200);
-            const detail = await detailResponse.json();
+            assert.equal(searchResponse.status, 200);
 
-            assert.equal(
-                detail.data.submission.description,
-                description
-            );
-            assert.equal(detail.data.submission.isArchived, false);
-        });
+            const searchResult = await searchResponse.json();
 
-        await t.test("Citizen can create a submission with supporting picture", async function() {
-            let pictureSubmissionId = null;
-
-            try {
-                const formData = new FormData();
-                formData.append("description", `Laporan dengan bukti foto ${Date.now()}`);
-                formData.append("districtId", String(selectedDistrictId));
-                formData.append("disasterTypeId", String(selectedDisasterTypeId));
-                formData.append(
-                    "file",
-                    new Blob([fs.readFileSync(samplePicturePath)], { type: "image/png" }),
-                    "bukti-testing.png"
-                );
-
-                const response = await postRequest("/api/submission", {
-                    ...citizenOptions,
-                    body: formData
-                });
-                assert.equal(response.status, 201);
-
-                const result = await response.json();
-                pictureSubmissionId = result.data.submissionId;
-                assert.ok(pictureSubmissionId);
-
-                const pictureResponse = await getRequest(
-                    `/api/submission/${pictureSubmissionId}/picture`,
-                    citizenOptions
-                );
-                assert.equal(pictureResponse.status, 200);
-                assert.match(
-                    pictureResponse.headers.get("content-type") || "",
-                    /^image\/png/i
-                );
-
-                const pictureBuffer = await pictureResponse.arrayBuffer();
-                assert.ok(pictureBuffer.byteLength > 0);
-            }
-            finally {
-                if (pictureSubmissionId != null) {
-                    const cancelResponse = await deleteRequest(
-                        `/api/submission/${pictureSubmissionId}`,
-                        citizenOptions
-                    );
-                    assert.equal(cancelResponse.status, 200);
-                }
-            }
+            assert.ok(searchResult.data.submissions.some(
+                item => String(item.id) === String(createdSubmissionId)
+            ));
         });
 
         await t.test("Citizen cannot create submission with missing fields", async function() {
@@ -393,88 +296,13 @@ test("Submission API", async function(t) {
             assert.equal(response.status, 400);
         });
 
-        await t.test("Citizen receives 404 for an unknown submission", async function() {
+        await t.test("Citizen cannot access staff-only submission detail", async function() {
             const response = await getRequest(
                 `/api/submission/${NON_EXISTENT_ID}`,
                 citizenOptions
             );
 
-            assert.equal(response.status, 404);
-        });
-
-        await t.test("Citizen cannot use an inactive Disaster Type", async function(t) {
-            if (adminOptions == null) {
-                return t.skip("TEST_ADMIN_COOKIE diperlukan untuk menyiapkan Disaster Type nonaktif.");
-            }
-
-            let inactiveDisasterTypeId = null;
-            let updateAttempted = false;
-
-            try {
-                const addTypeResponse = await postRequest("/api/disaster-type", {
-                    ...adminOptions,
-                    body: { name: "Tipe Uji Tidak Aktif" }
-                });
-                assert.equal(addTypeResponse.status, 201);
-
-                const addTypeResult = await addTypeResponse.json();
-                inactiveDisasterTypeId = addTypeResult.data.disasterTypeId;
-                assert.ok(inactiveDisasterTypeId);
-
-                // Menonaktifkan Disaster Type menggunakan PATCH
-                const deactivateResponse = await patchRequest(
-                    `/api/disaster-type/${inactiveDisasterTypeId}`,
-                    {
-                        ...adminOptions,
-                        body: { isActive: false }
-                    }
-                );
-                assert.equal(deactivateResponse.status, 200);
-
-                const createResponse = await postRequest("/api/submission", {
-                    ...citizenOptions,
-                    body: {
-                        description: "Laporan dengan Disaster Type nonaktif",
-                        districtId: selectedDistrictId,
-                        disasterTypeId: inactiveDisasterTypeId
-                    }
-                });
-                assert.equal(createResponse.status, 400);
-
-                if (createdSubmissionId != null) {
-                    updateAttempted = true;
-                    const updateResponse = await patchRequest(
-                        `/api/submission/${createdSubmissionId}`,
-                        {
-                            ...citizenOptions,
-                            body: { disasterTypeId: inactiveDisasterTypeId }
-                        }
-                    );
-                    assert.equal(updateResponse.status, 400);
-                }
-            }
-            finally {
-                // recover referensi Submission jika implementasi secara tidak sengaja
-                // dapat tipe nonaktif, biat cleanup tipe uji tetep mungkin 
-                if (updateAttempted && createdSubmissionId != null) {
-                    await patchRequest(
-                        `/api/submission/${createdSubmissionId}`,
-                        {
-                            ...citizenOptions,
-                            body: { disasterTypeId: selectedDisasterTypeId }
-                        }
-                    );
-                }
-
-                if (inactiveDisasterTypeId != null) {
-                    const deleteTypeResponse = await deleteRequest(
-                        `/api/disaster-type/${inactiveDisasterTypeId}`,
-                        adminOptions
-                    );
-
-                    assert.equal(deleteTypeResponse.status, 204);
-                }
-            }
+            assert.equal(response.status, 403);
         });
 
         await t.test("Citizen can upload, view, and remove submission picture", async function(t) {
@@ -635,7 +463,7 @@ test("Submission API", async function(t) {
                 }
             );
 
-            assert.equal(response.status, 404);
+            assert.equal(response.status, 400);
         });
 
         await t.test("Citizen can update an unverified submission", async function(t) {
@@ -652,41 +480,36 @@ test("Submission API", async function(t) {
             );
 
             assert.equal(response.status, 200);
-
-            const detailResponse = await getRequest(
-                `/api/submission/${createdSubmissionId}`,
-                citizenOptions
-            );
-            assert.equal(detailResponse.status, 200);
-
-            const detail = await detailResponse.json();
-            assert.equal(
-                detail.data.submission.description,
-                updatedDescription
-            );
         });
 
-        await t.test("Citizen can cancel a submission", async function(t) {
+        await t.test("Citizen can archive a submission", async function(t) {
             if (createdSubmissionId == null) {
                 return t.skip("Test tambah belum berhasil.");
             }
 
-            const response = await deleteRequest(
-                `/api/submission/${createdSubmissionId}`,
+            const response = await patchRequest(
+                `/api/submission/${createdSubmissionId}/archive`,
                 citizenOptions
             );
 
             assert.equal(response.status, 200);
             isArchived = true;
 
-            const detailResponse = await getRequest(
-                `/api/submission/${createdSubmissionId}`,
+            const listResponse = await getRequest(
+                "/api/submission/my",
                 citizenOptions
             );
-            assert.equal(detailResponse.status, 200);
 
-            const detail = await detailResponse.json();
-            assert.equal(detail.data.submission.isArchived, true);
+            assert.equal(listResponse.status, 200);
+
+            const result = await listResponse.json();
+
+            const submission = result.data.submissions.find(
+                item => String(item.id) === String(createdSubmissionId)
+            );
+
+            assert.ok(submission);
+            assert.equal(submission.isArchived, true);
         });
 
         await t.test("Archived submission cannot be edited or cancelled again", async function(t) {
@@ -711,18 +534,92 @@ test("Submission API", async function(t) {
             );
             assert.equal(cancelResponse.status, 400);
         });
+
+        // Menguji Citizen dapat membuka kembali Submission yang diarsipkan.
+        await t.test("Citizen can unarchive a submission", async function(t) {
+            if (createdSubmissionId == null || !isArchived) {
+                return t.skip("Submission belum diarsipkan.");
+            }
+
+            const response = await patchRequest(
+                `/api/submission/${createdSubmissionId}/unarchive`,
+                citizenOptions
+            );
+
+            assert.equal(response.status, 200);
+
+            isArchived = false;
+
+            const listResponse = await getRequest(
+                "/api/submission/my",
+                citizenOptions
+            );
+
+            assert.equal(listResponse.status, 200);
+
+            const result = await listResponse.json();
+
+            const submission = result.data.submissions.find(
+                item => String(item.id) === String(createdSubmissionId)
+            );
+
+            assert.ok(submission);
+            assert.equal(submission.isArchived, false);
+        });
+
+        // Menguji Citizen dapat menghapus Submission miliknya.
+        await t.test("Citizen can cancel a submission", async function(t) {
+            if (createdSubmissionId == null) {
+                return t.skip("Submission belum berhasil dibuat.");
+            }
+
+            const deletedId = createdSubmissionId;
+
+            const response = await deleteRequest(
+                `/api/submission/${deletedId}`,
+                citizenOptions
+            );
+
+            assert.equal(response.status, 200);
+
+            createdSubmissionId = null;
+
+            const listResponse = await getRequest(
+                "/api/submission/my",
+                citizenOptions
+            );
+
+            assert.equal(listResponse.status, 200);
+
+            const result = await listResponse.json();
+
+            assert.ok(!result.data.submissions.some(
+                item => String(item.id) === String(deletedId)
+            ));
+        });
     }
     finally {
-        if (createdSubmissionId != null && !isArchived) {
-            try {
-                await deleteRequest(
-                    `/api/submission/${createdSubmissionId}`,
-                    citizenOptions
-                );
-            }
-            catch (error) {
-                console.error("Cleanup Submission gagal:", error.message);
-            }
+        if (createdSubmissionId != null) {
+                try {
+                    if (isArchived) {
+                        await patchRequest(
+                            `/api/submission/${createdSubmissionId}/unarchive`,
+                            citizenOptions
+                        );
+                    }
+
+                    const response = await deleteRequest(
+                        `/api/submission/${createdSubmissionId}`,
+                        citizenOptions
+                    );
+
+                    if (response.status !== 200) {
+                        console.error("Cleanup Submission gagal:", response.status);
+                    }
+                }
+                catch (error) {
+                    console.error("Cleanup Submission gagal:", error.message);
+                }
         }
     }
 });

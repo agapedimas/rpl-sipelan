@@ -44,6 +44,7 @@ Routes.postMapping("/api/submission",
 // Update Submission information
 Routes.patchMapping("/api/submission/:submissionId",
     MainMiddleware.accessAsCitizen,
+    SubmissionMiddleware.checkUpdateFields,
     SubmissionMiddleware.checkValidity,
     SubmissionMiddleware.checkExistence,
     SubmissionMiddleware.checkOwnershipAccess,
@@ -97,6 +98,7 @@ Routes.postMapping("/api/submission/:submissionId/picture",
     SubmissionMiddleware.checkExistence,
     SubmissionMiddleware.checkOwnershipAccess,
     SubmissionMiddleware.checkEditAccess,
+    SubmissionMiddleware.checkValidity,
     SubmissionController.setPicture
 );
 
