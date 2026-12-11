@@ -52,13 +52,12 @@
                 return;
 
             if (files[0].size > 3000000)
-                return Components.Notification.Send({ 
-                    Id: "avatar_failed", 
-                    Title: "<%= language('profile.profile_picture.change.errors.title') %>", 
-                    Message: "<%= language('profile.profile_picture.change.errors.TOO_BIG') %>", 
-                    Icon: "\ufe64", 
-                    Buttons: [{Text: "<%= language('general.ok') %>"}] 
-                });
+                return showNotification(
+                    "avatar_failed",
+                    "<%= language('profile.profile_picture.change.errors.title') %>",
+                    "<%= language('profile.profile_picture.change.errors.TOO_BIG') %>",
+                    "\ufe64"
+                );
                 
             editProfilePictureFormData.set("file", files[0]);
             editProfilePictureImage.src = URL.createObjectURL(files[0]);
@@ -103,13 +102,12 @@
             return true;
         }
         catch (result) {
-            Components.Notification.Send({ 
-                Id: "avatar_failed", 
-                Title: "<%= language('profile.profile_picture.change.errors.title') %>", 
-                Message: result.responseJSON?.message || "<%= language('profile.profile_picture.change.errors.UNKNOWN') %>".format(result.status), 
-                Icon: "\ufe64", 
-                Buttons: [{Text: "<%= language('general.ok') %>"}] 
-            }); 
+            showNotification(
+                "avatar_failed",
+                "<%= language('profile.profile_picture.change.errors.title') %>",
+                result.responseJSON?.message || "<%= language('profile.profile_picture.change.errors.UNKNOWN') %>".format(result.status),
+                "\ufe64"
+            );
 
             return false;
         }
@@ -143,13 +141,12 @@
             }
         }
         catch (error) {
-            Components.Notification.Send({ 
-                Id: "update_account_failed", 
-                Title: "<%= language('profile.errors.title') %>", 
-                Message: error.message || "<%= language('profile.errors.UNKNOWN') %>".format(error.cause.details), 
-                Icon: "\ufe64", 
-                Buttons: [{Text: "<%= language('general.ok') %>"}] 
-            }); 
+            showNotification(
+                "update_profile_failed",
+                "<%= language('profile.errors.title') %>",
+                error.message || "<%= language('profile.errors.UNKNOWN') %>".format(error.cause.details),
+                "\ufe64"
+            );
 
             return false;
         }

@@ -8,7 +8,12 @@
     },
     "picture": {
         "title": "Foto",
-        "add": "Tambahkan foto"
+        "add": "Tambahkan foto",
+        "errors": {
+            "title": "Foto rekam jejak gagal diunggah",
+            "TOO_BIG": "Ukuran foto rekam jejak tidak boleh lebih dari 3 MB.",
+            "NOT_SUPPORTED": "Jenis file foto rekam jejak tidak didukung."
+        }
     },
     "reporter": {
         "title": "Pelapor"
@@ -25,6 +30,16 @@
         "confirmation": {
             "title": "Apakah Anda yakin ingin menghapus rekam jejak ini?",
             "description": "Rekam jejak yang dihapus tidak dapat dipulihkan kembali."
+        }
+    },
+    "errors": {
+        "add": {
+            "title": "Rekam jejak gagal ditambahkan",
+            "description": "Terjadi kesalahan saat menambahkan rekam jejak. Silakan coba lagi nanti. ({0})"
+        },
+        "delete": {
+            "title": "Rekam jejak gagal dihapus",
+            "description": "Terjadi kesalahan saat menghapus rekam jejak. Silakan coba lagi nanti. ({0})"
         }
     }
 }

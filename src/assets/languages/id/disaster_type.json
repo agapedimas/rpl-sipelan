@@ -37,5 +37,19 @@
             "title": "Apakah Anda yakin ingin mengaktifkan {0}?",
             "description": "Kategori {0} dapat digunakan kembali seperti pada umumnya."
         }
+    },
+    "errors": {
+        "add": {
+            "title": "Jenis bencana gagal ditambahkan",
+            "description": "Terjadi kesalahan saat menambahkan jenis bencana. Silakan coba lagi nanti. ({0})"
+        },
+        "update": {
+            "title": "Jenis bencana gagal diperbarui",
+            "description": "Terjadi kesalahan saat memperbarui jenis bencana. Silakan coba lagi nanti. ({0})"
+        },
+        "delete": {
+            "title": "Jenis bencana gagal dihapus",
+            "description": "Terjadi kesalahan saat menghapus jenis bencana. Silakan coba lagi nanti. ({0})"
+        }
     }
 }

@@ -47,14 +47,14 @@
     }
 
     deleteDisasterTypeButton.onclick = async function() {
-        Components.ActionSheet.Open({
-            Title: "<%= language('disaster_type.delete_dialog.confirmation.title') %>".format(activeDisasterType.name),
-            Description: "<%= language('disaster_type.delete_dialog.confirmation.description') %>".format(activeDisasterType.name),
-            Actions: [
-                { 
-                    Title: "<%= language('general.delete') %>", 
-                    Type: "Options.Critical", 
-                    Action: async function() {
+        showAlert(
+            "<%= language('disaster_type.delete_dialog.confirmation.title') %>".format(activeDisasterType.name),
+            "<%= language('disaster_type.delete_dialog.confirmation.description') %>".format(activeDisasterType.name),
+            [
+                new AlertOption(
+                    "<%= language('general.delete') %>",
+                    "Options.Critical",
+                    async function() {
                         const isSuccess = await deleteDisasterType();
                         if (isSuccess) {
                             activeDisasterType.isActive = false;
@@ -62,13 +62,13 @@
                             disasterTypeList.refreshList();
                         }
                     }
-                },
-                { 
-                    Title: "<%= language('general.cancel') %>", 
-                    Type: "Footer"
-                }
+                ),
+                new AlertOption(
+                    "<%= language('general.cancel') %>",
+                    "Footer"
+                )
             ]
-        });
+        );
     }
 
     if (window["editDisasterTypeButton"])
@@ -103,13 +103,12 @@
             }
         }
         catch (error) {
-            Components.Notification.Send({ 
-                Id: "delete_log_category_failed", 
-                Title: "<%= language('profile.errors.title') %>", 
-                Message: error.message || "<%= language('profile.errors.UNKNOWN') %>".format(error.cause.details), 
-                Icon: "\ufe64", 
-                Buttons: [{Text: "<%= language('general.ok') %>"}] 
-            }); 
+            showNotification(
+                "delete_disaster_type_failed",
+                "<%= language('disaster_type.errors.delete.title') %>",
+                error.message || "<%= language('disaster_type.errors.delete.description') %>".format(error.cause.details),
+                "\ufe64"
+            );
 
             return false;
         }

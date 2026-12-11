@@ -73,14 +73,14 @@
     }
 
     deleteDistrictButton.onclick = async function() {
-        Components.ActionSheet.Open({
-            Title: "<%= language('disaster_type.delete_dialog.confirmation.title') %>".format(activeDistrict.name),
-            Description: "<%= language('disaster_type.delete_dialog.confirmation.description') %>".format(activeDistrict.name),
-            Actions: [
-                { 
-                    Title: "<%= language('general.delete') %>", 
-                    Type: "Options.Critical", 
-                    Action: async function() {
+        showAlert(
+            "<%= language('disaster_type.delete_dialog.confirmation.title') %>".format(activeDistrict.name),
+            "<%= language('disaster_type.delete_dialog.confirmation.description') %>".format(activeDistrict.name),
+            [
+                new AlertOption(
+                    "<%= language('general.delete') %>",
+                    "Options.Critical",
+                    async function() {
                         const isSuccess = await deleteDistrict();
                         if (isSuccess) {
                             activeDistrict.isActive = false;
@@ -89,13 +89,13 @@
                                 districtList.refreshList();
                         }
                     }
-                },
-                { 
-                    Title: "<%= language('general.cancel') %>", 
-                    Type: "Footer"
-                }
+                ),
+                new AlertOption(
+                    "<%= language('general.cancel') %>",
+                    "Footer"
+                )
             ]
-        });
+        );
     }
 
     if (window["editDistrictButton"])
@@ -130,13 +130,12 @@
             }
         }
         catch (error) {
-            Components.Notification.Send({ 
-                Id: "delete_log_category_failed", 
-                Title: "<%= language('profile.errors.title') %>", 
-                Message: error.message || "<%= language('profile.errors.UNKNOWN') %>".format(error.cause.details), 
-                Icon: "\ufe64", 
-                Buttons: [{Text: "<%= language('general.ok') %>"}] 
-            }); 
+            showNotification(
+                "delete_district_failed",
+                "<%= language('domicile.district.errors.delete.title') %>",
+                error.message || "<%= language('domicile.district.errors.delete.description') %>".format(error.cause.details),
+                "\ufe64"
+            );
 
             return false;
         }

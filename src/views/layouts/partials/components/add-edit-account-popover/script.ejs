@@ -85,13 +85,12 @@
             }
         }
         catch (error) {
-            Components.Notification.Send({ 
-                Id: "add_account_failed", 
-                Title: "<%= language('profile.errors.title') %>", 
-                Message: error.message || "<%= language('profile.errors.UNKNOWN') %>".format(error.cause.details), 
-                Icon: "\ufe64", 
-                Buttons: [{Text: "<%= language('general.ok') %>"}] 
-            }); 
+            showNotification(
+                "add_account_failed",
+                "<%= language('account.errors.add.title') %>",
+                error.message || "<%= language('account.errors.add.description') %>".format(error.cause.details),
+                "\ufe64"
+            );
 
             return false;
         }
@@ -127,13 +126,12 @@
             }
         }
         catch (error) {
-            Components.Notification.Send({ 
-                Id: "update_account_failed", 
-                Title: "<%= language('profile.errors.title') %>", 
-                Message: error.message || "<%= language('profile.errors.UNKNOWN') %>".format(error.cause.details), 
-                Icon: "\ufe64", 
-                Buttons: [{Text: "<%= language('general.ok') %>"}] 
-            }); 
+            showNotification(
+                "update_account_failed",
+                "<%= language('account.errors.update.title') %>",
+                error.message || "<%= language('account.errors.update.description') %>".format(error.cause.details),
+                "\ufe64"
+            );
 
             return false;
         }

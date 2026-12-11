@@ -48,13 +48,12 @@
                 return;
 
             if (files[0].size > 3000000)
-                return Components.Notification.Send({ 
-                    Id: "avatar_failed", 
-                    Title: "<%= language('profile.profile_picture.change.errors.title') %>", 
-                    Message: "<%= language('profile.profile_picture.change.errors.TOO_BIG') %>", 
-                    Icon: "\ufe64", 
-                    Buttons: [{Text: "<%= language('general.ok') %>"}] 
-                });
+                return showNotification(
+                    "add_log_picture_failed",
+                    "<%= language('log.picture.errors.title') %>",
+                    "<%= language('log.picture.errors.TOO_BIG') %>",
+                    "\ufe64"
+                );
                 
             addLogFormData.set("file", files[0]);
             addLogPictureImage.src = URL.createObjectURL(files[0]);
@@ -96,13 +95,12 @@
             }
         }
         catch (error) {
-            Components.Notification.Send({ 
-                Id: "add_log-category_failed", 
-                Title: "<%= language('profile.errors.title') %>", 
-                Message: error.message || "<%= language('profile.errors.UNKNOWN') %>".format(error.cause.details), 
-                Icon: "\ufe64", 
-                Buttons: [{Text: "<%= language('general.ok') %>"}] 
-            }); 
+            showNotification(
+                "add_log_failed",
+                "<%= language('log.errors.add.title') %>",
+                error.message || "<%= language('log.errors.add.description') %>".format(error.cause.details),
+                "\ufe64"
+            );
 
             return false;
         }

@@ -14,5 +14,11 @@
     },
     "verifier": {
         "title": "Verifikator"
+    },
+    "errors": {
+        "verify": {
+            "title": "Submisi laporan gagal diverifikasi",
+            "description": "Terjadi kesalahan saat memverifikasi submisi laporan. Silakan coba lagi nanti. ({0})"
+        }
     }
 }

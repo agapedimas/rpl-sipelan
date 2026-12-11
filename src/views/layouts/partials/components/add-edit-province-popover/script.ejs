@@ -56,13 +56,12 @@
             }
         }
         catch (error) {
-            Components.Notification.Send({ 
-                Id: "add_province_failed", 
-                Title: "<%= language('profile.errors.title') %>", 
-                Message: error.message || "<%= language('profile.errors.UNKNOWN') %>".format(error.cause.details), 
-                Icon: "\ufe64", 
-                Buttons: [{Text: "<%= language('general.ok') %>"}] 
-            }); 
+            showNotification(
+                "add_province_failed",
+                "<%= language('domicile.province.errors.add.title') %>",
+                error.message || "<%= language('domicile.province.errors.add.description') %>".format(error.cause.details),
+                "\ufe64"
+            );
 
             return false;
         }
@@ -97,13 +96,12 @@
             }
         }
         catch (error) {
-            Components.Notification.Send({ 
-                Id: "update_province_failed", 
-                Title: "<%= language('profile.errors.title') %>", 
-                Message: error.message || "<%= language('profile.errors.UNKNOWN') %>".format(error.cause.details), 
-                Icon: "\ufe64", 
-                Buttons: [{Text: "<%= language('general.ok') %>"}] 
-            }); 
+            showNotification(
+                "update_province_failed",
+                "<%= language('domicile.province.errors.update.title') %>",
+                error.message || "<%= language('domicile.province.errors.update.description') %>".format(error.cause.details),
+                "\ufe64"
+            );
 
             return false;
         }

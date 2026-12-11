@@ -64,13 +64,12 @@
             }
         }
         catch (error) {
-            Components.Notification.Send({ 
-                Id: "add_log-category_failed", 
-                Title: "<%= language('profile.errors.title') %>", 
-                Message: error.message || "<%= language('profile.errors.UNKNOWN') %>".format(error.cause.details), 
-                Icon: "\ufe64", 
-                Buttons: [{Text: "<%= language('general.ok') %>"}] 
-            }); 
+            showNotification(
+                "add_log_category_failed",
+                "<%= language('log_category.errors.add.title') %>",
+                error.message || "<%= language('log_category.errors.add.description') %>".format(error.cause.details),
+                "\ufe64"
+            );
 
             return false;
         }
@@ -105,13 +104,12 @@
             }
         }
         catch (error) {
-            Components.Notification.Send({ 
-                Id: "update_log-category_failed", 
-                Title: "<%= language('profile.errors.title') %>", 
-                Message: error.message || "<%= language('profile.errors.UNKNOWN') %>".format(error.cause.details), 
-                Icon: "\ufe64", 
-                Buttons: [{Text: "<%= language('general.ok') %>"}] 
-            }); 
+            showNotification(
+                "update_log_category_failed",
+                "<%= language('log_category.errors.update.title') %>",
+                error.message || "<%= language('log_category.errors.update.description') %>".format(error.cause.details),
+                "\ufe64"
+            );
 
             return false;
         }

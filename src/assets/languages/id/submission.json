@@ -18,7 +18,13 @@
     "picture": {
         "title": "Foto",
         "add": "Tambah foto",
-        "edit": "Ganti foto"
+        "edit": "Ganti foto",
+        "errors": {
+            "title": "Foto submisi laporan gagal diunggah",
+            "TOO_BIG": "Ukuran foto submisi laporan tidak boleh lebih dari 3 MB.",
+            "NOT_SUPPORTED": "Jenis file foto submisi laporan tidak didukung.",
+            "UNKNOWN": "Terjadi kesalahan saat mengunggah foto submisi laporan. Silakan coba lagi nanti. ({0})"
+        }
     },
     "reporter": {
         "title": "Pelapor"
@@ -97,5 +103,35 @@
     "verify": {
         "accept": "Setujui",
         "reject": "Tolak"
+    },
+    "errors": {
+        "add": {
+            "title": "Submisi laporan gagal ditambahkan",
+            "description": "Terjadi kesalahan saat menambahkan submisi laporan. Silakan coba lagi nanti. ({0})"
+        },
+        "update": {
+            "title": "Submisi laporan gagal diperbarui",
+            "description": "Terjadi kesalahan saat memperbarui submisi laporan. Silakan coba lagi nanti. ({0})"
+        },
+        "cancel": {
+            "title": "Submisi laporan gagal dibatalkan",
+            "description": "Terjadi kesalahan saat membatalkan submisi laporan. Silakan coba lagi nanti. ({0})"
+        },
+        "archive": {
+            "title": "Submisi laporan gagal diarsipkan",
+            "description": "Terjadi kesalahan saat mengarsipkan submisi laporan. Silakan coba lagi nanti. ({0})"
+        },
+        "unarchive": {
+            "title": "Submisi laporan gagal dikeluarkan dari arsip",
+            "description": "Terjadi kesalahan saat mengeluarkan submisi laporan dari arsip. Silakan coba lagi nanti. ({0})"
+        },
+        "add_to_report": {
+            "title": "Submisi laporan gagal ditambahkan ke laporan resmi",
+            "description": "Terjadi kesalahan saat menambahkan submisi ke laporan resmi. Silakan coba lagi nanti. ({0})"
+        },
+        "remove_from_report": {
+            "title": "Submisi laporan gagal dihapus dari laporan resmi",
+            "description": "Terjadi kesalahan saat menghapus submisi dari laporan resmi. Silakan coba lagi nanti. ({0})"
+        }
     }
 }
