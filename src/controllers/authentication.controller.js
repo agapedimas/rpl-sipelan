@@ -12,7 +12,7 @@ async function requestOtp(req, res, next) {
     if (isSuccess)
         return ResponseUtil.sendApiResponse(res, 200, null, { redirectUrl: "/signin/verify" });
     else
-        return ResponseUtil.sendApiResponse(res, 500, "Something went wrong.");
+        return ResponseUtil.sendApiResponse(res, 500, ResponseUtil.getLocalizedMessage(req, "general.errors.internal_error"));
 }
 
 /** @type {import("express").RequestHandler} */
@@ -25,7 +25,7 @@ async function verifyOtp(req, res, next) {
         return next();
     }
     else {
-        return ResponseUtil.sendApiResponse(res, 401, "Invalid OTP code.");
+        return ResponseUtil.sendApiResponse(res, 401, ResponseUtil.getLocalizedMessage(req, "authentication.errors.invalid_otp"));
     }
 }
 
@@ -47,7 +47,7 @@ async function signIn(req, res, next) {
         return ResponseUtil.sendApiResponse(res, 200, null);
     }
     else {
-        return ResponseUtil.sendApiResponse(res, 500, "Something went wrong.");
+        return ResponseUtil.sendApiResponse(res, 500, ResponseUtil.getLocalizedMessage(req, "general.errors.internal_error"));
     }
 }
 

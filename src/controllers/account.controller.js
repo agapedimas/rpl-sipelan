@@ -16,7 +16,7 @@ async function add(req, res) {
     if (accountId != null)
         return ResponseUtil.sendApiResponse(res, 201, null, { accountId: accountId });
     else
-        return ResponseUtil.sendApiResponse(res, 500, "Something went wrong.");
+        return ResponseUtil.sendApiResponse(res, 500, ResponseUtil.getLocalizedMessage(req, "general.errors.internal_error"));
 }
 
 /** @type {import("express").RequestHandler} */
@@ -34,7 +34,7 @@ async function updateInfo(req, res) {
     if (isSuccess)
         return ResponseUtil.sendApiResponse(res, 200);
     else
-        return ResponseUtil.sendApiResponse(res, 500, "Something went wrong.");
+        return ResponseUtil.sendApiResponse(res, 500, ResponseUtil.getLocalizedMessage(req, "general.errors.internal_error"));
 }
 
 /** @type {import("express").RequestHandler} */
@@ -46,7 +46,7 @@ async function activate(req, res) {
     if (isSuccess)
         return ResponseUtil.sendApiResponse(res, 200);
     else
-        return ResponseUtil.sendApiResponse(res, 500, "Something went wrong.");
+        return ResponseUtil.sendApiResponse(res, 500, ResponseUtil.getLocalizedMessage(req, "general.errors.internal_error"));
 }
 
 /** @type {import("express").RequestHandler} */
@@ -61,7 +61,7 @@ async function deactivate(req, res) {
     if (isSuccess)
         return ResponseUtil.sendApiResponse(res, 200);
     else
-        return ResponseUtil.sendApiResponse(res, 500, "Something went wrong.");
+        return ResponseUtil.sendApiResponse(res, 500, ResponseUtil.getLocalizedMessage(req, "general.errors.internal_error"));
 }
 
 /** @type {import("express").RequestHandler} */
@@ -73,7 +73,7 @@ async function remove(req, res) {
     if (isSuccess)
         return ResponseUtil.sendApiResponse(res, 200);
     else
-        return ResponseUtil.sendApiResponse(res, 500, "Something went wrong.");
+        return ResponseUtil.sendApiResponse(res, 500, ResponseUtil.getLocalizedMessage(req, "general.errors.internal_error"));
 }
 
 /** @type {import("express").RequestHandler} */
@@ -102,16 +102,16 @@ async function setPicture(req, res) {
         // Make sure the file size is not beyond limit,
         // which is 3 MB at maximum
         if (pictureBuffer.length > 3_000_000)
-            return ResponseUtil.sendApiResponse(res, 400, "File size should not exceed 3 MB.");
+            return ResponseUtil.sendApiResponse(res, 400, ResponseUtil.getLocalizedMessage(req, "general.errors.file_too_large"));
         
         const isSuccess = await AccountService.setPicture(accountId, pictureBuffer);
         if (isSuccess)
             return ResponseUtil.sendApiResponse(res, 201);
         else
-            return ResponseUtil.sendApiResponse(res, 500, "Something went wrong.");
+            return ResponseUtil.sendApiResponse(res, 500, ResponseUtil.getLocalizedMessage(req, "general.errors.internal_error"));
     }
     else {
-        return ResponseUtil.sendApiResponse(res, 400, "No files are providen.");
+        return ResponseUtil.sendApiResponse(res, 400, ResponseUtil.getLocalizedMessage(req, "general.errors.no_files"));
     }
 }
 

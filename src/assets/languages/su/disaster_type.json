@@ -1,0 +1,62 @@
+{
+    "title": "Jinis Musibah",
+    "name": {
+        "title": "Nami",
+        "errors": {
+            "INVALID": "Nami mung tiasa dieusi ku hurup.",
+            "TOO_SHORT": "Nami kedah sahenteuna 3 karakter.",
+            "TOO_LONG": "Nami maksimal 255 karakter."
+        }
+    },
+    "active_official_reports_count": {
+        "title": "Jumlah Laporan Resmi"
+    },
+    "active_report_submissions_count": {
+        "title": "Jumlah Pangiriman Laporan"
+    },
+    "add_dialog": {
+        "title": "Jinis Musibah Anyar"
+    },
+    "edit_dialog": {
+        "title": "Édit Jinis Musibah"
+    },
+    "not_selected": "Teu acan aya jinis musibah anu dipilih",
+    "delete_dialog": {
+        "title": "Hapus Jinis Musibah",
+        "confirmation": {
+            "title": "Naha anjeun yakin badé ngahapus {0}?",
+            "description": "Kategori {0} teu acan kantos dianggo, janten moal mangaruhan kana pangiriman laporan sareng laporan resmi mana waé."
+        }
+    },
+    "deactivate_dialog": {
+        "title": "Nonaktipkeun Jinis Musibah",
+        "confirmation": {
+            "title": "Naha anjeun yakin badé nganonaktipkeun {0}?",
+            "description": "Sanggeusna, musibah {0} moal tiasa dianggo. Ieu moal mangaruhan laporan resmi anu kantos nganggo jinis musibah ieu. Admin tiasa ngaktipkeun deui iraha waé."
+        }
+    },
+    "activate_dialog": {
+        "title": "Aktipkeun Jinis Musibah",
+        "confirmation": {
+            "title": "Naha anjeun yakin badé ngaktipkeun {0}?",
+            "description": "Kategori {0} tiasa dianggo deui sapertos biasa."
+        }
+    },
+    "errors": {
+        "add": {
+            "title": "Gagal Nambihan Jinis Musibah",
+            "description": "Aya kasalahan nalika nambihan jinis musibah. Mangga cobian deui engké. ({0})"
+        },
+        "update": {
+            "title": "Gagal Ngamutahirkeun Jinis Musibah",
+            "description": "Aya kasalahan nalika ngamutahirkeun jinis musibah. Mangga cobian deui engké. ({0})"
+        },
+        "delete": {
+            "title": "Gagal Ngahapus Jinis Musibah",
+            "description": "Aya kasalahan nalika ngahapus jinis musibah. Mangga cobian deui engké. ({0})"
+        },
+        "name_required": "Nami jinis musibah wajib dieusi.",
+        "name_too_long": "Nami jinis musibah panjang teuing.",
+        "not_found": "Jinis musibah kalayan ID '{0}' teu kapendak."
+    }
+}

@@ -15,7 +15,7 @@ async function checkRequiredFields(req, res, next) {
     let { name } = req.body;
 
     if (ValidatorUtil.areFieldsEmpty([name]) === true) {
-        return ResponseUtil.sendApiResponse(res, 422, "Name is required.");
+        return ResponseUtil.sendApiResponse(res, 422, ResponseUtil.getLocalizedMessage(req, "domicile.province.errors.name_required"));
     }
 
     return next();
@@ -32,7 +32,7 @@ async function checkValidity(req, res, next) {
         const nameValidationResult = ValidatorUtil.checkEntityNameValidity(name);
         if (nameValidationResult !== "OK")
             return ResponseUtil.sendApiResponse(res, 400,
-                LanguageUtil.getString(req.session.languageId, "province.name.errors." + nameValidationResult));
+                LanguageUtil.getString(req.session.languageId, "domicile.name.errors." + nameValidationResult));
     }
 
     return next();
@@ -45,7 +45,7 @@ async function checkDuplicates(req, res, next) {
     if (name != null) {
         const province = await ProvinceService.findByProvinceName(name);
         if (province != null) {
-            return ResponseUtil.sendApiResponse(res, 409, "Province '" + name + "' is already exist.");
+            return ResponseUtil.sendApiResponse(res, 409, ResponseUtil.getLocalizedMessage(req, "domicile.province.errors.already_exists", name));
         }
     }
 
@@ -76,7 +76,7 @@ async function checkExistence(req, res, next) {
     
     if (provinceId != null) {
         if (await ProvinceService.doesProvinceExist(provinceId) === false) {
-            return ResponseUtil.sendApiResponse(res, 400, "Province is not found.");
+            return ResponseUtil.sendApiResponse(res, 400, ResponseUtil.getLocalizedMessage(req, "domicile.province.errors.not_found_simple"));
        }
     }
 

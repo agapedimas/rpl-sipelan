@@ -16,7 +16,7 @@ async function checkRequiredFields(req, res, next) {
 
     // Make sure required fields are providen
     if (ValidatorUtil.areFieldsEmpty([name, provinceId]) === true) {
-        return ResponseUtil.sendApiResponse(res, 422, "Name and Province ID are required.");
+        return ResponseUtil.sendApiResponse(res, 422, ResponseUtil.getLocalizedMessage(req, "domicile.city.errors.required_fields"));
     }
 
     return next();
@@ -33,7 +33,7 @@ async function checkValidity(req, res, next) {
         const nameValidationResult = ValidatorUtil.checkEntityNameValidity(name);
         if (nameValidationResult !== "OK")
             return ResponseUtil.sendApiResponse(res, 400,
-                LanguageUtil.getString(req.session.languageId, "city.name.errors." + nameValidationResult));
+                LanguageUtil.getString(req.session.languageId, "domicile.name.errors." + nameValidationResult));
     }
 
     return next();
@@ -47,7 +47,7 @@ async function checkDuplicates(req, res, next) {
         const city = await CityService.findByCityNameAndProvinceId(name, provinceId);
         if (city != null) {
             const province = await ProvinceService.findByProvinceId(provinceId);
-            return ResponseUtil.sendApiResponse(res, 409, "City '" + name + "' on province '" + province.name + "' is already exist.");
+            return ResponseUtil.sendApiResponse(res, 409, ResponseUtil.getLocalizedMessage(req, "domicile.city.errors.already_exists", name, province.name));
         }
     }
 
@@ -78,13 +78,13 @@ async function checkExistence(req, res, next) {
     
     if (provinceId != null) {
         if (await ProvinceService.doesProvinceExist(provinceId) === false) {
-            return ResponseUtil.sendApiResponse(res, 400, "Province with id '" + provinceId + "' is not found.");
+            return ResponseUtil.sendApiResponse(res, 400, ResponseUtil.getLocalizedMessage(req, "domicile.province.errors.not_found", provinceId));
         }
     }
     
     if (cityId != null) {
         if (await CityService.doesCityExist(cityId) === false) {
-            return ResponseUtil.sendApiResponse(res, 400, "City is not found.");
+            return ResponseUtil.sendApiResponse(res, 400, ResponseUtil.getLocalizedMessage(req, "domicile.city.errors.not_found_simple"));
         }
     }
 

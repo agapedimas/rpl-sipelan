@@ -4,18 +4,26 @@
             Title: "<%= language('authentication.signout.confirmation.title') %>",
             Description: "<%= language('authentication.signout.confirmation.description') %>",
             Actions: [
-                { 
-                    Title: "<%= language('authentication.signout.title') %>", Type: "Options.Critical", 
+                {
+                    Title: "<%= language('authentication.signout.title') %>", Type: "Options.Critical",
                     Action: function() {
                         return new Promise(function() {
                             location.href = "/signout";
                         });
                     }
                 },
-                { 
+                {
                     Title: "<%= language('general.cancel') %>", Type: "Footer"
                 }
             ]
-        });     
+        });
+    }
+
+    languageSelect.value = document.documentElement.lang;
+    languageSelect.onchange = async function() {
+        const formData = new FormData();
+        const response = await fetch("/language/" + this.value, { method: "POST" });
+        if (response.ok)
+            location.reload();
     }
 </script>

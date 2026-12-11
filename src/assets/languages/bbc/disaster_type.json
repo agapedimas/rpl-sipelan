@@ -1,0 +1,62 @@
+{
+    "title": "Ragam Musibah",
+    "name": {
+        "title": "Goar",
+        "errors": {
+            "INVALID": "Goar holan boi marisi huruf.",
+            "TOO_SHORT": "Goar ingkon minimal 3 karakter.",
+            "TOO_LONG": "Goar maksimal 255 karakter."
+        }
+    },
+    "active_official_reports_count": {
+        "title": "Jumlah Laporan Resmi"
+    },
+    "active_report_submissions_count": {
+        "title": "Jumlah Pangiriman Laporan"
+    },
+    "add_dialog": {
+        "title": "Ragam Musibah na Imbaru"
+    },
+    "edit_dialog": {
+        "title": "Ubah Ragam Musibah"
+    },
+    "not_selected": "Dang adong ragam musibah naung dipillit",
+    "delete_dialog": {
+        "title": "Paehon Ragam Musibah",
+        "confirmation": {
+            "title": "Naung porsea do ho naeng paehon {0}?",
+            "description": "Kategori {0} dang hea dope dipangke, alai ndang adong panghorhonna tu pangiriman laporan manang laporan resmi na asing."
+        }
+    },
+    "deactivate_dialog": {
+        "title": "Nonaktifhon Ragam Musibah",
+        "confirmation": {
+            "title": "Naung porsea do ho naeng manonaktifhon {0}?",
+            "description": "Dung i, musibah {0} ndang boi dipangke be. On ndang manghorhon tu laporan resmi naung hea manganggo ragam musibah on. Admin boi mangaktifhon muse di tikki sadia pe."
+        }
+    },
+    "activate_dialog": {
+        "title": "Aktifhon Ragam Musibah",
+        "confirmation": {
+            "title": "Naung porsea do ho naeng mangaktifhon {0}?",
+            "description": "Kategori {0} boi dipangke muse songon na somal."
+        }
+    },
+    "errors": {
+        "add": {
+            "title": "Ndang Gabe Manambai Ragam Musibah",
+            "description": "Adong hasalahan uju manambai ragam musibah. Silakan coba muse di tikki na asing. ({0})"
+        },
+        "update": {
+            "title": "Ndang Gabe Paimbaru Ragam Musibah",
+            "description": "Adong hasalahan uju paimbaru ragam musibah. Silakan coba muse di tikki na asing. ({0})"
+        },
+        "delete": {
+            "title": "Ndang Gabe Paehon Ragam Musibah",
+            "description": "Adong hasalahan uju paehon ragam musibah. Silakan coba muse di tikki na asing. ({0})"
+        },
+        "name_required": "Goar ragam musibah ingkon diisi.",
+        "name_too_long": "Goar ragam musibah leleng situtu.",
+        "not_found": "Ragam musibah na mar-ID '{0}' ndang jumpang."
+    }
+}

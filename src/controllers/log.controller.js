@@ -16,7 +16,7 @@ async function findAllByReportId(req, res) {
         const logSummaries = await LogService.getLogSummaryByReportId(req.params.reportId);
         return ResponseUtil.sendApiResponse(res, 200, null, { logs, logSummaries });
     } catch (error) {
-        return ResponseUtil.sendApiResponse(res, 500, error.message);
+        return ResponseUtil.sendApiResponse(res, 500, ResponseUtil.getLocalizedMessage(req, "general.errors.internal_error"));
     }
 }
 
@@ -26,7 +26,7 @@ async function findAllByLogCategoryId(req, res) {
         const logs = await LogService.findAllByLogCategoryId(req.params.logCategoryId);
         return ResponseUtil.sendApiResponse(res, 200, null, { logs });
     } catch (error) {
-        return ResponseUtil.sendApiResponse(res, 500, error.message);
+        return ResponseUtil.sendApiResponse(res, 500, ResponseUtil.getLocalizedMessage(req, "general.errors.internal_error"));
     }
 }
 
@@ -36,7 +36,7 @@ async function findAllByReporterId(req, res) {
         const logs = await LogService.findAllByReporterId(req.params.reporterId);
         return ResponseUtil.sendApiResponse(res, 200, null, { logs });
     } catch (error) {
-        return ResponseUtil.sendApiResponse(res, 500, error.message);
+        return ResponseUtil.sendApiResponse(res, 500, ResponseUtil.getLocalizedMessage(req, "general.errors.internal_error"));
     }
 }
 
@@ -51,7 +51,7 @@ async function add(req, res) {
     if (logId)
         return ResponseUtil.sendApiResponse(res, 201, null, { logId });
     else
-        return ResponseUtil.sendApiResponse(res, 500, "Failed to create log.");
+        return ResponseUtil.sendApiResponse(res, 500, ResponseUtil.getLocalizedMessage(req, "log.errors.create_failed"));
 }
 
 /** @type {import("express").RequestHandler} */
@@ -64,9 +64,9 @@ async function getPicture(req, res) {
             return ResponseUtil.sendBufferResponse(res, pictureBuffer);
         }
 
-        return ResponseUtil.sendApiResponse(res, 404, "Picture not found.");
+        return ResponseUtil.sendApiResponse(res, 404, ResponseUtil.getLocalizedMessage(req, "log.errors.picture_not_found"));
     } catch (error) {
-        return ResponseUtil.sendApiResponse(res, 500, error.message);
+        return ResponseUtil.sendApiResponse(res, 500, ResponseUtil.getLocalizedMessage(req, "general.errors.internal_error"));
     }
 }
 
@@ -76,7 +76,7 @@ async function remove(req, res) {
     if (isSuccess)
         return ResponseUtil.sendApiResponse(res, 200);
     else
-        return ResponseUtil.sendApiResponse(res, 500, "Something went wrong");
+        return ResponseUtil.sendApiResponse(res, 500, ResponseUtil.getLocalizedMessage(req, "general.errors.internal_error"));
 }
 
 module.exports = {

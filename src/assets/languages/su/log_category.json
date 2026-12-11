@@ -1,0 +1,70 @@
+{
+    "title": "Kategori Catetan",
+    "name": {
+        "title": "Nami"
+    },
+    "isSummarized": {
+        "title": "Témbongkeun dina Ringkesan"
+    },
+    "type": {
+        "title": "Jinis Data",
+        "number": "Angka",
+        "string": "Kalimat",
+        "boolean": "Enya/Henteu"
+    },
+    "unit": {
+        "title": "Hijian",
+        "tips": "Pasihan tanda _ supados engké tiasa dieusi ku hiji nilai."
+    },
+    "add_dialog": {
+        "title": "Kategori Catetan Anyar"
+    },
+    "edit_dialog": {
+        "title": "Édit Kategori Catetan"
+    },
+    "not_selected": "Teu acan aya kategori catetan anu dipilih",
+    "delete_dialog": {
+        "title": "Hapus Kategori Catetan",
+        "confirmation": {
+            "title": "Naha anjeun yakin badé ngahapus {0}?",
+            "description": "Kategori {0} teu acan kantos dianggo, janten moal mangaruhan kana pangiriman laporan sareng laporan resmi mana waé."
+        }
+    },
+    "deactivate_dialog": {
+        "title": "Nonaktipkeun Kategori Catetan",
+        "confirmation": {
+            "title": "Naha anjeun yakin badé nganonaktipkeun {0}?",
+            "description": "Sanggeusna, kategori {0} moal tiasa dianggo. Ieu moal mangaruhan laporan resmi anu kantos nganggo kategori ieu. Admin tiasa ngaktipkeun deui iraha waé."
+        }
+    },
+    "activate_dialog": {
+        "title": "Aktipkeun Kategori Catetan",
+        "confirmation": {
+            "title": "Naha anjeun yakin badé ngaktipkeun {0}?",
+            "description": "Kategori {0} tiasa dianggo deui sapertos biasa."
+        }
+    },
+    "boolean": {
+        "true": "Enya",
+        "false": "Henteu"
+    },
+    "errors": {
+        "add": {
+            "title": "Gagal Nambihan Kategori Catetan",
+            "description": "Aya kasalahan nalika nambihan kategori catetan. Mangga cobian deui engké. ({0})"
+        },
+        "update": {
+            "title": "Gagal Ngamutahirkeun Kategori Catetan",
+            "description": "Aya kasalahan nalika ngamutahirkeun kategori catetan. Mangga cobian deui engké. ({0})"
+        },
+        "delete": {
+            "title": "Gagal Ngahapus Kategori Catetan",
+            "description": "Aya kasalahan nalika ngahapus kategori catetan. Mangga cobian deui engké. ({0})"
+        },
+        "required_fields": "Nami, jinis, sareng pangaturan ringkesan wajib dieusi.",
+        "name_too_long": "Nami kategori catetan panjang teuing.",
+        "invalid_type": "Jinis data kedah mangrupa téks, angka, atanapi boolean.",
+        "invalid_summary_flag": "Pangaturan ringkesan kedah mangrupa boolean.",
+        "not_found": "Kategori catetan teu kapendak."
+    }
+}

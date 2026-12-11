@@ -37,7 +37,7 @@ async function add(req, res) {
     if (disasterTypeId != null)
         return ResponseUtil.sendApiResponse(res, 201, null, { disasterTypeId: disasterTypeId });
     else
-        return ResponseUtil.sendApiResponse(res, 500, "Something went wrong.");
+        return ResponseUtil.sendApiResponse(res, 500, ResponseUtil.getLocalizedMessage(req, "general.errors.internal_error"));
 }
 
 /** @type {import("express").RequestHandler} */
@@ -50,7 +50,7 @@ async function updateName(req, res) {
     if (isSuccess)
         return ResponseUtil.sendApiResponse(res, 200);
     else
-        return ResponseUtil.sendApiResponse(res, 500, "Something went wrong.");
+        return ResponseUtil.sendApiResponse(res, 500, ResponseUtil.getLocalizedMessage(req, "general.errors.internal_error"));
 }
 
 /** @type {import("express").RequestHandler} */
@@ -62,7 +62,7 @@ async function remove(req, res) {
     if (isSuccess)
         return ResponseUtil.sendApiResponse(res, 200);
     else
-        return ResponseUtil.sendApiResponse(res, 500, "Something went wrong.");
+        return ResponseUtil.sendApiResponse(res, 500, ResponseUtil.getLocalizedMessage(req, "general.errors.internal_error"));
 }
 
 module.exports = {

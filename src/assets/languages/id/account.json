@@ -1,8 +1,15 @@
 {
     "title": "Akun",
-    "id": "ID",
+    "id": {
+        "title": "ID"
+    },
     "name": {
-        "title": "Nama"
+        "title": "Nama",
+        "errors": {
+            "INVALID": "Nama hanya boleh berisi huruf.",
+            "TOO_SHORT": "Nama minimal 3 karakter.",
+            "TOO_LONG": "Nama maksimal 255 karakter."
+        }
     },
     "nik": {
         "title": "Nomor Induk Kependudukan",
@@ -35,7 +42,6 @@
         "citizen": "Warga"
     },
     "domicile": "Domisili",
-
     "officer": {
         "title": "Petugas",
         "not_selected": "Belum ada petugas yang dipilih",
@@ -67,7 +73,6 @@
             }
         }
     },
-
     "volunteer": {
         "title": "Relawan",
         "add_dialog": {
@@ -99,62 +104,76 @@
             }
         }
     },
-
     "admin": {
         "title": "Admin",
         "not_selected": "Belum ada admin yang dipilih"
     },
-
     "citizen": {
         "title": "Warga",
         "not_selected": "Belum ada warga yang dipilih"
     },
-
     "bulk_import": {
         "title": "Impor akun sekaligus..."
     },
-        "errors": {
-            "add": {
-                "title": "Akun gagal ditambahkan",
-                "description": "Terjadi kesalahan saat menambahkan akun. Silakan coba lagi nanti. ({0})"
-            },
-            "update": {
-                "title": "Akun gagal diperbarui",
-                "description": "Terjadi kesalahan saat memperbarui akun. Silakan coba lagi nanti. ({0})"
-            },
-            "deactivate": {
-                "title": "Akun gagal dinonaktifkan",
-                "description": "Terjadi kesalahan saat menonaktifkan akun. Silakan coba lagi nanti. ({0})"
-            },
-            "activate": {
-                "title": "Akun gagal diaktifkan",
-                "description": "Terjadi kesalahan saat mengaktifkan akun. Silakan coba lagi nanti. ({0})"
-            },
-            "delete": {
-                "title": "Akun gagal dihapus",
-                "description": "Terjadi kesalahan saat menghapus akun. Silakan coba lagi nanti. ({0})"
-            }
-        },
     "errors": {
         "add": {
-            "title": "Akun gagal ditambahkan",
+            "title": "Gagal Menambah Akun",
             "description": "Terjadi kesalahan saat menambahkan akun. Silakan coba lagi nanti. ({0})"
         },
         "update": {
-            "title": "Akun gagal diperbarui",
+            "title": "Gagal Memperbarui Akun",
             "description": "Terjadi kesalahan saat memperbarui akun. Silakan coba lagi nanti. ({0})"
         },
         "deactivate": {
-            "title": "Akun gagal dinonaktifkan",
+            "title": "Gagal Menonaktifkan Akun",
             "description": "Terjadi kesalahan saat menonaktifkan akun. Silakan coba lagi nanti. ({0})"
         },
         "activate": {
-            "title": "Akun gagal diaktifkan",
+            "title": "Gagal Mengaktifkan Akun",
             "description": "Terjadi kesalahan saat mengaktifkan akun. Silakan coba lagi nanti. ({0})"
         },
         "delete": {
-            "title": "Akun gagal dihapus",
+            "title": "Gagal Menghapus Akun",
             "description": "Terjadi kesalahan saat menghapus akun. Silakan coba lagi nanti. ({0})"
+        },
+        "role_not_allowed": "Akun dengan peran '{0}' tidak diizinkan mengubah informasi akunnya.",
+        "required_fields": "Nomor telepon, nama, ID kecamatan, dan peran wajib diisi.",
+        "district_not_found": "Kecamatan dengan ID '{0}' tidak ditemukan.",
+        "phone_already_used": "Nomor telepon '{0}' sudah digunakan oleh akun lain.",
+        "nik_already_used": "NIK '{0}' sudah digunakan oleh akun lain.",
+        "officer_scope": "Petugas hanya boleh mengubah akun relawan di kecamatannya.",
+        "role_not_found": "Peran '{0}' tidak ditemukan."
+    },
+    "email": {
+        "title": "Email",
+        "errors": {
+            "INVALID": "Email tidak valid.",
+            "TOO_LONG": "Email terlalu panjang."
         }
+    },
+    "password": {
+        "title": "Kata sandi",
+        "errors": {
+            "TOO_LONG": "Kata sandi maksimal 64 karakter.",
+            "TOO_SHORT": "Kata sandi minimal 8 karakter.",
+            "INVALID": "Kata sandi tidak valid."
+        }
+    },
+    "passwordconfirm": {
+        "title": "Konfirmasi kata sandi",
+        "errors": {
+            "NOT_MATCH": "Konfirmasi kata sandi tidak cocok."
+        }
+    },
+    "fullname": {
+        "title": "Nama lengkap",
+        "errors": {
+            "INVALID": "Nama hanya boleh berisi huruf.",
+            "TOO_LONG": "Nama maksimal 255 karakter.",
+            "TOO_SHORT": "Nama minimal 3 karakter."
+        }
+    },
+    "created": {
+        "title": "Dibuat pada"
     }
 }

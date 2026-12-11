@@ -1,0 +1,32 @@
+{
+    "title": "Verifikasi",
+    "status": {
+        "title": "Status",
+        "verified": "Nunga Diverifikasi",
+        "rejected": "Ditolak",
+        "waiting": "Menunggu Verifikasi"
+    },
+    "time": {
+        "title": "Tikki"
+    },
+    "reason": {
+        "title": "Alasan"
+    },
+    "verifier": {
+        "title": "Na Mambahen Verifikasi"
+    },
+    "errors": {
+        "verify": {
+            "title": "Ndang Gabe Mangverifikasi Submisi Laporan",
+            "description": "Adong hasalahan uju mangverifikasi submisi laporan. Silakan coba muse sogot. ({0})"
+        },
+        "required_fields": "Status dohot ID submisi ingkon diisi.",
+        "invalid_status": "Status verifikasi ndang sintong.",
+        "reason_must_be_text": "Alasan ingkon marupa teks.",
+        "already_verified": "Submisi on nunga diverifikasi.",
+        "submission_not_in_database": "ID submisi ndang jumpang di database."
+    },
+    "responses": {
+        "saved": "Berhasil disimpan tu database."
+    }
+}

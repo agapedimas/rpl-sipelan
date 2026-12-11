@@ -1,0 +1,179 @@
+{
+    "title": "Akun",
+    "id": {
+        "title": "ID"
+    },
+    "name": {
+        "title": "Nami",
+        "errors": {
+            "INVALID": "Nami mung tiasa dieusi ku hurup.",
+            "TOO_SHORT": "Nami kedah sahenteuna 3 karakter.",
+            "TOO_LONG": "Nami maksimal 255 karakter."
+        }
+    },
+    "nik": {
+        "title": "Nomor Induk Kependudukan",
+        "short": {
+            "title": "NIK"
+        },
+        "errors": {
+            "INVALID": "NIK kedah diwangun ku 16 angka."
+        }
+    },
+    "picture": {
+        "title": "Poto Profil",
+        "errors": {
+            "TOO_LARGE": "Ukuran poto teu kénging langkung ti 3 MB."
+        }
+    },
+    "phone": {
+        "title": "Nomor Telepon",
+        "errors": {
+            "INVALID": "Nomor telepon teu sah.",
+            "TOO_SHORT": "Nomor telepon kedah sahenteuna 6 angka.",
+            "TOO_LONG": "Nomor telepon maksimal 15 angka."
+        }
+    },
+    "role": {
+        "title": "Kalungguhan",
+        "officer": "Patugas",
+        "volunteer": "Sukarelawan",
+        "admin": "Admin",
+        "citizen": "Warga"
+    },
+    "domicile": "Tempat Cicing",
+    "officer": {
+        "title": "Patugas",
+        "not_selected": "Teu acan aya patugas anu dipilih",
+        "add_dialog": {
+            "title": "Patugas Anyar"
+        },
+        "edit_dialog": {
+            "title": "Édit Patugas"
+        },
+        "delete_dialog": {
+            "title": "Hapus Patugas",
+            "confirmation": {
+                "title": "Naha anjeun yakin badé ngahapus {0}?",
+                "description": "{0} henteu ngalakukeun kagiatan anu mangaruhan kana pangiriman laporan sareng laporan resmi."
+            }
+        },
+        "deactivate_dialog": {
+            "title": "Nonaktipkeun Patugas",
+            "confirmation": {
+                "title": "Naha anjeun yakin badé nganonaktipkeun {0}?",
+                "description": "Sanggeusna, {0} moal tiasa ngalakukeun kagiatan naon waé. Ieu moal mangaruhan data sanés anu kantos didamel. Admin tiasa ngaktipkeun deui iraha waé."
+            }
+        },
+        "activate_dialog": {
+            "title": "Aktipkeun Patugas",
+            "confirmation": {
+                "title": "Naha anjeun yakin badé ngaktipkeun {0}?",
+                "description": "{0} bakal tiasa ngaksés deui akunna sareng ngalakukeun kagiatan sapertos biasa."
+            }
+        }
+    },
+    "volunteer": {
+        "title": "Sukarelawan",
+        "add_dialog": {
+            "title": "Sukarelawan Anyar"
+        },
+        "edit_dialog": {
+            "title": "Édit Sukarelawan"
+        },
+        "not_selected": "Teu acan aya sukarelawan anu dipilih",
+        "delete_dialog": {
+            "title": "Hapus Sukarelawan",
+            "confirmation": {
+                "title": "Naha anjeun yakin badé ngahapus {0}?",
+                "description": "{0} henteu ngalakukeun kagiatan anu mangaruhan kana pangiriman laporan sareng laporan resmi."
+            }
+        },
+        "deactivate_dialog": {
+            "title": "Nonaktipkeun Sukarelawan",
+            "confirmation": {
+                "title": "Naha anjeun yakin badé nganonaktipkeun {0}?",
+                "description": "Sanggeusna, {0} moal tiasa ngalakukeun kagiatan naon waé. Ieu moal mangaruhan data sanés anu kantos didamel. Admin tiasa ngaktipkeun deui iraha waé."
+            }
+        },
+        "activate_dialog": {
+            "title": "Aktipkeun Sukarelawan",
+            "confirmation": {
+                "title": "Naha anjeun yakin badé ngaktipkeun {0}?",
+                "description": "{0} bakal tiasa ngaksés deui akunna sareng ngalakukeun kagiatan sapertos biasa."
+            }
+        }
+    },
+    "admin": {
+        "title": "Admin",
+        "not_selected": "Teu acan aya admin anu dipilih"
+    },
+    "citizen": {
+        "title": "Warga",
+        "not_selected": "Teu acan aya warga anu dipilih"
+    },
+    "bulk_import": {
+        "title": "Impor sababaraha akun sakaligus..."
+    },
+    "errors": {
+        "add": {
+            "title": "Gagal Nambihan Akun",
+            "description": "Aya kasalahan nalika nambihan akun. Mangga cobian deui engké. ({0})"
+        },
+        "update": {
+            "title": "Gagal Ngamutahirkeun Akun",
+            "description": "Aya kasalahan nalika ngamutahirkeun akun. Mangga cobian deui engké. ({0})"
+        },
+        "deactivate": {
+            "title": "Gagal Nganonaktipkeun Akun",
+            "description": "Aya kasalahan nalika nganonaktipkeun akun. Mangga cobian deui engké. ({0})"
+        },
+        "activate": {
+            "title": "Gagal Ngaktipkeun Akun",
+            "description": "Aya kasalahan nalika ngaktipkeun akun. Mangga cobian deui engké. ({0})"
+        },
+        "delete": {
+            "title": "Gagal Ngahapus Akun",
+            "description": "Aya kasalahan nalika ngahapus akun. Mangga cobian deui engké. ({0})"
+        },
+        "role_not_allowed": "Akun kalayan kalungguhan '{0}' teu diidinan ngarobih inpormasi akunna.",
+        "required_fields": "Nomor telepon, nami, ID kacamatan, sareng kalungguhan wajib dieusi.",
+        "district_not_found": "Kacamatan kalayan ID '{0}' teu kapendak.",
+        "phone_already_used": "Nomor telepon '{0}' parantos dianggo ku akun sanés.",
+        "nik_already_used": "NIK '{0}' parantos dianggo ku akun sanés.",
+        "officer_scope": "Patugas ngan ukur tiasa ngarobih akun sukarelawan di kacamatanna.",
+        "role_not_found": "Kalungguhan '{0}' teu kapendak."
+    },
+    "email": {
+        "title": "Email",
+        "errors": {
+            "INVALID": "Email teu sah.",
+            "TOO_LONG": "Email panjang teuing."
+        }
+    },
+    "password": {
+        "title": "Kecap sandi",
+        "errors": {
+            "TOO_LONG": "Kecap sandi maksimal 64 karakter.",
+            "TOO_SHORT": "Kecap sandi kedah sahenteuna 8 karakter.",
+            "INVALID": "Kecap sandi teu sah."
+        }
+    },
+    "passwordconfirm": {
+        "title": "Konfirmasi Kecap Sandi",
+        "errors": {
+            "NOT_MATCH": "Konfirmasi kecap sandi henteu cocog."
+        }
+    },
+    "fullname": {
+        "title": "Nami Lengkep",
+        "errors": {
+            "INVALID": "Nami mung tiasa dieusi ku hurup.",
+            "TOO_LONG": "Nami maksimal 255 karakter.",
+            "TOO_SHORT": "Nami kedah sahenteuna 3 karakter."
+        }
+    },
+    "created": {
+        "title": "Dijieun dina"
+    }
+}

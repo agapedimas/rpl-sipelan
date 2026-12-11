@@ -14,7 +14,7 @@ async function checkRequiredFields(req, res, next) {
     let { name, type, unit, isSummarized } = req.body;
 
     if (ValidatorUtil.areFieldsEmpty([name, type, isSummarized]) === true) {
-        return ResponseUtil.sendApiResponse(res, 422, "Name, Type, and IsSummarized are required.");
+        return ResponseUtil.sendApiResponse(res, 422, ResponseUtil.getLocalizedMessage(req, "log_category.errors.required_fields"));
     }
 
     return next();
@@ -30,13 +30,13 @@ async function checkValidity(req, res, next) {
 
     if (name != null) {
         if (name.length > 128)
-            return ResponseUtil.sendApiResponse(res, 400, "Name is too long.");
+            return ResponseUtil.sendApiResponse(res, 400, ResponseUtil.getLocalizedMessage(req, "log_category.errors.name_too_long"));
     }
 
     if (type != null) {
         const ALLOWED_TYPES = ["string", "number", "boolean"];
         if (ALLOWED_TYPES.includes(type) === false) {
-            return ResponseUtil.sendApiResponse(res, 400, "Data type should be a string, number, or boolean.");
+            return ResponseUtil.sendApiResponse(res, 400, ResponseUtil.getLocalizedMessage(req, "log_category.errors.invalid_type"));
         }
     }
 
@@ -46,7 +46,7 @@ async function checkValidity(req, res, next) {
         else if (isSummarized === "false")
             isSummarized = false;
         else if (typeof isSummarized !== "boolean")
-            return ResponseUtil.sendApiResponse(res, 400, "IsSummarized should a boolean.");
+            return ResponseUtil.sendApiResponse(res, 400, ResponseUtil.getLocalizedMessage(req, "log_category.errors.invalid_summary_flag"));
 
         req.body.isSummarized = isSummarized;
     }
@@ -64,7 +64,7 @@ async function checkExistence(req, res, next) {
     
     if (logCategoryId != null) {
         if (await LogCategoryService.doesLogCategoryExist(logCategoryId) === false) {
-            return ResponseUtil.sendApiResponse(res, 400, "Log Category is not found.");
+            return ResponseUtil.sendApiResponse(res, 400, ResponseUtil.getLocalizedMessage(req, "log_category.errors.not_found"));
        }
     }
 

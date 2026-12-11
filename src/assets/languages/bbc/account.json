@@ -1,0 +1,179 @@
+{
+    "title": "Akun",
+    "id": {
+        "title": "ID"
+    },
+    "name": {
+        "title": "Goar",
+        "errors": {
+            "INVALID": "Goar holan boi marisi huruf.",
+            "TOO_SHORT": "Goar ingkon minimal 3 karakter.",
+            "TOO_LONG": "Goar maksimal 255 karakter."
+        }
+    },
+    "nik": {
+        "title": "Nomor Induk Kependudukan",
+        "short": {
+            "title": "NIK"
+        },
+        "errors": {
+            "INVALID": "NIK ingkon marisi 16 angka."
+        }
+    },
+    "picture": {
+        "title": "Poto Profil",
+        "errors": {
+            "TOO_LARGE": "Ukuran poto ndang boi lobi sian 3 MB."
+        }
+    },
+    "phone": {
+        "title": "Nomor Telepon",
+        "errors": {
+            "INVALID": "Nomor telepon ndang valid.",
+            "TOO_SHORT": "Nomor telepon ingkon minimal 6 angka.",
+            "TOO_LONG": "Nomor telepon maksimal 15 angka."
+        }
+    },
+    "role": {
+        "title": "Jabatan",
+        "officer": "Petugas",
+        "volunteer": "Relawan",
+        "admin": "Admin",
+        "citizen": "Warga"
+    },
+    "domicile": "Inganan Hundul",
+    "officer": {
+        "title": "Petugas",
+        "not_selected": "Dang adong petugas naung dipillit",
+        "add_dialog": {
+            "title": "Petugas na Imbaru"
+        },
+        "edit_dialog": {
+            "title": "Ubah Petugas"
+        },
+        "delete_dialog": {
+            "title": "Paehon Petugas",
+            "confirmation": {
+                "title": "Naung porsea do ho naeng paehon {0}?",
+                "description": "{0} ndang mangulahon ulaon na marpanghorhon tu pangiriman laporan dohot laporan resmi."
+            }
+        },
+        "deactivate_dialog": {
+            "title": "Nonaktifhon Petugas",
+            "confirmation": {
+                "title": "Naung porsea do ho naeng manonaktifhon {0}?",
+                "description": "Dung i, {0} ndang boi mangulahon ulaon aha pe. Ndang adong panghorhonna tu data na asing naung binahen. Admin boi mangaktifhon muse di tikki sadia pe."
+            }
+        },
+        "activate_dialog": {
+            "title": "Aktifhon Petugas",
+            "confirmation": {
+                "title": "Naung porsea do ho naeng mangaktifhon {0}?",
+                "description": "{0} boi muse mangaksés akunna jala mangulahon ulaon songon na somal."
+            }
+        }
+    },
+    "volunteer": {
+        "title": "Relawan",
+        "add_dialog": {
+            "title": "Relawan na Imbaru"
+        },
+        "edit_dialog": {
+            "title": "Ubah Relawan"
+        },
+        "not_selected": "Dang adong relawan naung dipillit",
+        "delete_dialog": {
+            "title": "Paehon Relawan",
+            "confirmation": {
+                "title": "Naung porsea do ho naeng paehon {0}?",
+                "description": "{0} ndang mangulahon ulaon na marpanghorhon tu pangiriman laporan dohot laporan resmi."
+            }
+        },
+        "deactivate_dialog": {
+            "title": "Nonaktifhon Relawan",
+            "confirmation": {
+                "title": "Naung porsea do ho naeng manonaktifhon {0}?",
+                "description": "Dung i, {0} ndang boi mangulahon ulaon aha pe. Ndang adong panghorhonna tu data na asing naung binahen. Admin boi mangaktifhon muse di tikki sadia pe."
+            }
+        },
+        "activate_dialog": {
+            "title": "Aktifhon Relawan",
+            "confirmation": {
+                "title": "Naung porsea do ho naeng mangaktifhon {0}?",
+                "description": "{0} boi muse mangaksés akunna jala mangulahon ulaon songon na somal."
+            }
+        }
+    },
+    "admin": {
+        "title": "Admin",
+        "not_selected": "Dang adong admin naung dipillit"
+    },
+    "citizen": {
+        "title": "Warga",
+        "not_selected": "Dang adong warga naung dipillit"
+    },
+    "bulk_import": {
+        "title": "Impor godang akun sekaligus..."
+    },
+    "errors": {
+        "add": {
+            "title": "Ndang Gabe Manambai Akun",
+            "description": "Adong hasalahan uju manambai akun. Silakan coba muse muse di tikki na asing. ({0})"
+        },
+        "update": {
+            "title": "Ndang Gabe Paimbaru Akun",
+            "description": "Adong hasalahan uju paimbaru akun. Silakan coba muse di tikki na asing. ({0})"
+        },
+        "deactivate": {
+            "title": "Ndang Gabe Manonaktifhon Akun",
+            "description": "Adong hasalahan uju manonaktifhon akun. Silakan coba muse di tikki na asing. ({0})"
+        },
+        "activate": {
+            "title": "Ndang Gabe Mangaktifhon Akun",
+            "description": "Adong hasalahan uju mangaktifhon akun. Silakan coba muse di tikki na asing. ({0})"
+        },
+        "delete": {
+            "title": "Ndang Gabe Paehon Akun",
+            "description": "Adong hasalahan uju paehon akun. Silakan coba muse di tikki na asing. ({0})"
+        },
+        "role_not_allowed": "Akun na marjabatan '{0}' ndang dilehon izin mangubah informasi akunna.",
+        "required_fields": "Nomor telepon, goar, ID kecamatan, dohot jabatan ingkon diisi.",
+        "district_not_found": "Kecamatan na mar-ID '{0}' ndang jumpang.",
+        "phone_already_used": "Nomor telepon '{0}' nunga dipangke akun na asing.",
+        "nik_already_used": "NIK '{0}' nunga dipangke akun na asing.",
+        "officer_scope": "Petugas holan boi mangubah akun relawan na adong di kecamatanna.",
+        "role_not_found": "Jabatan '{0}' ndang jumpang."
+    },
+    "email": {
+        "title": "Email",
+        "errors": {
+            "INVALID": "Email ndang valid.",
+            "TOO_LONG": "Email leleng situtu."
+        }
+    },
+    "password": {
+        "title": "Sandi",
+        "errors": {
+            "TOO_LONG": "Sandi maksimal 64 karakter.",
+            "TOO_SHORT": "Sandi ingkon minimal 8 karakter.",
+            "INVALID": "Sandi ndang valid."
+        }
+    },
+    "passwordconfirm": {
+        "title": "Pamasuk Sandi Muse",
+        "errors": {
+            "NOT_MATCH": "Sandi na dipamasuk muse ndang sarupa."
+        }
+    },
+    "fullname": {
+        "title": "Goar Lengkap",
+        "errors": {
+            "INVALID": "Goar holan boi marisi huruf.",
+            "TOO_LONG": "Goar maksimal 255 karakter.",
+            "TOO_SHORT": "Goar ingkon minimal 3 karakter."
+        }
+    },
+    "created": {
+        "title": "Binahen di"
+    }
+}

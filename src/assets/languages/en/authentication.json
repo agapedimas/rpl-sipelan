@@ -1,0 +1,36 @@
+{
+    "signin": {
+        "title": "Sign In",
+        "description": "Sign in to access incident reports in your area.",
+        "verify": "Verify"
+    },
+    "signup": {
+        "title": "Sign Up",
+        "description": "It looks like your phone number is not registered to an account yet. Please complete the following form to create an account."
+    },
+    "signout": {
+        "title": "Sign Out",
+        "confirmation": {
+            "title": "Are you sure you want to sign out?",
+            "description": "You can sign in again at any time."
+        }
+    },
+    "verify": {
+        "title": "Hello, {0}!",
+        "description": "Before continuing, enter the OTP code we sent to {0}."
+    },
+    "otpCode": {
+        "title": "OTP Code",
+        "errors": {
+            "invalid": "Incorrect OTP code."
+        }
+    },
+    "change_phone_suggestion": "Wrong number?",
+    "errors": {
+        "incorrect_credentials": "Incorrect email or password.",
+        "something_went_wrong": "An error occurred. Please try again later.",
+        "invalid_otp": "Invalid OTP code.",
+        "account_deactivated": "This account has been deactivated. Contact the administrator for more information.",
+        "already_signed_in": "User is already signed in."
+    }
+}

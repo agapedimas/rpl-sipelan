@@ -13,7 +13,7 @@ async function add(req, res) {
     if (cityId != null)
         return ResponseUtil.sendApiResponse(res, 201, null, { cityId: cityId });
     else
-        return ResponseUtil.sendApiResponse(res, 500, "Something went wrong.");
+        return ResponseUtil.sendApiResponse(res, 500, ResponseUtil.getLocalizedMessage(req, "general.errors.internal_error"));
 }
 
 /** @type {import("express").RequestHandler} */
@@ -25,7 +25,7 @@ async function updateInfo(req, res) {
     if (isSuccess)
         return ResponseUtil.sendApiResponse(res, 200);
     else
-        return ResponseUtil.sendApiResponse(res, 500, "Something went wrong.");
+        return ResponseUtil.sendApiResponse(res, 500, ResponseUtil.getLocalizedMessage(req, "general.errors.internal_error"));
 }
 
 /** @type {import("express").RequestHandler} */
@@ -37,7 +37,7 @@ async function remove(req, res) {
     if (isSuccess)
         return ResponseUtil.sendApiResponse(res, 200);
     else
-        return ResponseUtil.sendApiResponse(res, 500, "Something went wrong.");
+        return ResponseUtil.sendApiResponse(res, 500, ResponseUtil.getLocalizedMessage(req, "general.errors.internal_error"));
 }
 
 /** @type {import("express").RequestHandler} */
@@ -46,7 +46,7 @@ async function find(req, res) {
     let cities;
 
     if (ValidatorUtil.areFieldsEmpty([provinceId]) === true)
-        return ResponseUtil.sendApiResponse(res, 400, "Province ID is required.");
+        return ResponseUtil.sendApiResponse(res, 400, ResponseUtil.getLocalizedMessage(req, "domicile.province.errors.id_required"));
     
     if (query)
         cities = await CityService.findAllByQueryAndProvinceId(query, provinceId);

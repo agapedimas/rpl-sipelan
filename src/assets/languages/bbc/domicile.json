@@ -1,0 +1,194 @@
+{
+    "title": "Inganan Hundul",
+    "select_dialog": {
+        "title": "Pillit Inganan Hundul",
+        "province": {
+            "title": "Pillit Provinsi"
+        },
+        "city": {
+            "title": "Pillit Kota"
+        },
+        "district": {
+            "title": "Pillit Kecamatan"
+        }
+    },
+    "name": {
+        "title": "Goar",
+        "errors": {
+            "INVALID": "Goar holan boi marisi huruf.",
+            "TOO_SHORT": "Goar ingkon minimal 3 karakter.",
+            "TOO_LONG": "Goar maksimal 255 karakter."
+        }
+    },
+    "district": {
+        "title": "Kecamatan",
+        "add_dialog": {
+            "title": "Kecamatan na Imbaru"
+        },
+        "edit_dialog": {
+            "title": "Ubah Kecamatan"
+        },
+        "delete_dialog": {
+            "title": "Paehon Kecamatan",
+            "confirmation": {
+                "title": "Naung porsea do ho naeng paehon {0}?",
+                "description": "Kecamatan {0} dang hea dope dipangke, asa ndang adong panghorhonna tu data na asing."
+            }
+        },
+        "deactivate_dialog": {
+            "title": "Nonaktifhon Kecamatan",
+            "confirmation": {
+                "title": "Naung porsea do ho naeng manonaktifhon {0}?",
+                "description": "Dung i, kecamatan {0} ndang boi dipangke be. On ndang manghorhon tu data naung hea manganggo kecamatan on. Admin boi mangaktifhon muse di tikki sadia pe."
+            }
+        },
+        "activate_dialog": {
+            "title": "Aktifhon Kecamatan",
+            "confirmation": {
+                "title": "Naung porsea do ho naeng mangaktifhon {0}?",
+                "description": "Kecamatan {0} boi dipangke muse songon na somal."
+            }
+        },
+        "errors": {
+            "add": {
+                "title": "Ndang Gabe Manambai Kecamatan",
+                "description": "Adong hasalahan uju manambai kecamatan. Silakan coba muse di tikki na asing. ({0})"
+            },
+            "update": {
+                "title": "Ndang Gabe Paimbaru Kecamatan",
+                "description": "Adong hasalahan uju paimbaru kecamatan. Silakan coba muse di tikki na asing. ({0})"
+            },
+            "delete": {
+                "title": "Ndang Gabe Paehon Kecamatan",
+                "description": "Adong hasalahan uju paehon kecamatan. Silakan coba muse di tikki na asing. ({0})"
+            },
+            "not_found": "Kecamatan na mar-ID '{0}' ndang jumpang.",
+            "required_fields": "Goar, kode pos, dohot ID kota ingkon diisi.",
+            "postal_code_in_use": "Kecamatan na mar-kode pos '{0}' nunga tedaftar.",
+            "already_exists": "Kecamatan '{0}' di kota '{1}' nunga tedaftar."
+        }
+    },
+    "city": {
+        "title": "Kota",
+        "add_dialog": {
+            "title": "Kota na Imbaru"
+        },
+        "edit_dialog": {
+            "title": "Ubah Kota"
+        },
+        "delete_dialog": {
+            "title": "Paehon Kota",
+            "confirmation": {
+                "title": "Naung porsea do ho naeng paehon {0}?",
+                "description": "Kota {0} dang hea dope dipangke, asa ndang adong panghorhonna tu data na asing."
+            }
+        },
+        "deactivate_dialog": {
+            "title": "Nonaktifhon Kota",
+            "confirmation": {
+                "title": "Naung porsea do ho naeng manonaktifhon {0}?",
+                "description": "Dung i, kota {0} ndang boi dipangke be. On ndang manghorhon tu data naung hea manganggo kota on. Admin boi mangaktifhon muse di tikki sadia pe."
+            }
+        },
+        "activate_dialog": {
+            "title": "Aktifhon Kota",
+            "confirmation": {
+                "title": "Naung porsea do ho naeng mangaktifhon {0}?",
+                "description": "Kota {0} boi dipangke muse songon na somal."
+            }
+        },
+        "errors": {
+            "add": {
+                "title": "Ndang Gabe Manambai Kota",
+                "description": "Adong hasalahan uju manambai kota. Silakan coba muse di tikki na asing. ({0})"
+            },
+            "update": {
+                "title": "Ndang Gabe Paimbaru Kota",
+                "description": "Adong hasalahan uju paimbaru kota. Silakan coba muse di tikki na asing. ({0})"
+            },
+            "delete": {
+                "title": "Ndang Gabe Paehon Kota",
+                "description": "Adong hasalahan uju paehon kota. Silakan coba muse di tikki na asing. ({0})"
+            },
+            "required_fields": "Goar dohot ID provinsi ingkon diisi.",
+            "not_found_simple": "Kota ndang jumpang.",
+            "not_found": "Kota na mar-ID '{0}' ndang jumpang.",
+            "id_required": "ID kota ingkon diisi.",
+            "already_exists": "Kota '{0}' di provinsi '{1}' nunga tedaftar."
+        }
+    },
+    "province": {
+        "title": "Provinsi",
+        "add_dialog": {
+            "title": "Provinsi na Imbaru"
+        },
+        "edit_dialog": {
+            "title": "Ubah Provinsi"
+        },
+        "delete_dialog": {
+            "title": "Paehon Provinsi",
+            "confirmation": {
+                "title": "Naung porsea do ho naeng paehon {0}?",
+                "description": "Provinsi {0} dang hea dope dipangke, asa ndang adong panghorhonna tu data na asing."
+            }
+        },
+        "deactivate_dialog": {
+            "title": "Nonaktifhon Provinsi",
+            "confirmation": {
+                "title": "Naung porsea do ho naeng manonaktifhon {0}?",
+                "description": "Dung i, provinsi {0} ndang boi dipangke be. On ndang manghorhon tu data naung hea manganggo provinsi on. Admin boi mangaktifhon muse di tikki sadia pe."
+            }
+        },
+        "activate_dialog": {
+            "title": "Aktifhon Provinsi",
+            "confirmation": {
+                "title": "Naung porsea do ho naeng mangaktifhon {0}?",
+                "description": "Provinsi {0} boi dipangke muse songon na somal."
+            }
+        },
+        "errors": {
+            "add": {
+                "title": "Ndang Gabe Manambai Provinsi",
+                "description": "Adong hasalahan uju manambai provinsi. Silakan coba muse di tikki na asing. ({0})"
+            },
+            "update": {
+                "title": "Ndang Gabe Paimbaru Provinsi",
+                "description": "Adong hasalahan uju paimbaru provinsi. Silakan coba muse di tikki na asing. ({0})"
+            },
+            "delete": {
+                "title": "Ndang Gabe Paehon Provinsi",
+                "description": "Adong hasalahan uju paehon provinsi. Silakan coba muse di tikki na asing. ({0})"
+            },
+            "name_required": "Goar provinsi ingkon diisi.",
+            "not_found_simple": "Provinsi ndang jumpang.",
+            "not_found": "Provinsi na mar-ID '{0}' ndang jumpang.",
+            "id_required": "ID provinsi ingkon diisi.",
+            "already_exists": "Provinsi '{0}' nunga tedaftar."
+        }
+    },
+    "postal_code": {
+        "title": "Kode Pos"
+    },
+    "filter_active": {
+        "notice": "Pataruhon data tu inganan hundul {0}"
+    },
+    "not_selected": "Dang adong inganan hundul naung dipillit",
+    "active_official_reports_count": {
+        "title": "Jumlah Laporan Resmi"
+    },
+    "active_report_submissions_count": {
+        "title": "Jumlah Pangiriman Laporan"
+    },
+    "active_officers_count": {
+        "title": "Jumlah Petugas"
+    },
+    "active_volunteers_count": {
+        "title": "Jumlah Relawan"
+    },
+    "active_citizens_count": {
+        "title": "Jumlah Warga"
+    },
+    "bulk_import": {
+        "title": "Impor godang inganan hundul sekaligus..."
+    }
+}

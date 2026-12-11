@@ -1,0 +1,62 @@
+{
+    "title": "Disaster Types",
+    "name": {
+        "title": "Name",
+        "errors": {
+            "INVALID": "Name may only contain letters.",
+            "TOO_SHORT": "Name must be at least 3 characters long.",
+            "TOO_LONG": "Name must not exceed 255 characters."
+        }
+    },
+    "active_official_reports_count": {
+        "title": "Total Official Reports"
+    },
+    "active_report_submissions_count": {
+        "title": "Total Report Submissions"
+    },
+    "add_dialog": {
+        "title": "New Disaster Type"
+    },
+    "edit_dialog": {
+        "title": "Edit Disaster Type"
+    },
+    "not_selected": "No disaster type selected",
+    "delete_dialog": {
+        "title": "Delete Disaster Type",
+        "confirmation": {
+            "title": "Are you sure you want to delete {0}?",
+            "description": "Category {0} has never been used, so deleting it will not affect any report submissions or official reports."
+        }
+    },
+    "deactivate_dialog": {
+        "title": "Deactivate Disaster Type",
+        "confirmation": {
+            "title": "Are you sure you want to deactivate {0}?",
+            "description": "After deactivation, disaster type {0} can no longer be used. This action will not affect any official reports that have previously used this disaster type. An admin can reactivate it at any time."
+        }
+    },
+    "activate_dialog": {
+        "title": "Activate Disaster Type",
+        "confirmation": {
+            "title": "Are you sure you want to activate {0}?",
+            "description": "Category {0} can be used again as usual."
+        }
+    },
+    "errors": {
+        "add": {
+            "title": "Failed to Add Disaster Type",
+            "description": "An error occurred while adding the disaster type. Please try again later. ({0})"
+        },
+        "update": {
+            "title": "Failed to Update Disaster Type",
+            "description": "An error occurred while updating the disaster type. Please try again later. ({0})"
+        },
+        "delete": {
+            "title": "Failed to Delete Disaster Type",
+            "description": "An error occurred while deleting the disaster type. Please try again later. ({0})"
+        },
+        "name_required": "Disaster type name is required.",
+        "name_too_long": "Disaster type name is too long.",
+        "not_found": "Disaster type with ID '{0}' was not found."
+    }
+}

@@ -1,0 +1,194 @@
+{
+    "title": "Domicile",
+    "select_dialog": {
+        "title": "Select Domicile",
+        "province": {
+            "title": "Select Province"
+        },
+        "city": {
+            "title": "Select City"
+        },
+        "district": {
+            "title": "Select District"
+        }
+    },
+    "name": {
+        "title": "Name",
+        "errors": {
+            "INVALID": "Name may only contain letters.",
+            "TOO_SHORT": "Name must be at least 3 characters long.",
+            "TOO_LONG": "Name must not exceed 255 characters."
+        }
+    },
+    "district": {
+        "title": "District",
+        "add_dialog": {
+            "title": "New District"
+        },
+        "edit_dialog": {
+            "title": "Edit District"
+        },
+        "delete_dialog": {
+            "title": "Delete District",
+            "confirmation": {
+                "title": "Are you sure you want to delete {0}?",
+                "description": "District {0} has never been used, so deleting it will not affect anything."
+            }
+        },
+        "deactivate_dialog": {
+            "title": "Deactivate District",
+            "confirmation": {
+                "title": "Are you sure you want to deactivate {0}?",
+                "description": "After deactivation, district {0} can no longer be used. This action will not affect any data that has previously used this district. An admin can reactivate it at any time."
+            }
+        },
+        "activate_dialog": {
+            "title": "Activate District",
+            "confirmation": {
+                "title": "Are you sure you want to activate {0}?",
+                "description": "District {0} can be used again as usual."
+            }
+        },
+        "errors": {
+            "add": {
+                "title": "Failed to Add District",
+                "description": "An error occurred while adding the district. Please try again later. ({0})"
+            },
+            "update": {
+                "title": "Failed to Update District",
+                "description": "An error occurred while updating the district. Please try again later. ({0})"
+            },
+            "delete": {
+                "title": "Failed to Delete District",
+                "description": "An error occurred while deleting the district. Please try again later. ({0})"
+            },
+            "not_found": "District with ID '{0}' was not found.",
+            "required_fields": "Name, postal code, and city ID are required.",
+            "postal_code_in_use": "A district with postal code '{0}' is already registered.",
+            "already_exists": "District '{0}' in city '{1}' is already registered."
+        }
+    },
+    "city": {
+        "title": "City",
+        "add_dialog": {
+            "title": "New City"
+        },
+        "edit_dialog": {
+            "title": "Edit City"
+        },
+        "delete_dialog": {
+            "title": "Delete City",
+            "confirmation": {
+                "title": "Are you sure you want to delete {0}?",
+                "description": "City {0} has never been used, so deleting it will not affect anything."
+            }
+        },
+        "deactivate_dialog": {
+            "title": "Deactivate City",
+            "confirmation": {
+                "title": "Are you sure you want to deactivate {0}?",
+                "description": "After deactivation, city {0} can no longer be used. This action will not affect any data that has previously used this city. An admin can reactivate it at any time."
+            }
+        },
+        "activate_dialog": {
+            "title": "Activate City",
+            "confirmation": {
+                "title": "Are you sure you want to activate {0}?",
+                "description": "City {0} can be used again as usual."
+            }
+        },
+        "errors": {
+            "add": {
+                "title": "Failed to Add City",
+                "description": "An error occurred while adding the city. Please try again later. ({0})"
+            },
+            "update": {
+                "title": "Failed to Update City",
+                "description": "An error occurred while updating the city. Please try again later. ({0})"
+            },
+            "delete": {
+                "title": "Failed to Delete City",
+                "description": "An error occurred while deleting the city. Please try again later. ({0})"
+            },
+            "required_fields": "Name and province ID are required.",
+            "not_found_simple": "City not found.",
+            "not_found": "City with ID '{0}' was not found.",
+            "id_required": "City ID is required.",
+            "already_exists": "City '{0}' in province '{1}' is already registered."
+        }
+    },
+    "province": {
+        "title": "Province",
+        "add_dialog": {
+            "title": "New Province"
+        },
+        "edit_dialog": {
+            "title": "Edit Province"
+        },
+        "delete_dialog": {
+            "title": "Delete Province",
+            "confirmation": {
+                "title": "Are you sure you want to delete {0}?",
+                "description": "Province {0} has never been used, so deleting it will not affect anything."
+            }
+        },
+        "deactivate_dialog": {
+            "title": "Deactivate Province",
+            "confirmation": {
+                "title": "Are you sure you want to deactivate {0}?",
+                "description": "After deactivation, province {0} can no longer be used. This action will not affect any data that has previously used this province. An admin can reactivate it at any time."
+            }
+        },
+        "activate_dialog": {
+            "title": "Activate Province",
+            "confirmation": {
+                "title": "Are you sure you want to activate {0}?",
+                "description": "Province {0} can be used again as usual."
+            }
+        },
+        "errors": {
+            "add": {
+                "title": "Failed to Add Province",
+                "description": "An error occurred while adding the province. Please try again later. ({0})"
+            },
+            "update": {
+                "title": "Failed to Update Province",
+                "description": "An error occurred while updating the province. Please try again later. ({0})"
+            },
+            "delete": {
+                "title": "Failed to Delete Province",
+                "description": "An error occurred while deleting the province. Please try again later. ({0})"
+            },
+            "name_required": "Province name is required.",
+            "not_found_simple": "Province not found.",
+            "not_found": "Province with ID '{0}' was not found.",
+            "id_required": "Province ID is required.",
+            "already_exists": "Province '{0}' is already registered."
+        }
+    },
+    "postal_code": {
+        "title": "Postal Code"
+    },
+    "filter_active": {
+        "notice": "Showing results for domicile {0}"
+    },
+    "not_selected": "No domicile selected",
+    "active_official_reports_count": {
+        "title": "Total Official Reports"
+    },
+    "active_report_submissions_count": {
+        "title": "Total Report Submissions"
+    },
+    "active_officers_count": {
+        "title": "Total Officers"
+    },
+    "active_volunteers_count": {
+        "title": "Total Volunteers"
+    },
+    "active_citizens_count": {
+        "title": "Total Citizens"
+    },
+    "bulk_import": {
+        "title": "Import domiciles in bulk..."
+    }
+}

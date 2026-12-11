@@ -1,0 +1,38 @@
+{
+    "title": "Profile",
+
+    "edit_dialog": {
+        "title": "Edit Profile"
+    },
+
+    "verify_otp_dialog": {
+        "title": "OTP Verification",
+        "description": "Enter the OTP code we sent to {0}."
+    },
+
+    "profile_picture": {
+        "change": {
+            "title": "Change Profile Picture",
+            "errors": {
+                "title": "Failed to Change Photo",
+                "TOO_BIG": "File size must not exceed 3 MB.",
+                "NOT_SUPPORTED": "Unsupported file type.",
+                "UNKNOWN": "An error occurred. Please try again later. ({0})"
+            },
+            "success": {
+                "title": "Profile Picture Updated Successfully",
+                "description": "Your profile picture has been successfully updated."
+            }
+        }
+    },
+
+    "ask_admin": "Contact an admin if you want to change your information.",
+    "ask_officer": "Contact the officer in your district if you want to change your information.",
+
+    "errors": {
+        "title": "Failed to Update Profile",
+        "UNKNOWN": "An error occurred. Please try again later. ({0})"
+    },
+
+    "language": "Language"
+}

@@ -17,8 +17,16 @@
     },
     "errors": {
         "verify": {
-            "title": "Submisi laporan gagal diverifikasi",
+            "title": "Gagal Memverifikasi Submisi Laporan",
             "description": "Terjadi kesalahan saat memverifikasi submisi laporan. Silakan coba lagi nanti. ({0})"
-        }
+        },
+        "required_fields": "Status dan ID submisi wajib diisi.",
+        "invalid_status": "Status verifikasi tidak valid.",
+        "reason_must_be_text": "Alasan harus berupa teks.",
+        "already_verified": "Submisi ini sudah diverifikasi.",
+        "submission_not_in_database": "ID submisi tidak ditemukan di database."
+    },
+    "responses": {
+        "saved": "Berhasil disimpan ke database."
     }
 }

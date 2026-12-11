@@ -1,0 +1,137 @@
+{
+    "title": "Pangiriman Laporan",
+    "my": {
+        "title": "Pangiriman Laporan Abdi"
+    },
+    "description": {
+        "title": "Pedaran",
+        "message": "Cobian caritakeun kajadian anu keur anjeun tingali atanapi kaalaman..."
+    },
+    "time": {
+        "title": "Waktos"
+    },
+    "location": {
+        "title": "Lokasi"
+    },
+    "picture": {
+        "title": "Poto",
+        "add": "Tambahkeun poto",
+        "edit": "Gentos poto",
+        "errors": {
+            "title": "Poto pangiriman laporan gagal diunggah",
+            "TOO_BIG": "Ukuran poto pangiriman laporan teu kénging langkung ti 3 MB.",
+            "NOT_SUPPORTED": "Jinis berkas poto pangiriman laporan teu dirojong.",
+            "UNKNOWN": "Aya kasalahan nalika ngunggah poto pangiriman laporan. Mangga cobian deui engké. ({0})"
+        }
+    },
+    "reporter": {
+        "title": "Nu Ngalaporkeun"
+    },
+    "not_selected": "Teu acan aya pangiriman laporan anu dipilih",
+    "details": {
+        "title": "Rincian"
+    },
+    "select_submission": {
+        "title": "Pilih Pangiriman Laporan",
+        "notice": {
+            "message": "Némbongkeun pangiriman laporan anu parantos diverifikasi"
+        }
+    },
+    "report": {
+        "related": {
+            "title": "Laporan Resmi Patali"
+        },
+        "suggestion": {
+            "title": "Laporan resmi anu sigana aya patalina"
+        }
+    },
+    "add_to_report": {
+        "title": "Tambahkeun kana Laporan Resmi",
+        "confirmation": {
+            "title": "Tambahkeun pangiriman laporan ieu kana laporan resmi '{0}'?",
+            "description": "Pangiriman laporan ieu bakal dipintonkeun sareng tiasa ditingali ku sadaya warga."
+        }
+    },
+    "remove_from_report": {
+        "title": "Hapus tina Laporan Resmi",
+        "confirmation": {
+            "title": "Naha anjeun yakin badé ngahapus pangiriman laporan ieu tina laporan resmi?",
+            "description": "Pangiriman laporan ieu moal dipintonkeun deui dina laporan resmi, tapi henteu dihapus."
+        }
+    },
+    "follow_up_button": {
+        "title": "Tambahkeun Tindak Lanjut Laporan"
+    },
+    "add_dialog": {
+        "title": "Pangiriman Laporan Anyar"
+    },
+    "edit_dialog": {
+        "title": "Édit Pangiriman Laporan"
+    },
+    "unarchive_dialog": {
+        "title": "Kaluarkeun Pangiriman Laporan tina Arsip",
+        "confirmation": {
+            "title": "Naha anjeun yakin badé ngaluarkeun pangiriman laporan tina arsip?",
+            "description": "Sanggeusna, warga sanés tiasa ningali deui pangiriman laporan ieu."
+        }
+    },
+    "archive_dialog": {
+        "title": "Arsipkeun Pangiriman Laporan",
+        "confirmation": {
+            "title": "Naha anjeun yakin badé ngarsipkeun pangiriman laporan ieu?",
+            "description": "Warga sanés, iwal patugas sareng sukarelawan, moal tiasa ningali deui pangiriman laporan ieu dugi ka dikaluarkeun deui tina arsip."
+        }
+    },
+    "cancel_dialog": {
+        "title": "Bolaykeun Pangiriman Laporan",
+        "confirmation": {
+            "title": "Naha anjeun yakin badé ngabatalkeun pangiriman laporan ieu?",
+            "description": "Pangiriman laporan anjeun bakal dihapus sareng moal tiasa dipintonkeun dina laporan resmi."
+        },
+        "confirm_button": "Bolaykeun",
+        "cancel_button": "Ulah Dibolaykeun"
+    },
+    "verify": {
+        "accept": "Tampi",
+        "reject": "Tolak"
+    },
+    "errors": {
+        "add": {
+            "title": "Gagal Nambihan Pangiriman Laporan",
+            "description": "Aya kasalahan nalika nambihan pangiriman laporan. Mangga cobian deui engké. ({0})"
+        },
+        "update": {
+            "title": "Teu Tiasa Ngamutahirkeun Pangiriman Laporan",
+            "description": "Aya kasalahan nalika ngamutahirkeun pangiriman laporan. Mangga cobian deui engké. ({0})"
+        },
+        "cancel": {
+            "title": "Teu Tiasa Ngabolaykeun Pangiriman Laporan",
+            "description": "Aya kasalahan nalika ngabatalkeun pangiriman laporan. Mangga cobian deui engké. ({0})"
+        },
+        "archive": {
+            "title": "Gagal Ngarsipkeun Pangiriman Laporan",
+            "description": "Aya kasalahan nalika ngarsipkeun pangiriman laporan. Mangga cobian deui engké. ({0})"
+        },
+        "unarchive": {
+            "title": "Gagal Ngaluarkeun Pangiriman Laporan tina Arsip",
+            "description": "Aya kasalahan nalika ngaluarkeun pangiriman laporan tina arsip. Mangga cobian deui engké. ({0})"
+        },
+        "add_to_report": {
+            "title": "Gagal Nambihan Pangiriman Laporan kana Laporan Resmi",
+            "description": "Aya kasalahan nalika nambihan pangiriman laporan kana laporan resmi. Mangga cobian deui engké. ({0})"
+        },
+        "remove_from_report": {
+            "title": "Gagal Ngahapus Pangiriman Laporan tina Laporan Resmi",
+            "description": "Aya kasalahan nalika ngahapus pangiriman laporan tina laporan resmi. Mangga cobian deui engké. ({0})"
+        },
+        "not_found": "Pangiriman laporan teu kapendak.",
+        "required_fields": "Pedaran, ID kacamatan, sareng ID jinis musibah wajib dieusi.",
+        "description_must_be_text": "Pedaran kedah mangrupa téks.",
+        "already_in_report": "Pangiriman laporan ieu parantos ditambihkeun kana laporan resmi éta.",
+        "not_owner": "Anjeun sanés nu gaduh pangiriman laporan ieu.",
+        "archived_cannot_update": "Pangiriman laporan anu parantos diarsipkeun teu tiasa diropéa.",
+        "verified_cannot_update": "Pangiriman laporan anu parantos diverifikasi atanapi ditolak teu tiasa diropéa.",
+        "picture_not_found": "Poto pangiriman laporan teu kapendak.",
+        "add_to_report_failed": "Pangiriman laporan gagal ditambihkeun kana laporan resmi."
+    }
+}

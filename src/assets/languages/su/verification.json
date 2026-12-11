@@ -1,0 +1,32 @@
+{
+    "title": "Verifikasi",
+    "status": {
+        "title": "Status",
+        "verified": "Parantos Diverifikasi",
+        "rejected": "Ditolak",
+        "waiting": "Ngantosan Verifikasi"
+    },
+    "time": {
+        "title": "Waktos"
+    },
+    "reason": {
+        "title": "Alesan"
+    },
+    "verifier": {
+        "title": "Nu Ngalakukeun Verifikasi"
+    },
+    "errors": {
+        "verify": {
+            "title": "Gagal Verifikasi Pangiriman Laporan",
+            "description": "Aya kasalahan nalika mariksa pangiriman laporan. Mangga cobian deui engké. ({0})"
+        },
+        "required_fields": "Status sareng ID pangiriman laporan wajib dieusi.",
+        "invalid_status": "Status verifikasi teu sah.",
+        "reason_must_be_text": "Alesan kedah mangrupa téks.",
+        "already_verified": "Pangiriman laporan ieu parantos diverifikasi.",
+        "submission_not_in_database": "ID pangiriman laporan teu kapendak dina pangkalan data."
+    },
+    "responses": {
+        "saved": "Parantos hasil disimpen kana pangkalan data."
+    }
+}

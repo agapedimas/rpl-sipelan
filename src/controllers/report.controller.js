@@ -16,7 +16,7 @@ async function add(req, res) {
 
     // Jangan kirim respons sukses jika report atau relasi submission gagal disimpan.
     if (reportId == null)
-        return ResponseUtil.sendApiResponse(res, 500, "Could not save report.");
+        return ResponseUtil.sendApiResponse(res, 500, ResponseUtil.getLocalizedMessage(req, "report.errors.save_failed"));
     else 
         return ResponseUtil.sendApiResponse(res, 200, null, { reportId: reportId });
 }
@@ -76,7 +76,7 @@ async function getPicture(req, res) {
         }
     }
     
-    return ResponseUtil.sendApiResponse(res, 404, "Report picture is not found.");
+    return ResponseUtil.sendApiResponse(res, 404, ResponseUtil.getLocalizedMessage(req, "report.errors.picture_not_found"));
 }
 
 /** @type {import("express").RequestHandler} */
@@ -87,7 +87,7 @@ async function archive(req, res) {
     if (isSuccess)
         return ResponseUtil.sendApiResponse(res, 200);
     else
-        return ResponseUtil.sendApiResponse(res, 500, "Something went wrong");
+        return ResponseUtil.sendApiResponse(res, 500, ResponseUtil.getLocalizedMessage(req, "general.errors.internal_error"));
 }
 /** @type {import("express").RequestHandler} */
 async function unarchive(req, res) {
@@ -97,7 +97,7 @@ async function unarchive(req, res) {
     if (isSuccess)
         return ResponseUtil.sendApiResponse(res, 200);
     else
-        return ResponseUtil.sendApiResponse(res, 500, "Something went wrong");
+        return ResponseUtil.sendApiResponse(res, 500, ResponseUtil.getLocalizedMessage(req, "general.errors.internal_error"));
 }
 
 /** @type {import("express").RequestHandler} */
@@ -108,14 +108,14 @@ async function updateInfo(req, res) {
     if (submissionIds) {
         const isSubmissionsUpdated = await ReportService.setSubmissionToBePartOfReport(reportId, submissionIds);
         if (isSubmissionsUpdated == false)
-            return ResponseUtil.sendApiResponse(res, 500, "Unable to update submission consolidation.");
+            return ResponseUtil.sendApiResponse(res, 500, ResponseUtil.getLocalizedMessage(req, "report.errors.consolidation_update_failed"));
     }
     const isUpdateSuccess = await ReportService.updateInfo(reportId, { title, description, status });
 
     if (isUpdateSuccess)
-        return ResponseUtil.sendApiResponse(res, 200, "Report updated.");
+        return ResponseUtil.sendApiResponse(res, 200, ResponseUtil.getLocalizedMessage(req, "report.responses.updated"));
     else
-        return ResponseUtil.sendApiResponse(res, 500, "Something went wrong.");
+        return ResponseUtil.sendApiResponse(res, 500, ResponseUtil.getLocalizedMessage(req, "general.errors.internal_error"));
 }
 
 module.exports = {

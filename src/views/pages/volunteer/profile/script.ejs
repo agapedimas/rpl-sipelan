@@ -18,4 +18,12 @@
             ]
         });     
     }
+
+    languageSelect.value = document.documentElement.lang;
+    languageSelect.onchange = async function() {
+        const formData = new FormData();
+        const response = await fetch("/language/" + this.value, { method: "POST" });
+        if (response.ok)
+            location.reload();
+    }
 </script>

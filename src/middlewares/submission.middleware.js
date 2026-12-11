@@ -25,10 +25,10 @@ async function checkDistrictAccess(req, res, next) {
     const account = await AccountService.findByAccountId(accountId);
 
     if (account == null)
-        return ResponseUtil.sendApiResponse(res, 403, "Account is not found.");
+        return ResponseUtil.sendApiResponse(res, 403, ResponseUtil.getLocalizedMessage(req, "general.errors.account_not_found"));
 
     if (String(account.districtId) !== String(districtId))
-        return ResponseUtil.sendApiResponse(res, 403, "You do not have access to this district.");
+        return ResponseUtil.sendApiResponse(res, 403, ResponseUtil.getLocalizedMessage(req, "general.errors.district_access_denied"));
 
     return next();
 }
@@ -42,7 +42,7 @@ async function checkRequiredFields(req, res, next) {
     let { description, districtId, disasterTypeId } = req.body;
 
     if (ValidatorUtil.areFieldsEmpty([description, districtId, disasterTypeId]) === true) {
-        return ResponseUtil.sendApiResponse(res, 422, "Description, District ID, and Disaster Type ID are required.");
+        return ResponseUtil.sendApiResponse(res, 422, ResponseUtil.getLocalizedMessage(req, "submission.errors.required_fields"));
     }
 
     return next();
@@ -58,12 +58,12 @@ async function checkValidity(req, res, next) {
 
     if (description != null) {
         if (typeof description !== "string")
-                return ResponseUtil.sendApiResponse(res, 400, "Description must be a string.");
+                return ResponseUtil.sendApiResponse(res, 400, ResponseUtil.getLocalizedMessage(req, "submission.errors.description_must_be_text"));
     }
 
     if (pictureBuffer != null) {
         if (pictureBuffer.length > 3_000_000)
-            return ResponseUtil.sendApiResponse(res, 400, "File size should not exceed 3 MB.");
+            return ResponseUtil.sendApiResponse(res, 400, ResponseUtil.getLocalizedMessage(req, "general.errors.file_too_large"));
     }
 
     return next();
@@ -78,13 +78,13 @@ async function checkExistence(req, res, next) {
 
     if (districtId != null) {
         if (await DistrictService.doesDistrictExist(districtId) === false) {
-            return ResponseUtil.sendApiResponse(res, 400, "District with id '" + districtId + "' is not found.");
+            return ResponseUtil.sendApiResponse(res, 400, ResponseUtil.getLocalizedMessage(req, "domicile.district.errors.not_found", districtId));
         }
     }
 
     if (disasterTypeId != null) {
         if (await DisasterTypeService.doesDisasterTypeExist(disasterTypeId) === false) {
-            return ResponseUtil.sendApiResponse(res, 400, "Disaster type with id '" + disasterTypeId + "' is not found.");
+            return ResponseUtil.sendApiResponse(res, 400, ResponseUtil.getLocalizedMessage(req, "disaster_type.errors.not_found", disasterTypeId));
         }
     }
 
@@ -95,19 +95,19 @@ async function checkExistence(req, res, next) {
         // Only Officers can accesss archived reports
         if (accountRole == "officer") {
             if (await ReportService.doesReportExist(reportId) === false) {
-                return ResponseUtil.sendApiResponse(res, 400, "Report with id '" + reportId + "' is not found.");
+                return ResponseUtil.sendApiResponse(res, 400, ResponseUtil.getLocalizedMessage(req, "report.errors.not_found_by_id", reportId));
             }
         }
         else {
             if (await ReportService.doesReportExistOrNotArchived(reportId) === false) {
-                return ResponseUtil.sendApiResponse(res, 400, "Report with id '" + reportId + "' is not found.");
+                return ResponseUtil.sendApiResponse(res, 400, ResponseUtil.getLocalizedMessage(req, "report.errors.not_found_by_id", reportId));
             }
         }
     }
 
     if (submissionId != null) {
         if (await SubmissionService.doesSubmissionExist(submissionId) === false) {
-            return ResponseUtil.sendApiResponse(res, 400, "Submission is not found.");
+            return ResponseUtil.sendApiResponse(res, 400, ResponseUtil.getLocalizedMessage(req, "submission.errors.not_found"));
         }
 
         if (await SubmissionService.isSubmissionArchived(submissionId) === true || await VerificationService.isSubmissionVerified(submissionId) === false) {
@@ -117,7 +117,7 @@ async function checkExistence(req, res, next) {
             
             // Only Officers, Volunteers, and submission's owner can access archived or unverified submissions
             if (["officer", "volunteer"].includes(accountRole) === false && submissionOwnerId !== accountId) {
-                return ResponseUtil.sendApiResponse(res, 400, "Submission is not found.");
+                return ResponseUtil.sendApiResponse(res, 400, ResponseUtil.getLocalizedMessage(req, "submission.errors.not_found"));
             }
         }
     }
@@ -134,7 +134,7 @@ async function checkDuplicates(req, res, next) {
 
     if (reportId != null && submissionId != null) {
         if (await SubmissionService.isSubmissionAlreadyAddedToReport(submissionId, reportId) == true) {
-                return ResponseUtil.sendApiResponse(res, 409, "This submission is already added to that report.");
+                return ResponseUtil.sendApiResponse(res, 409, ResponseUtil.getLocalizedMessage(req, "submission.errors.already_in_report"));
         }
     }
 
@@ -152,7 +152,7 @@ async function checkOwnershipAccess(req, res, next) {
     const citizenId = await SubmissionService.getCitizenId(submissionId);
 
     if (citizenId !== accountId)
-        return ResponseUtil.sendApiResponse(res, 403, "You do not own this submission.");
+        return ResponseUtil.sendApiResponse(res, 403, ResponseUtil.getLocalizedMessage(req, "submission.errors.not_owner"));
 
     return next();
 }
@@ -165,10 +165,10 @@ async function checkEditAccess(req, res, next) {
     const { submissionId } = req.params;
 
     if (await SubmissionService.isSubmissionArchived(submissionId) === true)
-        return ResponseUtil.sendApiResponse(res, 400, "Archived submission cannot be updated.");
+        return ResponseUtil.sendApiResponse(res, 400, ResponseUtil.getLocalizedMessage(req, "submission.errors.archived_cannot_update"));
 
     if (await VerificationService.isSubmissionVerifiedOrRejected(submissionId) === true)
-        return ResponseUtil.sendApiResponse(res, 400, "Verified or rejected submission cannot be updated.");
+        return ResponseUtil.sendApiResponse(res, 400, ResponseUtil.getLocalizedMessage(req, "submission.errors.verified_cannot_update"));
 
     return next();
 }

@@ -1,0 +1,70 @@
+{
+    "title": "Golongan Catatan",
+    "name": {
+        "title": "Goar"
+    },
+    "isSummarized": {
+        "title": "Patuduhon di Ringkasan"
+    },
+    "type": {
+        "title": "Ragam Data",
+        "number": "Angka",
+        "string": "Hata",
+        "boolean": "Olo/ Ndang"
+    },
+    "unit": {
+        "title": "Satuan",
+        "tips": "Pasahat tanda _ asa muse boi sipasusi tu sada nilai di tikki na mangihut."
+    },
+    "add_dialog": {
+        "title": "Golongan Catatan na Imbaru"
+    },
+    "edit_dialog": {
+        "title": "Ubah Golongan Catatan"
+    },
+    "not_selected": "Dang adong golongan catatan naung dipillit",
+    "delete_dialog": {
+        "title": "Paehon Golongan Catatan",
+        "confirmation": {
+            "title": "Naung porsea do ho naeng paehon {0}?",
+            "description": "Golongan {0} dang hea dope dipangke, asa ndang adong panghorhonna tu pangiriman laporan manang laporan resmi na asing."
+        }
+    },
+    "deactivate_dialog": {
+        "title": "Nonaktifhon Golongan Catatan",
+        "confirmation": {
+            "title": "Naung porsea do ho naeng manonaktifhon {0}?",
+            "description": "Dung i, golongan {0} ndang boi dipangke be. On ndang manghorhon tu laporan resmi naung hea manganggo golongan on. Admin boi mangaktifhon muse di tikki sadia pe."
+        }
+    },
+    "activate_dialog": {
+        "title": "Aktifhon Golongan Catatan",
+        "confirmation": {
+            "title": "Naung porsea do ho naeng mangaktifhon {0}?",
+            "description": "Golongan {0} boi dipangke muse songon na somal."
+        }
+    },
+    "boolean": {
+        "true": "Olo",
+        "false": "Ndang"
+    },
+    "errors": {
+        "add": {
+            "title": "Ndang Gabe Manambai Golongan Catatan",
+            "description": "Adong hasalahan uju manambai golongan catatan. Silakan coba muse sogot. ({0})"
+        },
+        "update": {
+            "title": "Ndang Gabe Paimbaru Golongan Catatan",
+            "description": "Adong hasalahan uju paimbaru golongan catatan. Silakan coba muse sogot. ({0})"
+        },
+        "delete": {
+            "title": "Ndang Gabe Paehon Golongan Catatan",
+            "description": "Adong hasalahan uju paehon golongan catatan. Silakan coba muse sogot. ({0})"
+        },
+        "required_fields": "Goar, ragam, dohot pangaturan ringkasan ingkon diisi.",
+        "name_too_long": "Goar golongan catatan leleng situtu.",
+        "invalid_type": "Ragam data ingkon teks, angka, manang boolean.",
+        "invalid_summary_flag": "Pangaturan ringkasan ingkon boolean.",
+        "not_found": "Golongan catatan ndang jumpang."
+    }
+}

@@ -1,30 +1,28 @@
 {
     "title": "Laporan Resmi",
-    "status": { 
+    "status": {
         "title": "Status",
         "closed": "Ditutup",
         "handling_required": "Butuh Penanganan",
         "no_handling_required": "Tidak Butuh Penanganan"
     },
-    "name": { 
+    "name": {
         "title": "Judul"
     },
-    "description": { 
+    "description": {
         "title": "Deskripsi",
         "message": "Tuliskan deskripsi laporan resmi Anda di sini"
     },
-    "time": { 
+    "time": {
         "title": "Waktu"
     },
-    "location": { 
+    "location": {
         "title": "Lokasi"
     },
-
     "no_domicile_selected": "Pilih domisili untuk melihat laporan resmi",
     "select_domicile_button": {
         "title": "Pilih Domisili"
     },
-
     "not_selected": "Belum ada laporan resmi yang dipilih",
     "details": {
         "title": "Detail"
@@ -41,7 +39,6 @@
             }
         }
     },
-
     "add_dialog": {
         "title": "Laporan Resmi Baru"
     },
@@ -64,20 +61,31 @@
     },
     "errors": {
         "add": {
-            "title": "Laporan resmi gagal ditambahkan",
+            "title": "Gagal Menambah Laporan Resmi",
             "description": "Terjadi kesalahan saat menambahkan laporan resmi. Silakan coba lagi nanti. ({0})"
         },
         "update": {
-            "title": "Laporan resmi gagal diperbarui",
+            "title": "Gagal Memperbarui Laporan Resmi",
             "description": "Terjadi kesalahan saat memperbarui laporan resmi. Silakan coba lagi nanti. ({0})"
         },
         "archive": {
-            "title": "Laporan resmi gagal diarsipkan",
+            "title": "Gagal Mengarsip Laporan Resmi",
             "description": "Terjadi kesalahan saat mengarsipkan laporan resmi. Silakan coba lagi nanti. ({0})"
         },
         "unarchive": {
-            "title": "Laporan resmi gagal dikeluarkan dari arsip",
+            "title": "Gagal Mengeluarkan Laporan Resmi dari Arsip",
             "description": "Terjadi kesalahan saat mengeluarkan laporan resmi dari arsip. Silakan coba lagi nanti. ({0})"
-        }
+        },
+        "not_found": "Laporan resmi tidak ditemukan.",
+        "required_fields": "Judul, deskripsi, status, dan jenis bencana wajib diisi.",
+        "title_too_long": "Judul tidak boleh lebih dari 255 karakter.",
+        "invalid_status": "Status laporan tidak valid.",
+        "not_found_by_id": "Laporan resmi dengan ID '{0}' tidak ditemukan.",
+        "save_failed": "Laporan resmi gagal disimpan.",
+        "picture_not_found": "Foto laporan resmi tidak ditemukan.",
+        "consolidation_update_failed": "Pengaitan submisi laporan gagal diperbarui."
+    },
+    "responses": {
+        "updated": "Laporan resmi berhasil diperbarui."
     }
 }

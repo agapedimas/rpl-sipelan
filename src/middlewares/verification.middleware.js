@@ -14,18 +14,16 @@ function validateVerificationInput(req, res, next) {
 
     // Validasi lebih awal agar request tidak valid tidak memicu query lanjutan.
     if (ValidatorUtil.areFieldsEmpty([status, submissionId])) {
-        return ResponseUtil.sendApiResponse(
-            res, 422, "Status, and submissionId are required."
-        );
+        return ResponseUtil.sendApiResponse(res, 422, ResponseUtil.getLocalizedMessage(req, "verification.errors.required_fields"));
     }
 
     if (!["verified", "rejected"].includes(status)) {
-        return ResponseUtil.sendApiResponse(res, 400, "Invalid verification status.");
+        return ResponseUtil.sendApiResponse(res, 400, ResponseUtil.getLocalizedMessage(req, "verification.errors.invalid_status"));
     }
 
     if (status === "rejected") {
         if (typeof reason !== "string") {
-            return ResponseUtil.sendApiResponse(res, 400, "Reason must be a string.");
+            return ResponseUtil.sendApiResponse(res, 400, ResponseUtil.getLocalizedMessage(req, "verification.errors.reason_must_be_text"));
         }
     }
 
@@ -45,7 +43,7 @@ async function checkDistrictAccess(req, res, next) {
     const submission = await SubmissionService.findBySubmissionId(submissionId);
 
     if (submission.districtId !== accountDistrictId)
-        return ResponseUtil.sendApiResponse(res, 403, "You do not have access to this district.");
+        return ResponseUtil.sendApiResponse(res, 403, ResponseUtil.getLocalizedMessage(req, "general.errors.district_access_denied"));
     
     return next();
 }
@@ -63,7 +61,7 @@ async function checkDistrictOrOwnerAccess(req, res, next) {
 
     // Make sure that Officers and Volunteers are only allowed to access submission on their district
     if (submission.districtId !== accountDistrictId)
-        return ResponseUtil.sendApiResponse(res, 403, "You do not have access to this district.");
+        return ResponseUtil.sendApiResponse(res, 403, ResponseUtil.getLocalizedMessage(req, "general.errors.district_access_denied"));
     
     return next();
 }
@@ -79,7 +77,7 @@ async function checkIsVerifiedBefore(req, res, next) {
     const verification = await VerificationService.findBySubmissionId(submissionId);
 
     if (verification != null)
-        return ResponseUtil.sendApiResponse(res, 403, "This submission is already verified.");
+        return ResponseUtil.sendApiResponse(res, 403, ResponseUtil.getLocalizedMessage(req, "verification.errors.already_verified"));
     
     return next();
 }

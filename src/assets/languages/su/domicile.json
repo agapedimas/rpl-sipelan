@@ -1,0 +1,194 @@
+{
+    "title": "Tempat Cicing",
+    "select_dialog": {
+        "title": "Pilih Tempat Cicing",
+        "province": {
+            "title": "Pilih Provinsi"
+        },
+        "city": {
+            "title": "Pilih Kota"
+        },
+        "district": {
+            "title": "Pilih Kacamatan"
+        }
+    },
+    "name": {
+        "title": "Nami",
+        "errors": {
+            "INVALID": "Nami mung tiasa dieusi ku hurup.",
+            "TOO_SHORT": "Nami kedah sahenteuna 3 karakter.",
+            "TOO_LONG": "Nami maksimal 255 karakter."
+        }
+    },
+    "district": {
+        "title": "Kacamatan",
+        "add_dialog": {
+            "title": "Kacamatan Anyar"
+        },
+        "edit_dialog": {
+            "title": "Édit Kacamatan"
+        },
+        "delete_dialog": {
+            "title": "Hapus Kacamatan",
+            "confirmation": {
+                "title": "Naha anjeun yakin badé ngahapus {0}?",
+                "description": "Kacamatan {0} teu acan kantos dianggo, janten moal aya pangaruhna kana data mana waé."
+            }
+        },
+        "deactivate_dialog": {
+            "title": "Nonaktipkeun Kacamatan",
+            "confirmation": {
+                "title": "Naha anjeun yakin badé nganonaktipkeun {0}?",
+                "description": "Sanggeusna, kacamatan {0} moal tiasa dianggo. Ieu moal mangaruhan data anu kantos nganggo kacamatan ieu. Admin tiasa ngaktipkeun deui iraha waé."
+            }
+        },
+        "activate_dialog": {
+            "title": "Aktipkeun Kacamatan",
+            "confirmation": {
+                "title": "Naha anjeun yakin badé ngaktipkeun {0}?",
+                "description": "Kacamatan {0} tiasa dianggo deui sapertos biasa."
+            }
+        },
+        "errors": {
+            "add": {
+                "title": "Gagal Nambihan Kacamatan",
+                "description": "Aya kasalahan nalika nambihan kacamatan. Mangga cobian deui engké. ({0})"
+            },
+            "update": {
+                "title": "Gagal Ngamutahirkeun Kacamatan",
+                "description": "Aya kasalahan nalika ngamutahirkeun kacamatan. Mangga cobian deui engké. ({0})"
+            },
+            "delete": {
+                "title": "Gagal Ngahapus Kacamatan",
+                "description": "Aya kasalahan nalika ngahapus kacamatan. Mangga cobian deui engké. ({0})"
+            },
+            "not_found": "Kacamatan kalayan ID '{0}' teu kapendak.",
+            "required_fields": "Nami, kode pos, sareng ID kota wajib dieusi.",
+            "postal_code_in_use": "Kacamatan kalayan kode pos '{0}' parantos kadaptar.",
+            "already_exists": "Kacamatan '{0}' di kota '{1}' parantos kadaptar."
+        }
+    },
+    "city": {
+        "title": "Kota",
+        "add_dialog": {
+            "title": "Kota Anyar"
+        },
+        "edit_dialog": {
+            "title": "Édit Kota"
+        },
+        "delete_dialog": {
+            "title": "Hapus Kota",
+            "confirmation": {
+                "title": "Naha anjeun yakin badé ngahapus {0}?",
+                "description": "Kota {0} teu acan kantos dianggo, janten moal aya pangaruhna kana data mana waé."
+            }
+        },
+        "deactivate_dialog": {
+            "title": "Nonaktipkeun Kota",
+            "confirmation": {
+                "title": "Naha anjeun yakin badé nganonaktipkeun {0}?",
+                "description": "Sanggeusna, kota {0} moal tiasa dianggo. Ieu moal mangaruhan data anu kantos nganggo kota ieu. Admin tiasa ngaktipkeun deui iraha waé."
+            }
+        },
+        "activate_dialog": {
+            "title": "Aktipkeun Kota",
+            "confirmation": {
+                "title": "Naha anjeun yakin badé ngaktipkeun {0}?",
+                "description": "Kota {0} tiasa dianggo deui sapertos biasa."
+            }
+        },
+        "errors": {
+            "add": {
+                "title": "Gagal Nambihan Kota",
+                "description": "Aya kasalahan nalika nambihan kota. Mangga cobian deui engké. ({0})"
+            },
+            "update": {
+                "title": "Gagal Ngamutahirkeun Kota",
+                "description": "Aya kasalahan nalika ngamutahirkeun kota. Mangga cobian deui engké. ({0})"
+            },
+            "delete": {
+                "title": "Gagal Ngahapus Kota",
+                "description": "Aya kasalahan nalika ngahapus kota. Mangga cobian deui engké. ({0})"
+            },
+            "required_fields": "Nami sareng ID provinsi wajib dieusi.",
+            "not_found_simple": "Kota teu kapendak.",
+            "not_found": "Kota kalayan ID '{0}' teu kapendak.",
+            "id_required": "ID kota wajib dieusi.",
+            "already_exists": "Kota '{0}' di provinsi '{1}' parantos kadaptar."
+        }
+    },
+    "province": {
+        "title": "Provinsi",
+        "add_dialog": {
+            "title": "Provinsi Anyar"
+        },
+        "edit_dialog": {
+            "title": "Édit Provinsi"
+        },
+        "delete_dialog": {
+            "title": "Hapus Provinsi",
+            "confirmation": {
+                "title": "Naha anjeun yakin badé ngahapus {0}?",
+                "description": "Provinsi {0} teu acan kantos dianggo, janten moal aya pangaruhna kana data mana waé."
+            }
+        },
+        "deactivate_dialog": {
+            "title": "Nonaktipkeun Provinsi",
+            "confirmation": {
+                "title": "Naha anjeun yakin badé nganonaktipkeun {0}?",
+                "description": "Sanggeusna, provinsi {0} moal tiasa dianggo. Ieu moal mangaruhan data anu kantos nganggo provinsi ieu. Admin tiasa ngaktipkeun deui iraha waé."
+            }
+        },
+        "activate_dialog": {
+            "title": "Aktipkeun Provinsi",
+            "confirmation": {
+                "title": "Naha anjeun yakin badé ngaktipkeun {0}?",
+                "description": "Provinsi {0} tiasa dianggo deui sapertos biasa."
+            }
+        },
+        "errors": {
+            "add": {
+                "title": "Gagal Nambihan Provinsi",
+                "description": "Aya kasalahan nalika nambihan provinsi. Mangga cobian deui engké. ({0})"
+            },
+            "update": {
+                "title": "Gagal Ngamutahirkeun Provinsi",
+                "description": "Aya kasalahan nalika ngamutahirkeun provinsi. Mangga cobian deui engké. ({0})"
+            },
+            "delete": {
+                "title": "Gagal Ngahapus Provinsi",
+                "description": "Aya kasalahan nalika ngahapus provinsi. Mangga cobian deui engké. ({0})"
+            },
+            "name_required": "Nami provinsi wajib dieusi.",
+            "not_found_simple": "Provinsi teu kapendak.",
+            "not_found": "Provinsi kalayan ID '{0}' teu kapendak.",
+            "id_required": "ID provinsi wajib dieusi.",
+            "already_exists": "Provinsi '{0}' parantos kadaptar."
+        }
+    },
+    "postal_code": {
+        "title": "Kode Pos"
+    },
+    "filter_active": {
+        "notice": "Némbongkeun data pikeun tempat cicing {0}"
+    },
+    "not_selected": "Teu acan aya tempat cicing anu dipilih",
+    "active_official_reports_count": {
+        "title": "Jumlah Laporan Resmi"
+    },
+    "active_report_submissions_count": {
+        "title": "Jumlah Pangiriman Laporan"
+    },
+    "active_officers_count": {
+        "title": "Jumlah Patugas"
+    },
+    "active_volunteers_count": {
+        "title": "Jumlah Sukarelawan"
+    },
+    "active_citizens_count": {
+        "title": "Jumlah Warga"
+    },
+    "bulk_import": {
+        "title": "Impor sababaraha tempat cicing sakaligus..."
+    }
+}

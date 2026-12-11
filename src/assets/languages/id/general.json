@@ -33,19 +33,25 @@
     "failed": "Gagal",
     "hide": "Sembunyikan",
     "show": "Tampilkan",
-
     "errors": {
         "page_not_found": {
             "title": "Halaman yang Anda cari tidak dapat ditemukan.",
-			"message": "Mungkin ada salah ketik atau masalah lainnya."
+            "message": "Mungkin ada salah ketik atau masalah lainnya."
         },
         "page_forbidden": {
             "title": "Anda tidak memiliki izin untuk melihat halaman ini.",
-			"message": "Periksa kembali URL atau masuk dengan akun yang memiliki izin."
+            "message": "Periksa kembali URL atau masuk dengan akun yang memiliki izin."
         },
         "page_trouble": {
             "title": "Ups...\nSaat ini terjadi kendala.",
-			"message": "Kami sedang menanganinya. Silakan tunggu dan coba lagi nanti."
-        }
+            "message": "Kami sedang menanganinya. Silakan tunggu dan coba lagi nanti."
+        },
+        "district_access_denied": "Anda tidak memiliki akses ke kecamatan ini.",
+        "file_too_large": "Ukuran file tidak boleh lebih dari 3 MB.",
+        "internal_error": "Terjadi kesalahan. Silakan coba lagi nanti.",
+        "account_not_found": "Akun tidak ditemukan.",
+        "sign_in_required": "Silakan masuk untuk melanjutkan.",
+        "access_denied": "Anda tidak memiliki izin untuk melakukan tindakan ini.",
+        "no_files": "Tidak ada file yang diberikan."
     }
 }

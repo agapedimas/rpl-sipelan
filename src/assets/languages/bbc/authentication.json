@@ -1,0 +1,36 @@
+{
+    "signin": {
+        "title": "Masuk",
+        "description": "Masuk asa boi mangaksés laporan na masa di humaliangmu.",
+        "verify": "Verifikasi"
+    },
+    "signup": {
+        "title": "Mendaftar",
+        "description": "Songon na taida, nomor teleponmu dang dope tedaftar tu akun. Ayo, panuhi formulir on asa boi mambahen akun."
+    },
+    "signout": {
+        "title": "Haruar",
+        "confirmation": {
+            "title": "Naung porsea do ho naeng haruar?",
+            "description": "Ho boi masuk muse di tikki sadia pe."
+        }
+    },
+    "verify": {
+        "title": "Horas, {0}!",
+        "description": "Andorang so mangihut, pamasuk kode OTP naung hami kirim tu {0}."
+    },
+    "otpCode": {
+        "title": "Kode OTP",
+        "errors": {
+            "invalid": "Kode OTP sala."
+        }
+    },
+    "change_phone_suggestion": "Salah nomor?",
+    "errors": {
+        "incorrect_credentials": "Email manang sandi sala.",
+        "something_went_wrong": "Adong hasalahan. Coba muse sogot.",
+        "invalid_otp": "Kode OTP ndang valid.",
+        "account_deactivated": "Akun on nunga dinonaktifhon. Hubungi administrator asa dapot informasi na lobi lengkap.",
+        "already_signed_in": "Pangihut nunga masuk."
+    }
+}

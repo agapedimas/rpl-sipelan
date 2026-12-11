@@ -1,0 +1,57 @@
+{
+    "back": "Mulang",
+    "refresh": "Muat Deui",
+    "homepage": "Laman Utama",
+    "delete": "Hapus",
+    "cancel": "Bolaykeun",
+    "ok": "Muhun",
+    "done": "Rengsé",
+    "edit": "Édit",
+    "next": "Salajengna",
+    "previous": "Saméméhna",
+    "choose": "Pilih",
+    "choose_ellipsis": "Pilih...",
+    "verify": "Verifikasi",
+    "change": "Gentos",
+    "save": "Simpen",
+    "submit": "Kirim",
+    "clear": "Beresihan",
+    "search": "Pilarian",
+    "add": "Tambah",
+    "active": "Aktip",
+    "not_active": "Teu Aktip",
+    "activate": "Aktipkeun",
+    "deactivate": "Nonaktipkeun",
+    "archived": "Diarsipkeun",
+    "archive": "Arsipkeun",
+    "unarchive": "Kaluarkeun tina Arsip",
+    "preview": "Pratinjau",
+    "view": "Tingali",
+    "all": "Sadaya",
+    "close": "Tutup",
+    "success": "Dina",
+    "failed": "Gagal",
+    "hide": "Sumputkeun",
+    "show": "Témbongkeun",
+    "errors": {
+        "page_not_found": {
+            "title": "Kaca anu anjeun pilari teu kapendak.",
+            "message": "Panginten aya kasalahan dina nulis atanapi masalah sanésna."
+        },
+        "page_forbidden": {
+            "title": "Anjeun teu gaduh idin pikeun ningali kaca ieu.",
+            "message": "Pariksa deui URL atanapi lebet nganggo akun anu gaduh idin."
+        },
+        "page_trouble": {
+            "title": "Aduh...\nAyeuna nuju aya gangguan.",
+            "message": "Kami nuju ngungkulanana. Mangga antosan sareng cobian deui engké."
+        },
+        "district_access_denied": "Anjeun teu gaduh aksés kana kacamatan ieu.",
+        "file_too_large": "Ukuran berkas teu kénging langkung ti 3 MB.",
+        "internal_error": "Aya kasalahan. Mangga cobian deui engké.",
+        "account_not_found": "Akun teu kapendak.",
+        "sign_in_required": "Mangga lebet heula pikeun neraskeun.",
+        "access_denied": "Anjeun teu gaduh idin pikeun ngalakukeun ieu.",
+        "no_files": "Teu aya berkas anu dipasihkeun."
+    }
+}

@@ -1,0 +1,38 @@
+{
+    "title": "Profil",
+
+    "edit_dialog": {
+        "title": "Édit Profil"
+    },
+
+    "verify_otp_dialog": {
+        "title": "Verifikasi OTP",
+        "description": "Lebetkeun kode OTP anu parantos kami kirimkeun ka {0}."
+    },
+
+    "profile_picture": {
+        "change": {
+            "title": "Gentos Poto Profil",
+            "errors": {
+                "title": "Gagal Ngarobih Poto",
+                "TOO_BIG": "Ukuran berkas teu kénging langkung ti 3 MB.",
+                "NOT_SUPPORTED": "Jinis berkas teu dirojong.",
+                "UNKNOWN": "Aya kasalahan. Mangga cobian deui engké. ({0})"
+            },
+            "success": {
+                "title": "Poto Profil Berhasil Digentos",
+                "description": "Poto profil parantos hasil digentos."
+            }
+        }
+    },
+
+    "ask_admin": "Hubungi admin upami anjeun badé ngarobih inpormasi anjeun.",
+    "ask_officer": "Hubungi patugas di kacamatan anjeun upami anjeun badé ngarobih inpormasi anjeun.",
+
+    "errors": {
+        "title": "Gagal Ngarobih Profil",
+        "UNKNOWN": "Aya kasalahan. Mangga cobian deui engké. ({0})"
+    },
+
+    "language": "Basa"
+}
