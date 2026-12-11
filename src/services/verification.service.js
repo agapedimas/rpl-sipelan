@@ -1,3 +1,4 @@
+const { isMissing, trimString } = require("../utils/serviceInput.util");
 const Verification = require("../models/verification.model");
 const VerificationRepository = require("../repositories/verification.repository");
 
@@ -11,8 +12,10 @@ const VerificationRepository = require("../repositories/verification.repository"
  * @returns { Promise<typeof Verification.prototype.id> }
  */
 async function add(status, time, reason, submissionId, verifierId) {
-    const verificationId = await VerificationRepository.add(status, time, reason, submissionId, verifierId);
-    return verificationId;
+    if (isMissing(status) || isMissing(time) || isMissing(submissionId) || isMissing(verifierId))
+        return null;
+
+    return await VerificationRepository.add(trimString(status), time, isMissing(reason) ? null : trimString(reason), submissionId, verifierId);
 }
 
 /**
@@ -21,8 +24,10 @@ async function add(status, time, reason, submissionId, verifierId) {
  * @returns { Promise<Verification?> }
  */
 async function findBySubmissionId(submissionId) {
-    const verifications = await VerificationRepository.findBySubmissionId(submissionId);
-    return verifications;
+    if (isMissing(submissionId))
+        return null;
+
+    return await VerificationRepository.findBySubmissionId(submissionId);
 }
 
 /**
@@ -30,8 +35,10 @@ async function findBySubmissionId(submissionId) {
  * @returns { Promise<boolean> }
  */
 async function isSubmissionVerifiedOrRejected(submissionId) {
-    const verification = await VerificationRepository.findBySubmissionId(submissionId);
-    return verification !== null;
+    if (isMissing(submissionId))
+        return false;
+
+    return (await VerificationRepository.findBySubmissionId(submissionId)) != null;
 }
 
 /**
@@ -39,8 +46,10 @@ async function isSubmissionVerifiedOrRejected(submissionId) {
  * @returns { Promise<boolean> }
  */
 async function isSubmissionVerified(submissionId) {
-    const verification = await VerificationRepository.findBySubmissionId(submissionId);
-    return verification?.status === "verified";
+    if (isMissing(submissionId))
+        return false;
+
+    return (await VerificationRepository.findBySubmissionId(submissionId))?.status === "verified";
 }
 
 module.exports = {

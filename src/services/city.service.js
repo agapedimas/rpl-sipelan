@@ -1,3 +1,4 @@
+const { isMissing, trimString, hasProvidedFields, hasBlankProvidedField } = require("../utils/serviceInput.util");
 const ProvinceRepository = require("../repositories/province.repository");
 const CityRepository = require("../repositories/city.repository");
 
@@ -10,8 +11,10 @@ const City = require("../models/city.model");
  * @returns { Promise<typeof City.prototype.id> }
  */
 async function add(name, provinceId) {
-    const cityId = await CityRepository.add(name, provinceId);
-    return cityId;
+    if (isMissing(name) || isMissing(provinceId))
+        return null;
+
+    return await CityRepository.add(trimString(name), provinceId);
 }
 
 /**
@@ -23,12 +26,17 @@ async function add(name, provinceId) {
  * @returns { Promise<boolean> }
  */
 async function updateInfo(cityId, updatedInfo) {
-    const isSuccess = 
-        await CityRepository.updateInfo(
-            cityId, 
-            updatedInfo.name,
-            updatedInfo.provinceId);
-    return isSuccess;
+    if (isMissing(cityId) || !hasProvidedFields(updatedInfo, ["name", "provinceId"]))
+        return false;
+
+    if (hasBlankProvidedField(updatedInfo, ["name", "provinceId"]))
+        return false;
+
+    return await CityRepository.updateInfo(
+        cityId,
+        updatedInfo.name == null ? null : trimString(updatedInfo.name),
+        updatedInfo.provinceId
+    );
 }
 
 /**
@@ -36,8 +44,10 @@ async function updateInfo(cityId, updatedInfo) {
  * @returns { Promise<boolean> }
  */
 async function remove(cityId) {
-    const isSuccess = await CityRepository.remove(cityId);
-    return isSuccess;
+    if (isMissing(cityId))
+        return false;
+
+    return await CityRepository.remove(cityId);
 }
 
 /**
@@ -46,13 +56,10 @@ async function remove(cityId) {
  * @returns { Promise<Array<City>> }
  */
 async function findAllByQueryAndProvinceId(query, provinceId) {
-    // Prevent SQL execution if query is empty
-    if (!query)
+    if (isMissing(query) || isMissing(provinceId))
         return [];
-    query = query.trim();
 
-    const cities = await CityRepository.findAllByQueryAndProvinceId(query, provinceId);
-    return cities;
+    return await CityRepository.findAllByQueryAndProvinceId(trimString(query), provinceId);
 }
 
 /**
@@ -60,8 +67,10 @@ async function findAllByQueryAndProvinceId(query, provinceId) {
  * @returns { Promise<Array<City>> }
  */
 async function findAllByProvinceId(provinceId) {
-    const cities = await CityRepository.findAllByProvinceId(provinceId);
-    return cities;
+    if (isMissing(provinceId))
+        return [];
+
+    return await CityRepository.findAllByProvinceId(provinceId);
 }
 
 /**
@@ -69,8 +78,10 @@ async function findAllByProvinceId(provinceId) {
  * @returns { Promise<City?> }
  */
 async function findByCityId(cityId) {
-    const city = await CityRepository.findByCityId(cityId);
-    return city;
+    if (isMissing(cityId))
+        return null;
+
+    return await CityRepository.findByCityId(cityId);
 }
 
 /**
@@ -79,8 +90,10 @@ async function findByCityId(cityId) {
  * @returns { Promise<City?> }
 */
 async function findByCityNameAndProvinceId(cityName, provinceId) {
-    const city = await CityRepository.findByCityNameAndProvinceId(cityName, provinceId);
-    return city;
+    if (isMissing(cityName) || isMissing(provinceId))
+        return null;
+
+    return await CityRepository.findByCityNameAndProvinceId(trimString(cityName), provinceId);
 }
 
 /**
@@ -88,8 +101,10 @@ async function findByCityNameAndProvinceId(cityName, provinceId) {
  * @returns { Promise<boolean> }
  */
 async function doesCityExist(cityId) {
-    const city = await CityRepository.findByCityId(cityId);
-    return city != null;
+    if (isMissing(cityId))
+        return false;
+
+    return (await CityRepository.findByCityId(cityId)) != null;
 }
 
 /**
@@ -97,13 +112,14 @@ async function doesCityExist(cityId) {
  * @returns { Promise<Province?> }
  */
 async function getProvince(cityId) {
-    const city = await CityRepository.findByCityId(cityId);
+    if (isMissing(cityId))
+        return null;
 
+    const city = await CityRepository.findByCityId(cityId);
     if (city == null)
         return null;
 
-    const province = await ProvinceRepository.findByProvinceId(city.provinceId);
-    return province; 
+    return await ProvinceRepository.findByProvinceId(city.provinceId);
 }
 
 module.exports = {

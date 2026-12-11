@@ -1,3 +1,4 @@
+const { isMissing, trimString, hasProvidedFields, hasBlankProvidedField } = require("../utils/serviceInput.util");
 const ImageUtil = require("../utils/image.util");
 const LogRepository = require("../repositories/log.repository");
 const LogCategoryService = require("./logCategory.service");
@@ -33,27 +34,21 @@ function validateLogValue(type, value) {
  * @returns { typeof Log.prototype.id } Log ID
  */
 async function add(reportId, reporterId, logCategoryId, value, time, pictureBuffer) {
+    if ([reportId, reporterId, logCategoryId, value].some(isMissing))
+        return null;
+
+    value = trimString(value);
     const category = await LogCategoryService.findById(logCategoryId);
-    if (!category) {
+    if (!category)
         throw new Error("Log category not found.");
-    }
-
-    if (!validateLogValue(category.type, value)) {
+    if (!validateLogValue(category.type, value))
         throw new Error(`Value '${value}' does not match the category type '${category.type}'.`);
-    }
 
-    const logTime = time || Date.now();
-
-    const logId = await LogRepository.add(
-        value,
-        logTime,
-        pictureBuffer,
-        reporterId,
-        logCategoryId,
-        reportId
+    return await LogRepository.add(
+        value, time == null ? Date.now() : time,
+        pictureBuffer == null ? null : pictureBuffer,
+        reporterId, logCategoryId, reportId
     );
-
-    return logId;
 }
 
 /**
@@ -66,26 +61,24 @@ async function add(reportId, reporterId, logCategoryId, value, time, pictureBuff
  * @returns { Promise<boolean> }
  */
 async function updateInfo(logId, updatedInfo) {
-    if (updatedInfo.logCategoryId || updatedInfo.value) {
-        const categoryId = updatedInfo.logCategoryId;
+    if (isMissing(logId) || !hasProvidedFields(updatedInfo, ["value", "time", "logCategoryId"]))
+        return false;
 
-        if (categoryId) {
-            const category = await LogCategoryService.findById(categoryId);
+    const value = updatedInfo.value == null ? null : trimString(updatedInfo.value);
+    if (hasBlankProvidedField(updatedInfo, ["value", "time", "logCategoryId"]))
+        return false;
 
-            if (!category) 
-                throw new Error("Log category not found.");
-            
-            if (updatedInfo.value && !validateLogValue(category.type, updatedInfo.value))
-                throw new Error(`Value does not match the category type '${category.type}'.`);
-        }
+    if (updatedInfo.logCategoryId != null) {
+        if (isMissing(updatedInfo.logCategoryId))
+            return false;
+        const category = await LogCategoryService.findById(updatedInfo.logCategoryId);
+        if (!category)
+            throw new Error("Log category not found.");
+        if (value != null && !validateLogValue(category.type, value))
+            throw new Error(`Value does not match the category type '${category.type}'.`);
     }
 
-    return await LogRepository.updateInfo(
-        logId,
-        updatedInfo.value,
-        updatedInfo.time,
-        updatedInfo.logCategoryId
-    );
+    return await LogRepository.updateInfo(logId, value, updatedInfo.time, updatedInfo.logCategoryId);
 }
 
 /**
@@ -93,6 +86,9 @@ async function updateInfo(logId, updatedInfo) {
  * @returns { Promise<typeof Log.prototype.picture> }
  */
 async function getPicture(logId) {
+    if (isMissing(logId))
+        return null;
+
     return await LogRepository.getPicture(logId);
 }
 
@@ -102,12 +98,13 @@ async function getPicture(logId) {
  * @returns { Promise<boolean> }
  */
 async function setPicture(logId, pictureBuffer) {
-    const resizedPictureBuffer = await ImageUtil.resizeBuffer(
-        pictureBuffer, {
-            width: 1024, height: 1024,
-            horizontalAlignment: "center", verticalAlignment: "center"
-        }
-    );
+    if (isMissing(logId) || pictureBuffer == null)
+        return false;
+
+    const resizedPictureBuffer = await ImageUtil.resizeBuffer(pictureBuffer, {
+        width: 1024, height: 1024,
+        horizontalAlignment: "center", verticalAlignment: "center"
+    });
     return await LogRepository.updatePicture(logId, resizedPictureBuffer);
 }
 
@@ -116,8 +113,10 @@ async function setPicture(logId, pictureBuffer) {
  * @returns { Promise<Array<LogSummary>> }
  */
 async function getLogSummaryByReportId(reportId) {
-    const logSummaries = await LogRepository.getLogSummaryByReportId(reportId);
-    return logSummaries;
+    if (isMissing(reportId))
+        return [];
+
+    return await LogRepository.getLogSummaryByReportId(reportId);
 }
 
 /**
@@ -125,6 +124,9 @@ async function getLogSummaryByReportId(reportId) {
  * @returns { Promise<boolean> }
  */
 async function removePicture(logId) {
+    if (isMissing(logId))
+        return false;
+
     return await LogRepository.updatePicture(logId, null);
 }
 
@@ -140,6 +142,9 @@ async function findAll() {
  * @returns { Promise<Array<Log>> }
  */
 async function findByLogId(logId) {
+    if (isMissing(logId))
+        return null;
+
     return await LogRepository.findByLogId(logId);
 }
 
@@ -148,6 +153,9 @@ async function findByLogId(logId) {
  * @returns { Promise<Array<Log>> }
  */
 async function findAllByReportId(reportId) {
+    if (isMissing(reportId))
+        return [];
+
     return await LogRepository.findAllByReportId(reportId);
 }
 
@@ -156,6 +164,9 @@ async function findAllByReportId(reportId) {
  * @returns { Promise<Array<Log>> }
  */
 async function findAllByReporterId(reporterId) {
+    if (isMissing(reporterId))
+        return [];
+
     return await LogRepository.findAllByReporterId(reporterId);
 }
 
@@ -164,6 +175,9 @@ async function findAllByReporterId(reporterId) {
  * @returns { Promise<Array<Log>> }
  */
 async function findAllByLogCategoryId(logCategoryId) {
+    if (isMissing(logCategoryId))
+        return [];
+
     return await LogRepository.findAllByLogCategoryId(logCategoryId);
 }
 
@@ -172,6 +186,9 @@ async function findAllByLogCategoryId(logCategoryId) {
  * @returns { Promise<boolean> }
  */
 async function remove(logId) {
+    if (isMissing(logId))
+        return false;
+
     return await LogRepository.remove(logId);
 }
 

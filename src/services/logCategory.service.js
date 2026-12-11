@@ -1,3 +1,4 @@
+const { isMissing, trimString, hasProvidedFields, hasBlankProvidedField } = require("../utils/serviceInput.util");
 const LogCategoryRepository = require("../repositories/logCategory.repository");
 const LogCategory = require("../models/logCategory.model");
 
@@ -13,8 +14,10 @@ async function findAll() {
  * @returns { Promise<Array<LogCategory>> }
  */
 async function findAllByQuery(query) {
-    const logCategories = await LogCategoryRepository.findAllByQuery(query);
-    return logCategories;
+    if (isMissing(query))
+        return [];
+
+    return await LogCategoryRepository.findAllByQuery(trimString(query));
 }
 
 /**
@@ -22,16 +25,20 @@ async function findAllByQuery(query) {
  * @returns { Promise<LogCategory> }
  */
 async function findById(categoryId) {
-    const logCategory = await LogCategoryRepository.findByLogCategoryId(categoryId);
-    return logCategory;
+    if (isMissing(categoryId))
+        return null;
+
+    return await LogCategoryRepository.findByLogCategoryId(categoryId);
 }
 /**
  * @param { typeof LogCategory.prototype.id } logCategoryId 
  * @returns { Promise<boolean> }
  */
 async function doesLogCategoryExist(logCategoryId) {
-    const logCategory = await LogCategoryRepository.findByLogCategoryId(logCategoryId);
-    return logCategory !== null;
+    if (isMissing(logCategoryId))
+        return false;
+
+    return (await LogCategoryRepository.findByLogCategoryId(logCategoryId)) != null;
 }
 
 /**
@@ -42,8 +49,15 @@ async function doesLogCategoryExist(logCategoryId) {
  * @returns { typeof LogCategory.prototype.id } 
  */
 async function add(name, type, unit, isSummarized) {
-    const logCategoryId = await LogCategoryRepository.add(name, type, unit, isSummarized);
-    return logCategoryId;
+    if (isMissing(name) || isMissing(type))
+        return null;
+
+    return await LogCategoryRepository.add(
+        trimString(name),
+        trimString(type),
+        unit == null ? null : trimString(unit),
+        isSummarized == null ? false : isSummarized
+    );
 }
 
 /**
@@ -57,14 +71,19 @@ async function add(name, type, unit, isSummarized) {
  * @returns { Promise<boolean> }
  */
 async function updateInfo(categoryId, updatedInfo) {
-    const isSuccess = await LogCategoryRepository.updateInfo(
+    if (isMissing(categoryId) || !hasProvidedFields(updatedInfo, ["name", "type", "unit", "isSummarized"]))
+        return false;
+
+    if (hasBlankProvidedField(updatedInfo, ["name", "type", "isSummarized"]))
+        return false;
+
+    return await LogCategoryRepository.updateInfo(
         categoryId,
-        updatedInfo.name,
-        updatedInfo.type,
-        updatedInfo.unit,
+        updatedInfo.name == null ? null : trimString(updatedInfo.name),
+        updatedInfo.type == null ? null : trimString(updatedInfo.type),
+        updatedInfo.unit == null ? updatedInfo.unit : trimString(updatedInfo.unit),
         updatedInfo.isSummarized
     );
-    return isSuccess;
 }
 
 /**
@@ -72,8 +91,10 @@ async function updateInfo(categoryId, updatedInfo) {
  * @returns { Promise<boolean> }
  */
 async function remove(categoryId) {
-    const isSuccess = await LogCategoryRepository.remove(categoryId);
-    return isSuccess
+    if (isMissing(categoryId))
+        return false;
+
+    return await LogCategoryRepository.remove(categoryId);
 }
 
 module.exports = {

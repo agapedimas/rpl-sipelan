@@ -1,3 +1,4 @@
+const { isMissing, trimString } = require("../utils/serviceInput.util");
 const Account = require("../models/account.model");
 const Authentication = require("../models/authentication.model");
 const OTP = require("../models/otp.model");
@@ -11,6 +12,9 @@ const OtpService = require("../services/otp.service");
  * @returns { Promise<boolean> }
  */
 async function requestOtp(accountId) {
+    if (isMissing(accountId))
+        return false;
+
     OtpService.generateOtp(accountId);
     return true;
 }
@@ -21,11 +25,15 @@ async function requestOtp(accountId) {
  * @param { boolean }
  */
 function verifyOtp(accountId, otpCode) {
-    // Convert data type
-    accountId = Number(accountId);
-    otpCode = Number(otpCode);
-    const isValid = OtpService.verifyOtp(accountId, otpCode);
-    return isValid;
+    if (isMissing(accountId) || isMissing(otpCode))
+        return false;
+
+    const parsedAccountId = Number(accountId);
+    const parsedOtpCode = Number(trimString(otpCode));
+    if (!Number.isFinite(parsedAccountId) || !Number.isFinite(parsedOtpCode))
+        return false;
+
+    return OtpService.verifyOtp(parsedAccountId, parsedOtpCode);
 }
 
 /**
@@ -34,8 +42,10 @@ function verifyOtp(accountId, otpCode) {
  * @returns { Promise<typeof Authentication.prototype.id }
  */
 async function signIn(accountId, ipAddress) {
-    const authenticationId = await AuthenticationRepository.add(accountId, ipAddress);
-    return authenticationId;
+    if (isMissing(accountId) || isMissing(ipAddress))
+        return null;
+
+    return await AuthenticationRepository.add(accountId, trimString(ipAddress));
 }
 
 /**
@@ -43,6 +53,8 @@ async function signIn(accountId, ipAddress) {
  * @param { Promise<boolean> }
  */
 async function signOut(authenticationId) {
+    if (isMissing(authenticationId))
+        return false;
     const isSuccess = await AuthenticationRepository.remove(authenticationId);
     return isSuccess;
 }
@@ -52,6 +64,8 @@ async function signOut(authenticationId) {
  * @param { Promise<boolean> }
  */
 async function isSignedIn(authenticationId) {
+    if (isMissing(authenticationId))
+        return false;
     const isAuthenticated = await AuthenticationRepository.isAuthenticated(authenticationId);
     return isAuthenticated;
 }

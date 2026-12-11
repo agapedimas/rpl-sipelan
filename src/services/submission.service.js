@@ -1,3 +1,4 @@
+const { isMissing, trimString, hasProvidedFields, hasBlankProvidedField } = require("../utils/serviceInput.util");
 const ImageUtil = require("../utils/image.util");
 const Submission = require("../models/submission.model");
 const Report = require("../models/report.model");
@@ -8,8 +9,10 @@ const SubmissionRepository = require("../repositories/submission.repository");
  * @returns { Promise<Array<Submission>> }
  */
 async function findAllByCitizenId(citizenId) {
-    const submissions = await SubmissionRepository.findAllByCitizenId(citizenId);
-    return submissions;
+    if (isMissing(citizenId))
+        return [];
+
+    return await SubmissionRepository.findAllByCitizenId(citizenId);
 }
 
 /**
@@ -20,8 +23,12 @@ async function findAllByCitizenId(citizenId) {
  * @returns { Promise<Array<SubmissionListItem>> }
  */
 async function findAllByCitizenIdAndQueryOrVerificationStatusOrDisasterTypeId(citizenId, query, verificationStatus, disasterTypeId){
-    const submissions = await SubmissionRepository.findAllByCitizenIdAndQueryOrVerificationStatusOrDisasterTypeId(citizenId, query, verificationStatus, disasterTypeId);
-    return submissions;
+    if (isMissing(citizenId))
+        return [];
+
+    return await SubmissionRepository.findAllByCitizenIdAndQueryOrVerificationStatusOrDisasterTypeId(
+        citizenId, isMissing(query) ? null : trimString(query), verificationStatus, disasterTypeId
+    );
 }
 
 /**
@@ -29,8 +36,10 @@ async function findAllByCitizenIdAndQueryOrVerificationStatusOrDisasterTypeId(ci
  * @returns { Promise<Array<Submission>> }
  */
 async function findAllByDistrictId(districtId) {
-    const submissions = await SubmissionRepository.findAllByDistrictId(districtId);
-    return submissions;
+    if (isMissing(districtId))
+        return [];
+
+    return await SubmissionRepository.findAllByDistrictId(districtId);
 }
 
 /**
@@ -41,8 +50,12 @@ async function findAllByDistrictId(districtId) {
  * @returns { Promise<Array<SubmissionListItem>> }
  */
 async function findAllByDistrictIdAndQueryOrVerificationStatusOrDisasterTypeId(districtId, query, verificationStatus, disasterTypeId){
-    const submissions = await SubmissionRepository.findAllByDistrictIdAndQueryOrVerificationStatusOrDisasterTypeId(districtId, query, verificationStatus, disasterTypeId);
-    return submissions;
+    if (isMissing(districtId))
+        return [];
+
+    return await SubmissionRepository.findAllByDistrictIdAndQueryOrVerificationStatusOrDisasterTypeId(
+        districtId, isMissing(query) ? null : trimString(query), verificationStatus, disasterTypeId
+    );
 }
 
 /**
@@ -50,8 +63,10 @@ async function findAllByDistrictIdAndQueryOrVerificationStatusOrDisasterTypeId(d
  * @returns { Promise<Array<Submission>> }
  */
 async function findAllByReportId(reportId) {
-    const submissions = await SubmissionRepository.findAllByReportId(reportId);
-    return submissions;
+    if (isMissing(reportId))
+        return [];
+
+    return await SubmissionRepository.findAllByReportId(reportId);
 }
 
 /**
@@ -60,8 +75,10 @@ async function findAllByReportId(reportId) {
  * @returns { Promise<Array<SubmissionConsolidationListItem>> }
  */
 async function findAllForConsolidationByDistrictIdAndDisasterTypeId(districtId, disasterTypeId) {
-    const submissions = await SubmissionRepository.findAllForConsolidationByDistrictIdAndDisasterTypeId(districtId, disasterTypeId);
-    return submissions;
+    if (isMissing(districtId) || isMissing(disasterTypeId))
+        return [];
+
+    return await SubmissionRepository.findAllForConsolidationByDistrictIdAndDisasterTypeId(districtId, disasterTypeId);
 }
 
 /**
@@ -69,8 +86,10 @@ async function findAllForConsolidationByDistrictIdAndDisasterTypeId(districtId, 
  * @returns { Promise<Submission?> }
  */
 async function findBySubmissionId(submissionId) {
-    const submission = await SubmissionRepository.findBySubmissionId(submissionId);
-    return submission;
+    if (isMissing(submissionId))
+        return null;
+
+    return await SubmissionRepository.findBySubmissionId(submissionId);
 }
 
 /**
@@ -78,8 +97,10 @@ async function findBySubmissionId(submissionId) {
  * @returns { Promise<boolean> }
  */
 async function doesSubmissionExist(submissionId) {
-    const submission = await SubmissionRepository.findBySubmissionId(submissionId);
-    return submission !== null;
+    if (isMissing(submissionId))
+        return false;
+
+    return (await SubmissionRepository.findBySubmissionId(submissionId)) != null;
 }
 
 /**
@@ -87,8 +108,11 @@ async function doesSubmissionExist(submissionId) {
  * @returns { Promise<boolean> }
  */
 async function doesSubmissionExistOrNotArchived(submissionId) {
+    if (isMissing(submissionId))
+        return false;
+
     const submission = await SubmissionRepository.findBySubmissionId(submissionId);
-    return submission?.isArchived !== true;
+    return submission != null && submission.isArchived !== true;
 }
 
 /**
@@ -96,8 +120,10 @@ async function doesSubmissionExistOrNotArchived(submissionId) {
  * @returns { Promise<boolean> }
  */
 async function isSubmissionArchived(submissionId) {
-    const submission = await SubmissionRepository.findBySubmissionId(submissionId);
-    return submission.isArchived;
+    if (isMissing(submissionId))
+        return false;
+
+    return (await SubmissionRepository.findBySubmissionId(submissionId))?.isArchived === true;
 }
 
 /**
@@ -105,8 +131,10 @@ async function isSubmissionArchived(submissionId) {
  * @returns { Promise<typeof Submission.prototype.districtId?> }
  */
 async function getDistrictId(submissionId) {
-    const submission = await SubmissionRepository.getDistrictId(submissionId);
-    return submission;
+    if (isMissing(submissionId))
+        return null;
+
+    return await SubmissionRepository.getDistrictId(submissionId);
 }
 
 /**
@@ -114,8 +142,10 @@ async function getDistrictId(submissionId) {
  * @returns { Promise<typeof Submission.prototype.citizenId?> }
  */
 async function getCitizenId(submissionId) {
-    const submission = await SubmissionRepository.getCitizenId(submissionId);
-    return submission;
+    if (isMissing(submissionId))
+        return null;
+
+    return await SubmissionRepository.getCitizenId(submissionId);
 }
 
 /**
@@ -123,8 +153,10 @@ async function getCitizenId(submissionId) {
  * @returns { Promise<typeof Submission.prototype.picture> }
  */
 async function getPicture(submissionId) {
-    const picture = await SubmissionRepository.getPicture(submissionId);
-    return picture;
+    if (isMissing(submissionId))
+        return null;
+
+    return await SubmissionRepository.getPicture(submissionId);
 }
 
 /**
@@ -133,8 +165,10 @@ async function getPicture(submissionId) {
  * @returns { Promise<boolean> }
  */
 async function isSubmissionAlreadyAddedToReport(submissionId, reportId) {
-    const result = await SubmissionRepository.getSubmissionIdAndReportIdPair(submissionId, reportId);
-    return result != null;
+    if (isMissing(submissionId) || isMissing(reportId))
+        return false;
+
+    return (await SubmissionRepository.getSubmissionIdAndReportIdPair(submissionId, reportId)) != null;
 }
 
 /**
@@ -143,8 +177,10 @@ async function isSubmissionAlreadyAddedToReport(submissionId, reportId) {
  * @returns { Promise<boolean> }
  */
 async function addSubmissionToReport(submissionId, reportId) {
-    const isSuccess = await SubmissionRepository.addSubmissionToReport(submissionId, reportId);
-    return isSuccess;
+    if (isMissing(submissionId) || isMissing(reportId))
+        return false;
+
+    return await SubmissionRepository.addSubmissionToReport(submissionId, reportId);
 }
 
 /**
@@ -152,8 +188,10 @@ async function addSubmissionToReport(submissionId, reportId) {
  * @returns { Promise<boolean> }
  */
 async function removeSubmissionFromReport(submissionId) {
-    const isSuccess = await SubmissionRepository.removeSubmissionFromReport(submissionId);
-    return isSuccess;
+    if (isMissing(submissionId))
+        return false;
+
+    return await SubmissionRepository.removeSubmissionFromReport(submissionId);
 }
 
 /**
@@ -165,18 +203,15 @@ async function removeSubmissionFromReport(submissionId) {
  * @returns { Promise<typeof Submission.prototype.id> }
  */
 async function add(description, districtId, citizenId, disasterTypeId, pictureBuffer = null) {
-    let processedPictureBuffer = null;
+    if ([description, districtId, citizenId, disasterTypeId].some(isMissing))
+        return null;
 
-    if (pictureBuffer)
-        processedPictureBuffer = await ImageUtil.resizeBuffer(pictureBuffer);
-
-    const time = Date.now();
-
-    const submissionId = await SubmissionRepository.add(
-        description, time, processedPictureBuffer,
-        districtId, citizenId, disasterTypeId);
-
-    return submissionId;
+    description = trimString(description);
+    const processedPictureBuffer = pictureBuffer == null ? null : await ImageUtil.resizeBuffer(pictureBuffer);
+    return await SubmissionRepository.add(
+        description, Date.now(), processedPictureBuffer,
+        districtId, citizenId, disasterTypeId
+    );
 }
 
 /**
@@ -187,11 +222,14 @@ async function add(description, districtId, citizenId, disasterTypeId, pictureBu
  * @returns { Promise<boolean> }
  */
 async function updateInfo(submissionId, description, districtId, disasterTypeId) {
-    const isSuccess = await SubmissionRepository.updateInfo(
-        submissionId, description,
-        districtId, disasterTypeId);
+    if (isMissing(submissionId) || !hasProvidedFields({ description, districtId, disasterTypeId }, ["description", "districtId", "disasterTypeId"]))
+        return false;
+    if (hasBlankProvidedField({ description, districtId, disasterTypeId }, ["description", "districtId", "disasterTypeId"]))
+        return false;
 
-    return isSuccess;
+    return await SubmissionRepository.updateInfo(
+        submissionId, description == null ? null : trimString(description), districtId, disasterTypeId
+    );
 }
 
 /**
@@ -199,8 +237,10 @@ async function updateInfo(submissionId, description, districtId, disasterTypeId)
  * @returns { Promise<boolean> }
  */
 async function archive(submissionId) {
-    const isSuccess = await SubmissionRepository.updateArchivedState(submissionId, true);
-    return isSuccess;
+    if (isMissing(submissionId))
+        return false;
+
+    return await SubmissionRepository.updateArchivedState(submissionId, true);
 }
 
 /**
@@ -208,8 +248,10 @@ async function archive(submissionId) {
  * @returns { Promise<boolean> }
  */
 async function unarchive(submissionId) {
-    const isSuccess = await SubmissionRepository.updateArchivedState(submissionId, false);
-    return isSuccess;
+    if (isMissing(submissionId))
+        return false;
+
+    return await SubmissionRepository.updateArchivedState(submissionId, false);
 }
 
 /**
@@ -218,12 +260,11 @@ async function unarchive(submissionId) {
  * @returns { Promise<boolean> }
  */
 async function setPicture(submissionId, pictureBuffer) {
+    if (isMissing(submissionId) || pictureBuffer == null)
+        return false;
+
     const processedPictureBuffer = await ImageUtil.resizeBuffer(pictureBuffer);
-
-    const isSuccess = await SubmissionRepository.updatePicture(
-        submissionId, processedPictureBuffer);
-
-    return isSuccess;
+    return await SubmissionRepository.updatePicture(submissionId, processedPictureBuffer);
 }
 
 /**
@@ -231,10 +272,10 @@ async function setPicture(submissionId, pictureBuffer) {
  * @returns { Promise<boolean> }
  */
 async function removePicture(submissionId) {
-    const isSuccess = await SubmissionRepository.updatePicture(
-        submissionId, null);
+    if (isMissing(submissionId))
+        return false;
 
-    return isSuccess;
+    return await SubmissionRepository.updatePicture(submissionId, null);
 }
 
 /**
@@ -242,8 +283,10 @@ async function removePicture(submissionId) {
  * @returns { Promise<boolean> }
  */
 async function cancel(submissionId) {
-    const isSuccess = await SubmissionRepository.remove(submissionId);
-    return isSuccess;
+    if (isMissing(submissionId))
+        return false;
+
+    return await SubmissionRepository.remove(submissionId);
 }
 
 module.exports = {
