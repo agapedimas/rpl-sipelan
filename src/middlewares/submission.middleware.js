@@ -145,17 +145,14 @@ async function checkDuplicates(req, res, next) {
  * Cek apakah peng request bisa akses submisi yang diminta
  * @type {import("express").RequestHandler}
  */
-async function checkOwnershipAccessForCitizen(req, res, next) {
+async function checkOwnershipAccess(req, res, next) {
     const accountId = req.session.accountId;
-    const accountRole = await AccountService.getRole(accountId);
     const { submissionId } = req.params;
 
-    if (accountRole === "citizen") {
-        const citizenId = await SubmissionService.getCitizenId(submissionId);
-    
-        if (citizenId !== accountId)
-            return ResponseUtil.sendApiResponse(res, 403, "You do not own this submission.");
-    }
+    const citizenId = await SubmissionService.getCitizenId(submissionId);
+
+    if (citizenId !== accountId)
+        return ResponseUtil.sendApiResponse(res, 403, "You do not own this submission.");
 
     return next();
 }
@@ -182,6 +179,6 @@ module.exports = {
     checkValidity,
     checkDuplicates,
     checkExistence,
-    checkOwnershipAccessForCitizen,
+    checkOwnershipAccess,
     checkEditAccess
 };

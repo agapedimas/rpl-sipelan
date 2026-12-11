@@ -46,26 +46,26 @@ Routes.patchMapping("/api/submission/:submissionId",
     MainMiddleware.accessAsCitizen,
     SubmissionMiddleware.checkValidity,
     SubmissionMiddleware.checkExistence,
-    SubmissionMiddleware.checkOwnershipAccessForCitizen,
+    SubmissionMiddleware.checkOwnershipAccess,
     SubmissionMiddleware.checkEditAccess,
     SubmissionController.updateInfo
 );
 Routes.patchMapping("/api/submission/:submissionId/archive",
-    MainMiddleware.accessAsCitizenOrOfficer,
+    MainMiddleware.accessAsCitizen,
     SubmissionMiddleware.checkExistence,
-    SubmissionMiddleware.checkOwnershipAccessForCitizen,
+    SubmissionMiddleware.checkOwnershipAccess,
     SubmissionController.archive
 );
 Routes.patchMapping("/api/submission/:submissionId/unarchive",
-    MainMiddleware.accessAsCitizenOrOfficer,
+    MainMiddleware.accessAsCitizen,
     SubmissionMiddleware.checkExistence,
-    SubmissionMiddleware.checkOwnershipAccessForCitizen,
+    SubmissionMiddleware.checkOwnershipAccess,
     SubmissionController.unarchive
 );
 Routes.patchMapping("/api/submission/:submissionId/cancel",
     MainMiddleware.accessAsCitizen,
     SubmissionMiddleware.checkExistence,
-    SubmissionMiddleware.checkOwnershipAccessForCitizen,
+    SubmissionMiddleware.checkOwnershipAccess,
     SubmissionController.cancel
 );
 Routes.patchMapping("/api/submission/:submissionId/addToReport",
@@ -86,7 +86,7 @@ Routes.patchMapping("/api/submission/:submissionId/removeFromReport",
 Routes.deleteMapping("/api/submission/:submissionId",
     MainMiddleware.accessAsCitizen,
     SubmissionMiddleware.checkExistence,
-    SubmissionMiddleware.checkOwnershipAccessForCitizen,
+    SubmissionMiddleware.checkOwnershipAccess,
     SubmissionMiddleware.checkEditAccess,
     SubmissionController.cancel
 );
@@ -95,7 +95,7 @@ Routes.deleteMapping("/api/submission/:submissionId",
 Routes.postMapping("/api/submission/:submissionId/picture",
     MainMiddleware.accessAsCitizen,
     SubmissionMiddleware.checkExistence,
-    SubmissionMiddleware.checkOwnershipAccessForCitizen,
+    SubmissionMiddleware.checkOwnershipAccess,
     SubmissionMiddleware.checkEditAccess,
     SubmissionController.setPicture
 );
@@ -103,7 +103,7 @@ Routes.postMapping("/api/submission/:submissionId/picture",
 Routes.deleteMapping("/api/submission/:submissionId/picture",
     MainMiddleware.accessAsCitizen,
     SubmissionMiddleware.checkExistence,
-    SubmissionMiddleware.checkOwnershipAccessForCitizen,
+    SubmissionMiddleware.checkOwnershipAccess,
     SubmissionMiddleware.checkEditAccess,
     SubmissionController.removePicture
 );
