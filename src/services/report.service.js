@@ -199,18 +199,6 @@ async function updateInfo(id, updatedInfo) {
     );
 }
 
-/**
- * Delete report by report id
- * @param { typeof Report.prototype.id } id
- * @returns { Promise<Boolean> }
- */
-async function remove(id) {
-    if (isMissing(id))
-        return false;
-
-    return await ReportRepository.remove(id);
-}
-
 module.exports = {
     findAllByDistrictId, findAllByDistrictIdAndQueryOrStatusOrDisasterTypeId,
     findByReportId, findBySubmissionId,
@@ -222,6 +210,5 @@ module.exports = {
     add,
     setSubmissionToBePartOfReport,
     updateArchivedState,
-    updateInfo,
-    remove
+    updateInfo
 };
