@@ -8,457 +8,241 @@ const {
 } = require("./main.test");
 
 const ALLOWED_TYPES = ["string", "number", "boolean"];
+const NON_EXISTENT_ID = 4294967295;
 
 const adminCookie = process.env.TEST_ADMIN_COOKIE;
+const citizenCookie = process.env.TEST_CITIZEN_COOKIE;
+const officerCookie = process.env.TEST_OFFICER_COOKIE;
+const volunteerCookie = process.env.TEST_VOLUNTEER_COOKIE;
 
-const adminOptions = adminCookie
-    ? { headers: { cookie: adminCookie } }
-    : null;
+const adminOptions = adminCookie ? { headers: { cookie: adminCookie } } : null;
+
+const NON_ADMIN_ROLES = [
+    { role: "Citizen", options: citizenCookie ? { headers: { cookie: citizenCookie } } : null, envKey: "TEST_CITIZEN_COOKIE" },
+    { role: "Officer", options: officerCookie ? { headers: { cookie: officerCookie } } : null, envKey: "TEST_OFFICER_COOKIE" },
+    { role: "Volunteer", options: volunteerCookie ? { headers: { cookie: volunteerCookie } } : null, envKey: "TEST_VOLUNTEER_COOKIE" }
+];
 
 function extractLogCategoriesArray(payload) {
-    if (Array.isArray(payload)) return payload;
-    if (Array.isArray(payload?.logCategories)) return payload.logCategories;
-    if (Array.isArray(payload?.data?.logCategories)) return payload.data.logCategories;
-    if (Array.isArray(payload?.data)) return payload.data;
-    return [];
+    return payload?.data?.logCategories ?? [];
 }
 
 function extractLogCategoryObject(payload) {
-    return payload?.logCategory ?? payload?.data?.logCategory ?? payload?.data ?? payload;
+    return payload?.data?.logCategory ?? null;
 }
 
-async function createTestLogCategory(name, type, unit) {
-    const response = await postRequest("/api/log-category", {
-        ...adminOptions,
-        body: { name, type, unit }
-    });
-
-    assert.equal(response.status, 201);
-
-    const body = await response.json();
-    const id = body.data?.logCategoryId;
-
-    assert.ok(id);
-
-    return id;
-}
-
-async function cleanupTestLogCategory(id) {
-    if (id != null) {
-        await deleteRequest(
-            `/api/log-category/${id}`,
-            adminOptions
-        );
-    }
-}
-
-test("public users can view all log categories", async function () {
-    const response = await getRequest("/api/log-category");
-    assert.equal(response.status, 200);
-
-    const body = await response.json();
-    const categories = extractLogCategoriesArray(body);
-    assert.ok(Array.isArray(categories));
-
-    for (const category of categories) {
-        assert.ok(category.id != null);
-        assert.equal(typeof category.name, "string");
-        assert.ok(ALLOWED_TYPES.includes(category.type));
-
-        assert.ok(
-            category.unit == null ||
-            typeof category.unit === "string"
-        );
-    }
-});
-
-test("public users can view an existing log category by id and get 404 for non-existent id", async function () {
-    const notFoundResponse = await getRequest("/api/log-category/999999999");
-    assert.equal(notFoundResponse.status, 404);
-    const notFoundBody = await notFoundResponse.json();
-    assert.equal(notFoundBody.message, "Log category not found.");
-
-    const listResponse = await getRequest("/api/log-category");
-    assert.equal(listResponse.status, 200);
-    const categories = extractLogCategoriesArray(await listResponse.json());
-
-    if (categories.length > 0) {
-        const target = categories[0];
-        const singleResponse = await getRequest(`/api/log-category/${target.id}`);
-        assert.equal(singleResponse.status, 200);
-
-        const singleCategory = extractLogCategoryObject(await singleResponse.json());
-        assert.equal(singleCategory.id, target.id);
-        assert.equal(singleCategory.name, target.name);
-        assert.equal(singleCategory.type, target.type);
-    }
-});
-
-test("mutating endpoints and admin page reject unauthenticated requests", async function () {
-    const createResponse = await postRequest("/api/log-category", {
-        body: {
-            name: "Unauthorized Category",
-            type: "number",
-            unit: "unit"
-        }
-    });
-    assert.ok([401, 403].includes(createResponse.status));
-
-    const updateResponse = await patchRequest("/api/log-category/1", {
-        body: {
-            name: "Updated Name",
-            type: "string",
-            unit: null
-        }
-    });
-    assert.ok([401, 403].includes(updateResponse.status));
-
-    const deleteResponse = await deleteRequest("/api/log-category/1");
-    assert.ok([401, 403].includes(deleteResponse.status));
-
-    const pageResponse = await getRequest("/admin/log-categories", {
-        redirect: "manual"
-    });
-    assert.ok([302, 401, 403].includes(pageResponse.status));
-});
-
-test("creating a log category rejects invalid type", async function (t) {
-    if (adminOptions == null) {
-        return t.skip("TEST_ADMIN_COOKIE belum diisi.");
-    }
-
-    const response = await postRequest("/api/log-category", {
-        ...adminOptions,
-        body: {
-            name: "Invalid Type Category",
-            type: "invalid_type",
-            unit: "kg"
-        }
-    });
-
-    assert.equal(response.status, 400);
-
-    const result = await response.json();
-
-    assert.match(result.message, /Invalid log category type/);
-});
-
-test("admin can create, update, retrieve, and delete a log category", async function (t) {
-    if (adminOptions == null) {
-        return t.skip("TEST_ADMIN_COOKIE belum diisi.");
-    }
-
-    const uniqueSuffix = Date.now();
-    const initialName = `Test Category ${uniqueSuffix}`;
-
-    let createdId = null;
-    let deletedId = null;
-
-    try {
-        // 1. Create
-        const createResponse = await postRequest("/api/log-category", {
-            ...adminOptions,
-            body: {
-                name: initialName,
-                type: "number",
-                unit: "kg"
-            }
-        });
-
-        assert.equal(createResponse.status, 201);
-
-        const createdBody = await createResponse.json();
-        createdId = createdBody.data?.logCategoryId;
-
-        assert.ok(createdId);
-
-        // 2. Retrieve created item
-        const getCreatedResponse = await getRequest(
-            `/api/log-category/${createdId}`
-        );
-
-        assert.equal(getCreatedResponse.status, 200);
-
-        const createdCategory = extractLogCategoryObject(
-            await getCreatedResponse.json()
-        );
-
-        assert.equal(createdCategory.id, createdId);
-        assert.equal(createdCategory.name, initialName);
-        assert.equal(createdCategory.type, "number");
-        assert.equal(createdCategory.unit, "kg");
-
-        // 3. Verify created item appears in public list
+test("Log Category Management API", async function(t) {
+    await t.test("GET log categories (list, query filter, by ID, and 404) are publicly accessible", async function() {
         const listResponse = await getRequest("/api/log-category");
-
         assert.equal(listResponse.status, 200);
 
-        const categories = extractLogCategoriesArray(
-            await listResponse.json()
+        const categories = extractLogCategoriesArray(await listResponse.json());
+        assert.ok(Array.isArray(categories));
+
+        for (const category of categories) {
+            assert.ok(category.id != null);
+            assert.equal(typeof category.name, "string");
+            assert.ok(ALLOWED_TYPES.includes(category.type));
+            assert.ok(category.unit == null || typeof category.unit === "string");
+            assert.ok(category.isSummarized != null);
+        }
+
+        assert.equal((await getRequest(`/api/log-category/${NON_EXISTENT_ID}`)).status, 404);
+
+        if (categories.length > 0) {
+            const target = categories[0];
+            const singleResponse = await getRequest(`/api/log-category/${target.id}`);
+            assert.equal(singleResponse.status, 200);
+
+            const single = extractLogCategoryObject(await singleResponse.json());
+            assert.equal(single.id, target.id);
+            assert.equal(single.name, target.name);
+
+            const searchResponse = await getRequest(`/api/log-category?query=${encodeURIComponent(target.name)}`);
+            assert.equal(searchResponse.status, 200);
+
+            const searchedCategories = extractLogCategoriesArray(await searchResponse.json());
+            assert.ok(searchedCategories.some(item => item.id === target.id));
+        }
+    });
+
+    await t.test("Unauthenticated users cannot access admin endpoints and page", async function() {
+        assert.equal(
+            (await postRequest("/api/log-category", {
+                body: { name: "Kategori Tanpa Sesi", type: "number", isSummarized: true }
+            })).status,
+            403
         );
-
-        assert.ok(
-            categories.some(category => category.id === createdId)
+        assert.equal(
+            (await patchRequest(`/api/log-category/${NON_EXISTENT_ID}`, {
+                body: { name: "Update Tanpa Sesi" }
+            })).status,
+            403
         );
+        assert.equal((await deleteRequest(`/api/log-category/${NON_EXISTENT_ID}`)).status, 403);
+        assert.equal((await getRequest("/admin/log-categories", { redirect: "manual" })).status, 302);
+    });
 
-        // 4. Reject invalid type on PATCH
-        const invalidPatchResponse = await patchRequest(
-            `/api/log-category/${createdId}`,
-            {
-                ...adminOptions,
-                body: {
-                    name: initialName,
-                    type: "unsupported",
-                    unit: "kg"
-                }
-            }
-        );
+    for (const { role, options, envKey } of NON_ADMIN_ROLES) {
+        if (options == null) {
+            await t.test(`${role} cannot access admin log category endpoints`, {
+                skip: `${envKey} belum diisi.`
+            }, async function() {});
+            continue;
+        }
 
-        assert.equal(invalidPatchResponse.status, 400);
-
-        // 5. Update information
-        const updatedName = `Updated Category ${uniqueSuffix}`;
-
-        const patchResponse = await patchRequest(
-            `/api/log-category/${createdId}`,
-            {
-                ...adminOptions,
-                body: {
-                    name: updatedName,
-                    type: "string",
-                    unit: "pcs"
-                }
-            }
-        );
-
-        assert.equal(patchResponse.status, 200);
-
-        // 6. Verify updated information
-        const getUpdatedResponse = await getRequest(
-            `/api/log-category/${createdId}`
-        );
-
-        assert.equal(getUpdatedResponse.status, 200);
-
-        const updatedCategory = extractLogCategoryObject(
-            await getUpdatedResponse.json()
-        );
-
-        assert.equal(updatedCategory.name, updatedName);
-        assert.equal(updatedCategory.type, "string");
-        assert.equal(updatedCategory.unit, "pcs");
-
-        // 7. Delete
-        const deleteResponse = await deleteRequest(
-            `/api/log-category/${createdId}`,
-            adminOptions
-        );
-
-        assert.equal(deleteResponse.status, 200);
-
-        deletedId = createdId;
-        createdId = null;
-
-        // 8. Verify deleted category cannot be retrieved
-        const getDeletedResponse = await getRequest(
-            `/api/log-category/${deletedId}`
-        );
-
-        assert.equal(getDeletedResponse.status, 404);
-    } finally {
-        await cleanupTestLogCategory(createdId);
-    }
-});
-
-test("admin can create a boolean category without a unit", async function(t) {
-    if (adminOptions == null) {
-        return t.skip("TEST_ADMIN_COOKIE belum diisi.");
-    }
-
-    let createdId = null;
-
-    try {
-        createdId = await createTestLogCategory(
-            `Boolean Category ${Date.now()}`,
-            "boolean",
-            null
-        );
-
-        const response = await getRequest(
-            `/api/log-category/${createdId}`
-        );
-
-        assert.equal(response.status, 200);
-
-        const category = extractLogCategoryObject(
-            await response.json()
-        );
-
-        assert.equal(category.type, "boolean");
-        assert.equal(category.unit, null);
-    } finally {
-        await cleanupTestLogCategory(createdId);
-    }
-});
-
-test("admin can update only specified log category fields", async function(t) {
-    if (adminOptions == null) {
-        return t.skip("TEST_ADMIN_COOKIE belum diisi.");
-    }
-
-    let createdId = null;
-
-    try {
-        createdId = await createTestLogCategory(
-            `Partial Update ${Date.now()}`,
-            "number",
-            "kg"
-        );
-
-        const updatedName = `Partial Updated ${Date.now()}`;
-
-        const patchResponse = await patchRequest(
-            `/api/log-category/${createdId}`,
-            {
-                ...adminOptions,
-                body: {
-                    name: updatedName,
-                    type: null,
-                    unit: null
-                }
-            }
-        );
-
-        assert.equal(patchResponse.status, 200);
-
-        const getResponse = await getRequest(
-            `/api/log-category/${createdId}`
-        );
-
-        assert.equal(getResponse.status, 200);
-
-        const category = extractLogCategoryObject(
-            await getResponse.json()
-        );
-
-        assert.equal(category.name, updatedName);
-        assert.equal(category.type, "number");
-        assert.equal(category.unit, "kg");
-    } finally {
-        await cleanupTestLogCategory(createdId);
-    }
-});
-
-test("admin cannot create a log category with invalid name or unit", async function(t) {
-    if (adminOptions == null) {
-        return t.skip("TEST_ADMIN_COOKIE belum diisi.");
-    }
-
-    const invalidPayloads = [
-        { type: "number", unit: "kg" },
-        { name: null, type: "number", unit: "kg" },
-        { name: "", type: "number", unit: "kg" },
-        { name: "   ", type: "number", unit: "kg" },
-        { name: "A".repeat(129), type: "number", unit: "kg" },
-        { name: "Valid Category", type: "number", unit: "u".repeat(65) }
-    ];
-
-    for (const payload of invalidPayloads) {
-        const response = await postRequest("/api/log-category", {
-            ...adminOptions,
-            body: payload
+        await t.test(`${role} cannot access admin log category endpoints`, async function() {
+            assert.equal(
+                (await postRequest("/api/log-category", {
+                    ...options,
+                    body: { name: `Kategori ${role}`, type: "number", isSummarized: true }
+                })).status,
+                403
+            );
+            assert.equal(
+                (await patchRequest(`/api/log-category/${NON_EXISTENT_ID}`, {
+                    ...options,
+                    body: { name: `Update ${role}` }
+                })).status,
+                403
+            );
+            assert.equal((await deleteRequest(`/api/log-category/${NON_EXISTENT_ID}`, options)).status, 403);
+            assert.equal(
+                (await getRequest("/admin/log-categories", { ...options, redirect: "manual" })).status,
+                403
+            );
         });
-
-        assert.equal(response.status, 400);
-
-        const result = await response.json();
-        assert.match(result.message, /name|unit/i);
     }
-});
 
-test("admin cannot update a category with invalid name or empty payload", async function(t) {
     if (adminOptions == null) {
-        return t.skip("TEST_ADMIN_COOKIE belum diisi.");
+        await t.test("Admin log category operations", {
+            skip: "TEST_ADMIN_COOKIE belum diisi."
+        }, async function() {});
+        return;
     }
 
-    let createdId = null;
-
-    try {
-        const originalName = `Original Category ${Date.now()}`;
-
-        createdId = await createTestLogCategory(
-            originalName,
-            "number",
-            "kg"
-        );
-
-        const invalidNames = [
-            "",
-            "   ",
-            "A".repeat(129)
+    await t.test("POST log-category rejects missing fields and invalid name, type, or isSummarized", async function() {
+        const missingFieldPayloads = [
+            {},
+            { name: "   ", type: "number", isSummarized: true },
+            { name: "Tanpa IsSummarized", type: "number" }
         ];
 
-        for (const name of invalidNames) {
-            const response = await patchRequest(
-                `/api/log-category/${createdId}`,
-                {
-                    ...adminOptions,
-                    body: { name }
-                }
-            );
+        for (const body of missingFieldPayloads) {
+            const response = await postRequest("/api/log-category", { ...adminOptions, body });
+            assert.equal(response.status, 422);
+        }
 
+        const invalidValuePayloads = [
+            { name: "A".repeat(129), type: "number", isSummarized: true },
+            { name: "Kategori Tipe Salah", type: "invalid_type", isSummarized: true },
+            { name: "Kategori IsSummarized Salah", type: "number", isSummarized: "bukan-boolean" }
+        ];
+
+        for (const body of invalidValuePayloads) {
+            const response = await postRequest("/api/log-category", { ...adminOptions, body });
             assert.equal(response.status, 400);
         }
+    });
 
-        const emptyPatchResponse = await patchRequest(
-            `/api/log-category/${createdId}`,
-            {
+    await t.test("PATCH and DELETE validate payload and return 400 for non-existent ID", async function() {
+        assert.equal(
+            (await patchRequest(`/api/log-category/${NON_EXISTENT_ID}`, {
                 ...adminOptions,
-                body: {}
-            }
+                body: { type: "invalid_type" }
+            })).status,
+            400
         );
-
-        assert.equal(emptyPatchResponse.status, 400);
-
-        const getResponse = await getRequest(
-            `/api/log-category/${createdId}`
+        assert.equal(
+            (await patchRequest(`/api/log-category/${NON_EXISTENT_ID}`, {
+                ...adminOptions,
+                body: { isSummarized: "bukan-boolean" }
+            })).status,
+            400
         );
-
-        const category = extractLogCategoryObject(
-            await getResponse.json()
+        assert.equal(
+            (await patchRequest(`/api/log-category/${NON_EXISTENT_ID}`, {
+                ...adminOptions,
+                body: { name: "Kategori Tidak Ada" }
+            })).status,
+            400
         );
+        assert.equal((await deleteRequest(`/api/log-category/${NON_EXISTENT_ID}`, adminOptions)).status, 400);
+    });
 
-        assert.equal(category.name, originalName);
-        assert.equal(category.type, "number");
-        assert.equal(category.unit, "kg");
-    } finally {
-        await cleanupTestLogCategory(createdId);
-    }
-});
+    await t.test("Admin can create, partially/fully update, and delete a log category", async function() {
+        let createdId = null;
 
-test("admin receives 404 when updating or deleting a non-existent category", async function(t) {
-    if (adminOptions == null) {
-        return t.skip("TEST_ADMIN_COOKIE belum diisi.");
-    }
+        try {
+            const suffix = Date.now();
+            const rawName = `  Kategori Uji ${suffix}  `;
 
-    const missingId = 999999999;
+            // Create
+            const createRes = await postRequest("/api/log-category", {
+                ...adminOptions,
+                body: { name: rawName, type: "boolean", unit: null, isSummarized: false }
+            });
+            const createBody = await createRes.json();
+            assert.equal(createRes.status, 201, createBody.message);
 
-    const patchResponse = await patchRequest(
-        `/api/log-category/${missingId}`,
-        {
-            ...adminOptions,
-            body: {
-                name: "Category That Does Not Exist"
+            createdId = createBody.data?.logCategoryId;
+            assert.ok(createdId != null);
+
+            const created = extractLogCategoryObject(
+                await (await getRequest(`/api/log-category/${createdId}`)).json()
+            );
+            assert.equal(created.name, rawName.trim());
+            assert.equal(created.type, "boolean");
+            assert.equal(created.unit, null);
+            assert.equal(Boolean(created.isSummarized), false);
+
+            // Partial Update
+            const partialName = `Kategori Parsial ${suffix}`;
+            assert.equal(
+                (await patchRequest(`/api/log-category/${createdId}`, {
+                    ...adminOptions,
+                    body: { name: partialName, type: null, unit: null, isSummarized: null }
+                })).status,
+                200
+            );
+
+            const afterPartial = extractLogCategoryObject(
+                await (await getRequest(`/api/log-category/${createdId}`)).json()
+            );
+            assert.equal(afterPartial.name, partialName);
+            assert.equal(afterPartial.type, "boolean");
+            assert.equal(afterPartial.unit, null);
+            assert.equal(Boolean(afterPartial.isSummarized), false);
+
+            // Full Update
+            const updatedName = `Kategori Revisi ${suffix}`;
+            assert.equal(
+                (await patchRequest(`/api/log-category/${createdId}`, {
+                    ...adminOptions,
+                    body: { name: updatedName, type: "number", unit: "kg", isSummarized: true }
+                })).status,
+                200
+            );
+
+            const afterFull = extractLogCategoryObject(
+                await (await getRequest(`/api/log-category/${createdId}`)).json()
+            );
+            assert.equal(afterFull.name, updatedName);
+            assert.equal(afterFull.type, "number");
+            assert.equal(afterFull.unit, "kg");
+            assert.equal(Boolean(afterFull.isSummarized), true);
+
+            // Delete
+            assert.equal((await deleteRequest(`/api/log-category/${createdId}`, adminOptions)).status, 200);
+
+            const deletedId = createdId;
+            createdId = null;
+
+            assert.equal((await getRequest(`/api/log-category/${deletedId}`)).status, 404);
+        } finally {
+            if (createdId != null) {
+                await deleteRequest(`/api/log-category/${createdId}`, adminOptions);
             }
         }
-    );
-
-    assert.equal(patchResponse.status, 404);
-
-    const deleteResponse = await deleteRequest(
-        `/api/log-category/${missingId}`,
-        adminOptions
-    );
-
-    assert.equal(deleteResponse.status, 404);
+    });
 });

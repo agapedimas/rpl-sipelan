@@ -6,7 +6,7 @@ const LogCategoryMiddleware = require("../middlewares/logCategory.middleware");
 
 const LogCategoryController = require("../controllers/logCategory.controller");
 
-// Get track record types
+// GET
 Routes.getMapping("/api/log-category",
     LogCategoryController.find
 );
@@ -14,7 +14,7 @@ Routes.getMapping("/api/log-category/:logCategoryId",
     LogCategoryController.findById
 );
 
-// Add track record types
+// POST
 Routes.postMapping("/api/log-category",
     MainMiddleware.accessAsAdmin,
     LogCategoryMiddleware.checkRequiredFields,
@@ -22,7 +22,7 @@ Routes.postMapping("/api/log-category",
     LogCategoryController.add
 );
 
-// Update track record types
+// PATCH
 Routes.patchMapping("/api/log-category/:logCategoryId",
     MainMiddleware.accessAsAdmin,
     LogCategoryMiddleware.checkValidity,
@@ -30,7 +30,7 @@ Routes.patchMapping("/api/log-category/:logCategoryId",
     LogCategoryController.updateInfo
 );
 
-// Delete track record types
+// DELETE
 Routes.deleteMapping("/api/log-category/:logCategoryId",
     MainMiddleware.accessAsAdmin,
     LogCategoryMiddleware.checkExistence,
