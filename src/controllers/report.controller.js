@@ -118,23 +118,11 @@ async function updateInfo(req, res) {
         return ResponseUtil.sendApiResponse(res, 500, "Something went wrong.");
 }
 
-/** @type {import("express").RequestHandler} */
-async function remove(req, res) {
-    const reportId = req.params.reportId;
-    const isSuccess = await ReportService.remove(reportId);
-
-    if (isSuccess)
-        return ResponseUtil.sendApiResponse(res, 200, "Report removed");
-    else
-        return ResponseUtil.sendApiResponse(res, 500, "Something went wrong");
-}
-
 module.exports = {
     add,
     getPicture,
     find, findByReportId, 
     getSuggestion,
     archive, unarchive, 
-    updateInfo,
-    remove
+    updateInfo
 };
