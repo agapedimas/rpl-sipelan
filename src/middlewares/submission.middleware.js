@@ -47,28 +47,6 @@ async function checkRequiredFields(req, res, next) {
 
     return next();
 }
-
-// Memastikan update memiliki setidaknya satu field yang valid.
-async function checkUpdateFields(req, res, next) {
-    const { description, districtId, disasterTypeId } = req.body ?? {};
-
-    const hasAnyField = [
-        description,
-        districtId,
-        disasterTypeId
-    ].some(value => value !== undefined && value !== null);
-
-    if (!hasAnyField) {
-        return ResponseUtil.sendApiResponse(res, 422, "At least one field must be provided.");
-    }
-
-    if (typeof description === "string" && description.trim() === "") {
-        return ResponseUtil.sendApiResponse(res, 422, "Description cannot be empty.");
-    }
-
-    return next();
-}
-
 /** 
  * Make sure given Title, Description, and Submission IDs is valid
  * @type {import("express").RequestHandler} 
@@ -198,7 +176,6 @@ async function checkEditAccess(req, res, next) {
 module.exports = {
     checkDistrictAccess,
     checkRequiredFields,
-    checkUpdateFields,
     checkValidity,
     checkDuplicates,
     checkExistence,
