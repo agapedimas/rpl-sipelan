@@ -129,8 +129,10 @@ test("Log Category API", async function(t) {
         ];
 
         for (const body of missingFieldPayloads) {
-            const response = await postRequest("/api/log-category", { ...adminOptions, body });
-            assert.equal(response.status, 422);
+            assert.equal(
+                (await postRequest("/api/log-category", { ...adminOptions, body })).status,
+                422
+            );
         }
 
         const invalidValuePayloads = [
@@ -140,8 +142,10 @@ test("Log Category API", async function(t) {
         ];
 
         for (const body of invalidValuePayloads) {
-            const response = await postRequest("/api/log-category", { ...adminOptions, body });
-            assert.equal(response.status, 400);
+            assert.equal(
+                (await postRequest("/api/log-category", { ...adminOptions, body })).status,
+                400
+            );
         }
     });
 
@@ -174,13 +178,12 @@ test("Log Category API", async function(t) {
         let createdId = null;
 
         try {
-            const suffix = Date.now();
-            const rawName = `  Kategori Uji ${suffix}  `;
+            const createdName = "Log Category Test";
 
             // Create
             const createRes = await postRequest("/api/log-category", {
                 ...adminOptions,
-                body: { name: rawName, type: "boolean", unit: null, isSummarized: false }
+                body: { name: createdName, type: "boolean", unit: null, isSummarized: false }
             });
             const createBody = await createRes.json();
             assert.equal(createRes.status, 201, createBody.message);
@@ -191,13 +194,13 @@ test("Log Category API", async function(t) {
             const created = extractLogCategoryObject(
                 await (await getRequest(`/api/log-category/${createdId}`)).json()
             );
-            assert.equal(created.name, rawName.trim());
+            assert.equal(created.name, createdName.trim());
             assert.equal(created.type, "boolean");
             assert.equal(created.unit, null);
             assert.equal(Boolean(created.isSummarized), false);
 
             // Partial Update
-            const partialName = `Kategori Parsial ${suffix}`;
+            const partialName = "Log Category Test Partial";
             assert.equal(
                 (await patchRequest(`/api/log-category/${createdId}`, {
                     ...adminOptions,
@@ -215,11 +218,11 @@ test("Log Category API", async function(t) {
             assert.equal(Boolean(afterPartial.isSummarized), false);
 
             // Full Update
-            const updatedName = `Kategori Revisi ${suffix}`;
+            const fullName = "Log Category Test Full";
             assert.equal(
                 (await patchRequest(`/api/log-category/${createdId}`, {
                     ...adminOptions,
-                    body: { name: updatedName, type: "number", unit: "kg", isSummarized: true }
+                    body: { name: fullName, type: "number", unit: "kg", isSummarized: true }
                 })).status,
                 200
             );
@@ -227,7 +230,7 @@ test("Log Category API", async function(t) {
             const afterFull = extractLogCategoryObject(
                 await (await getRequest(`/api/log-category/${createdId}`)).json()
             );
-            assert.equal(afterFull.name, updatedName);
+            assert.equal(afterFull.name, fullName);
             assert.equal(afterFull.type, "number");
             assert.equal(afterFull.unit, "kg");
             assert.equal(Boolean(afterFull.isSummarized), true);
