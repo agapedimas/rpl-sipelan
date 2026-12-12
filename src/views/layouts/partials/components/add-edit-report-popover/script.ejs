@@ -18,8 +18,8 @@
     const submitAddEditReportButton = document.getElementById("submit<%= component.type %>ReportButton");
     const cancelAddEditReportButton = document.getElementById("cancel<%= component.type %>ReportButton");
 
-    archiveReportButton = window['archiveReportButton'] ?? document.createElement("button");
-    unarchiveReportButton = window['unarchiveReportButton'] ?? document.createElement("button");
+    const archiveReportButton = window['archiveReportButton'] ?? document.createElement("button");
+    const unarchiveReportButton = window['unarchiveReportButton'] ?? document.createElement("button");
 
     if (component.type === "add") {
         document.addEventListener("DOMContentLoaded", async function() {
