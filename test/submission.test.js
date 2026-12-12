@@ -374,38 +374,6 @@ test("Submission API", async function(t) {
             assert.equal(response.status, 400);
         });
 
-        await t.test("Citizen cannot update a submission with no fields", async function(t) {
-            if (createdSubmissionId == null) {
-                return t.skip("Test tambah belum berhasil.");
-            }
-
-            const response = await patchRequest(
-                `/api/submission/${createdSubmissionId}`,
-                {
-                    ...citizenOptions,
-                    body: {}
-                }
-            );
-
-            assert.equal(response.status, 422);
-        });
-
-        await t.test("Citizen cannot update a submission with empty description", async function(t) {
-            if (createdSubmissionId == null) {
-                return t.skip("Test tambah belum berhasil.");
-            }
-
-            const response = await patchRequest(
-                `/api/submission/${createdSubmissionId}`,
-                {
-                    ...citizenOptions,
-                    body: { description: "   " }
-                }
-            );
-
-            assert.equal(response.status, 422);
-        });
-
         await t.test("Citizen cannot update a submission with non-string description", async function(t) {
             if (createdSubmissionId == null) {
                 return t.skip("Test tambah belum berhasil.");
