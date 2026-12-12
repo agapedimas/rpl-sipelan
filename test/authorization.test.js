@@ -14,7 +14,7 @@ const protectedRequestBody = {
 };
 
 test("unauthenticated users cannot create logs", async function() {
-    const response = await postRequest("/api/log", {
+    const response = await postRequest("/api/log/report/1", {
         body: protectedRequestBody
     });
 
@@ -22,7 +22,7 @@ test("unauthenticated users cannot create logs", async function() {
 });
 
 test("invalid session cannot create logs", async function() {
-    const response = await postRequest("/api/log", {
+    const response = await postRequest("/api/log/report/1", {
         headers: {
             cookie: "connect.sid=invalid-session"
         },
@@ -41,7 +41,7 @@ test("anonymous session cannot create logs", async function() {
 
     assert.equal(signInResponse.status, 200);
 
-    const response = await postRequest("/api/log", {
+    const response = await postRequest("/api/log/report/1", {
         cookieJar,
         body: protectedRequestBody
     });

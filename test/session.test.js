@@ -75,12 +75,11 @@ test("different cookie jars maintain separate sessions", async function() {
 });
 
 test("invalid session cookie cannot create an authenticated session", async function() {
-    const response = await postRequest("/api/log", {
+    const response = await postRequest("/api/log/report/1", {
         headers: {
-            cookie: "connect.sid=invalid-session-cookie"
+            cookie: "session_cookie_name=invalid-session-cookie"
         },
         body: {
-            reportId: 1,
             logCategoryId: 1,
             value: "10",
             time: Date.now()
@@ -91,7 +90,7 @@ test("invalid session cookie cannot create an authenticated session", async func
 });
 
 test("unauthenticated users cannot create logs", async function() {
-    const response = await postRequest("/api/log", {
+    const response = await postRequest("/api/log/report/1", {
         body: {
             reportId: 1,
             logCategoryId: 1,
@@ -140,7 +139,7 @@ test("session cannot access protected API after sign-out", async function() {
 
     assert.equal(signOutResponse.status, 302);
 
-    const response = await postRequest("/api/log", {
+    const response = await postRequest("/api/log/report/1", {
         cookieJar,
         body: {
             reportId: 1,
