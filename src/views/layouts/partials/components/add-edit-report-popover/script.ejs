@@ -206,8 +206,22 @@
                     const key = info[0];
                     const newValue = info[1];
 
-                    if (key == "submissionIds")
-                        activeReport["submissionIds"] = newValue.split(",").map(Number);
+                    if (key == "submissionIds") {
+                        let submissionIds = newValue.split(",");
+                        submissionIds = submissionIds.map(function(id) {
+                            if (id == "" || id == null)
+                                return null;
+                            
+                            id = Number(id);
+
+                            if (isNaN(id))
+                                return null;
+                            else
+                                return id;
+                        });
+                        submissionIds = submissionIds.filter(Boolean);
+                        activeReport["submissionIds"] = submissionIds;
+                    }
                     else 
                         activeReport[key] = newValue;
                 }
