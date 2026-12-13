@@ -70,26 +70,69 @@ async function checkRequiredFields(req, res, next) {
  */
 async function checkValidity(req, res, next) {
     const { phone, name, districtId, role, nik } = req.body;
+    const pictureBuffer = req.files?.file?.data;
+    const { languageId } = req.session;
 
     if (phone != null) {
         const phoneValidationResult = ValidatorUtil.checkPhoneNumberValidity(phone);
-        if (phoneValidationResult !== "OK")
-            return ResponseUtil.sendApiResponse(res, 400,
-                LanguageUtil.getString(req.session.languageId, "account.phone.errors." + phoneValidationResult));
+
+        if (phoneValidationResult !== "OK") {
+            let phoneErrorString;
+            
+            if (phoneValidationResult === "INVALID")
+                phoneErrorString = LanguageUtil.getString(languageId, "account.phone.errors.INVALID");
+            if (phoneValidationResult === "TOO_SHORT")
+                phoneErrorString = LanguageUtil.getString(languageId, "account.phone.errors.TOO_SHORT");
+            if (phoneValidationResult === "TOO_LONG")
+                phoneErrorString = LanguageUtil.getString(languageId, "account.phone.errors.TOO_LONG");
+
+            return ResponseUtil.sendApiResponse(res, 400, phoneErrorString);
+        }
     }
 
     if (name != null) {
         const nameValidationResult = ValidatorUtil.checkEntityNameValidity(name);
-        if (nameValidationResult !== "OK")
-            return ResponseUtil.sendApiResponse(res, 400,
-                LanguageUtil.getString(req.session.languageId, "account.name.errors." + nameValidationResult));
+
+        if (nameValidationResult !== "OK") {
+            let nameErrorString;
+
+            if (nameValidationResult === "INVALID")
+                nameErrorString = LanguageUtil.getString(languageId, "account.name.errors.INVALID");
+            if (nameValidationResult === "TOO_SHORT")
+                nameErrorString = LanguageUtil.getString(languageId, "account.name.errors.TOO_SHORT");
+            if (nameValidationResult === "TOO_LONG")
+                nameErrorString = LanguageUtil.getString(languageId, "account.name.errors.TOO_LONG");
+
+            return ResponseUtil.sendApiResponse(res, 400, nameErrorString);
+        }
     }
 
     if (nik != null) {
         const nikValidationResult = ValidatorUtil.checkNikValidity(nik);
-        if (nikValidationResult !== "OK")
-            return ResponseUtil.sendApiResponse(res, 400,
-                LanguageUtil.getString(req.session.languageId, "account.nik.errors." + nikValidationResult));
+
+        if (nikValidationResult !== "OK") {
+            let nikErrorString;
+
+            if (nikValidationResult === "INVALID")
+                nikErrorString = LanguageUtil.getString(languageId, "account.nik.errors.INVALID");
+            
+            return ResponseUtil.sendApiResponse(res, 400, nikErrorString);
+        }
+    }
+    
+    if (pictureBuffer != null) {
+        const pictureValidationResult = await ValidatorUtil.checkImageFileValidityAsync(pictureBuffer);
+        
+        if (pictureValidationResult !== "OK") {
+            let pictureErrorString;
+
+            if (pictureValidationResult === "TOO_BIG")
+                pictureErrorString = LanguageUtil.getString(languageId, "account.picture.errors.TOO_BIG");
+            if (pictureValidationResult === "NOT_SUPPORTED")
+                pictureErrorString = LanguageUtil.getString(languageId, "account.picture.errors.NOT_SUPPORTED");
+
+            return ResponseUtil.sendApiResponse(res, 400, pictureErrorString);
+        }
     }
 
     return next();

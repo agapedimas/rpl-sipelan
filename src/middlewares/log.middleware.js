@@ -1,5 +1,6 @@
 const ResponseUtil = require("../utils/response.util");
 const ValidatorUtil = require("../utils/validator.util");
+const LanguageUtil = require("../utils/language.util");
 
 const AccountService = require("../services/account.service");
 const ReportService = require("../services/report.service");
@@ -46,22 +47,77 @@ async function checkValidity(req, res, next) {
     const { reportId } = req.params;
     let { logCategoryId, value, time } = req.body;
     const pictureBuffer = req.files?.file?.data;
+    let { languageId } = req.session;
 
     if (value != null) {
-        // Should validate value?
+        const logCategory = await LogCategoryService.findByLogCategoryId(logCategoryId);
+        
+        if (logCategory === null) {
+            const errorString = LanguageUtil.getString(languageId, "log.value.errors.NO_CATEGORY");
+            return ResponseUtil.sendApiResponse(res, 400, errorString);
+        }
+
+        if (logCategory.type === "boolean") {
+            let isBooleanValid = true;
+            const errorString = LanguageUtil.getString(languageId, "log.value.errors.INVALID_BOOLEAN");
+            
+            if (typeof value === "string") {
+                if (value !== "true" && value !== "false")
+                    isBooleanValid = false;
+            }
+            else if (typeof value !== "boolean") {
+                isBooleanValid = false;
+            }
+
+            if (isBooleanValid == false)
+                return ResponseUtil.sendApiResponse(res, 400, errorString);
+        }
+        else if (logCategory.type === "number") {
+            let isNumberValid = true;
+            const errorString = LanguageUtil.getString(languageId, "log.value.errors.INVALID_NUMBER");
+            
+            if (typeof value === "number") {
+                value += "";
+            }
+
+            const regex = /[0-9]$/;
+            if (regex.test(value) == false)
+                isNumberValid = false;
+
+            if (isNumberValid == false)
+                return ResponseUtil.sendApiResponse(res, 400, errorString);
+        }
     }
 
     if (time != null) {
         time = Number(time);
         req.body.time = time;
 
-        if (!Number.isSafeInteger(time) || time <= 0 || Number.isNaN(new Date(time).getTime()))
-            return ResponseUtil.sendApiResponse(res, 400, "Time is invalid and should be in UNIX.");
+        const timeValidationResult = await ValidatorUtil.checkUnixTimestamp(time);
+        
+        if (timeValidationResult !== "OK") {
+            let timeErrorString;
+
+            if (timeValidationResult === "INVALID")
+                timeErrorString = LanguageUtil.getString(languageId, "log.time.errors.INVALID");
+
+            return ResponseUtil.sendApiResponse(res, 400, timeErrorString);
+        }
     }
 
     if (pictureBuffer != null) {
-        if (pictureBuffer.length > 3000000)
-            return ResponseUtil.sendApiResponse(res, 400, "File size should not exceed 3 MB.");
+        const pictureValidationResult = await ValidatorUtil.checkImageFileValidityAsync(pictureBuffer);
+        
+        if (pictureValidationResult !== "OK") {
+            let pictureErrorString;
+
+            if (pictureValidationResult === "TOO_BIG")
+                pictureErrorString = LanguageUtil.getString(languageId, "log.picture.errors.TOO_BIG");
+            if (pictureValidationResult === "NOT_SUPPORTED")
+                pictureErrorString = LanguageUtil.getString(languageId, "log.picture.errors.NOT_SUPPORTED");
+
+            return ResponseUtil.sendApiResponse(res, 400, pictureErrorString);
+        }
     } 
 
     return next();

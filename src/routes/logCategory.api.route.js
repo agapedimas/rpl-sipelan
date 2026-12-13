@@ -11,7 +11,7 @@ Routes.getMapping("/api/log-category",
     LogCategoryController.find
 );
 Routes.getMapping("/api/log-category/:logCategoryId",
-    LogCategoryController.findById
+    LogCategoryController.findByLogCategoryId
 );
 
 // POST

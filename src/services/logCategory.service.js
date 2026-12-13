@@ -24,7 +24,7 @@ async function findAllByQuery(query) {
  * @param { typeof LogCategory.prototype.categoryId } categoryId
  * @returns { Promise<LogCategory> }
  */
-async function findById(categoryId) {
+async function findByLogCategoryId(categoryId) {
     if (isMissing(categoryId))
         return null;
 
@@ -98,7 +98,7 @@ async function remove(categoryId) {
 }
 
 module.exports = {
-    findAll, findAllByQuery, findById,
+    findAll, findAllByQuery, findByLogCategoryId,
     doesLogCategoryExist,
     add,
     updateInfo,

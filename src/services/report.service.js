@@ -185,10 +185,7 @@ async function updateArchivedState(id, isArchived) {
  * @returns { Promise<Boolean> }
  */
 async function updateInfo(id, updatedInfo) {
-    if (isMissing(id) || !hasProvidedFields(updatedInfo, ["title", "description", "status"]))
-        return false;
-
-    if (["title", "description", "status"].some(key => updatedInfo[key] != null && isMissing(updatedInfo[key])))
+    if (isMissing(id))
         return false;
 
     return await ReportRepository.updateInfo(

@@ -270,7 +270,7 @@ async function setSubmissionToBePartOfReport(reportId, submissionIds) {
             DELETE FROM PartOfReport
             WHERE reportId = ?
             `,
-            reportId
+            [reportId]
         );
 
         if (submissionIds?.length > 0) {

@@ -15,9 +15,9 @@ async function find(req, res) {
 }
 
 /** @type {import("express").RequestHandler} */
-async function findById(req, res) {
+async function findByLogCategoryId(req, res) {
     const logCategoryId = req.params.logCategoryId;
-    const logCategory = await LogCategoryService.findById(logCategoryId);
+    const logCategory = await LogCategoryService.findByLogCategoryId(logCategoryId);
 
     if (!logCategory)
         return ResponseUtil.sendApiResponse(res, 404, "Log category not found.");
@@ -67,7 +67,7 @@ async function remove(req, res) {
 }
 
 module.exports = {
-    find, findById,
+    find, findByLogCategoryId,
     add, updateInfo,
     remove
 };

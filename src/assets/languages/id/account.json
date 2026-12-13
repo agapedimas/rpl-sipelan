@@ -2,7 +2,12 @@
     "title": "Akun",
     "id": "ID",
     "name": {
-        "title": "Nama"
+        "title": "Nama",
+        "errors": {
+            "INVALID": "Nama orang hanya boleh berupa huruf saja.",
+            "TOO_SHORT": "Nama orang minimal 3 huruf.",
+            "TOO_LONG": "Nama orang tidak boleh lebih dari 255 karakter."
+        }
     },
     "nik": {
         "title": "Nomor Induk Kependudukan",
@@ -16,7 +21,9 @@
     "picture": {
         "title": "Foto Profil",
         "errors": {
-            "TOO_LARGE": "Ukuran foto tidak boleh lebih dari 3 MB."
+            "title": "Gagal Mengunggah Foto",
+            "TOO_BIG": "Ukuran foto tidak boleh lebih dari 3 MB.",
+            "NOT_SUPPORTED": "Jenis foto tidak didukung. Pastikan berupa PNG, JPEG, atau WEBP."
         }
     },
     "phone": {
@@ -113,47 +120,25 @@
     "bulk_import": {
         "title": "Impor akun sekaligus..."
     },
-        "errors": {
-            "add": {
-                "title": "Akun gagal ditambahkan",
-                "description": "Terjadi kesalahan saat menambahkan akun. Silakan coba lagi nanti. ({0})"
-            },
-            "update": {
-                "title": "Akun gagal diperbarui",
-                "description": "Terjadi kesalahan saat memperbarui akun. Silakan coba lagi nanti. ({0})"
-            },
-            "deactivate": {
-                "title": "Akun gagal dinonaktifkan",
-                "description": "Terjadi kesalahan saat menonaktifkan akun. Silakan coba lagi nanti. ({0})"
-            },
-            "activate": {
-                "title": "Akun gagal diaktifkan",
-                "description": "Terjadi kesalahan saat mengaktifkan akun. Silakan coba lagi nanti. ({0})"
-            },
-            "delete": {
-                "title": "Akun gagal dihapus",
-                "description": "Terjadi kesalahan saat menghapus akun. Silakan coba lagi nanti. ({0})"
-            }
-        },
     "errors": {
         "add": {
-            "title": "Akun gagal ditambahkan",
+            "title": "Gagal Menambah Akun",
             "description": "Terjadi kesalahan saat menambahkan akun. Silakan coba lagi nanti. ({0})"
         },
         "update": {
-            "title": "Akun gagal diperbarui",
+            "title": "Gagal Menyimpan Perubahan",
             "description": "Terjadi kesalahan saat memperbarui akun. Silakan coba lagi nanti. ({0})"
         },
         "deactivate": {
-            "title": "Akun gagal dinonaktifkan",
+            "title": "Tidak Dapat Menonaktifkan Akun",
             "description": "Terjadi kesalahan saat menonaktifkan akun. Silakan coba lagi nanti. ({0})"
         },
         "activate": {
-            "title": "Akun gagal diaktifkan",
+            "title": "Tidak Dapat Mengaktifkan Akun",
             "description": "Terjadi kesalahan saat mengaktifkan akun. Silakan coba lagi nanti. ({0})"
         },
         "delete": {
-            "title": "Akun gagal dihapus",
+            "title": "Gagal Menghapus Akun",
             "description": "Terjadi kesalahan saat menghapus akun. Silakan coba lagi nanti. ({0})"
         }
     }

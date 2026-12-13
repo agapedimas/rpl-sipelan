@@ -27,26 +27,41 @@ async function checkRequiredFields(req, res, next) {
 async function checkValidity(req, res, next) {
     let { logCategoryId } = req.params;
     let { name, type, unit, isSummarized } = req.body;
+    let { languageId } = req.session;
 
     if (name != null) {
-        if (name.length > 128)
-            return ResponseUtil.sendApiResponse(res, 400, "Name is too long.");
+        if (name.length > 128) {
+            const errorString = LanguageUtil.getString(languageId, "log_category.name.errors.TOO_LONG");
+            return ResponseUtil.sendApiResponse(res, 400, errorString);
+        }
+    }
+
+    if (unit != null) {
+        if (unit.length > 64) {
+            const errorString = LanguageUtil.getString(languageId, "log_category.unit.errors.TOO_LONG");
+            return ResponseUtil.sendApiResponse(res, 400, errorString);
+        }
     }
 
     if (type != null) {
         const ALLOWED_TYPES = ["string", "number", "boolean"];
         if (ALLOWED_TYPES.includes(type) === false) {
-            return ResponseUtil.sendApiResponse(res, 400, "Data type should be a string, number, or boolean.");
+            const errorString = LanguageUtil.getString(languageId, "log_category.type.errors.INVALID");
+            return ResponseUtil.sendApiResponse(res, 400, errorString);
         }
     }
 
     if (isSummarized != null) {
-        if (isSummarized === "true")
+        if (isSummarized === "true") {
             isSummarized = true;
-        else if (isSummarized === "false")
+        }
+        else if (isSummarized === "false") {
             isSummarized = false;
-        else if (typeof isSummarized !== "boolean")
-            return ResponseUtil.sendApiResponse(res, 400, "IsSummarized should a boolean.");
+        }
+        else if (typeof isSummarized !== "boolean") {
+            const errorString = LanguageUtil.getString(languageId, "log_category.isSummarized.errors.INVALID");
+            return ResponseUtil.sendApiResponse(res, 400, errorString);
+        }
 
         req.body.isSummarized = isSummarized;
     }

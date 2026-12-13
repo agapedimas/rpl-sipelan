@@ -4,7 +4,6 @@ const LanguageUtil = require("../utils/language.util");
 
 const DisasterTypeService = require("../services/disasterType.service");
 
-
 /** 
  * Make sure required fields are providen
  * @type {import("express").RequestHandler} 
@@ -27,15 +26,23 @@ async function checkRequiredFields(req, res, next) {
 async function checkValidity(req, res, next) {
     let { disasterTypeId } = req.params;
     let { name } = req.body;
+    let { languageId } = req.session;
 
     if (name != null) {
-        const nameValidationResult = ValidatorUtil.checkEntityNameValidity(name);
-        if (nameValidationResult !== "OK")
-            return ResponseUtil.sendApiResponse(res, 400,
-                LanguageUtil.getString(req.session.languageId, "disasterType.name.errors." + nameValidationResult));
+        const nameValidationResult = ValidatorUtil.checkEntityNameValidity(name, 3, 128);
+        
+        if (nameValidationResult !== "OK") {
+            let nameErrorString;
 
-        if (name.length > 128)
-            return ResponseUtil.sendApiResponse(res, 400, "Name is too long.");
+            if (nameValidationResult === "INVALID")
+                nameErrorString = LanguageUtil.getString(languageId, "disaster_type.name.errors.INVALID");
+            if (nameValidationResult === "TOO_SHORT")
+                nameErrorString = LanguageUtil.getString(languageId, "disaster_type.name.errors.TOO_SHORT");
+            if (nameValidationResult === "TOO_LONG")
+                nameErrorString = LanguageUtil.getString(languageId, "disaster_type.name.errors.TOO_LONG");
+
+            return ResponseUtil.sendApiResponse(res, 400, nameErrorString);
+        }
     }
 
     return next();

@@ -83,7 +83,6 @@ async function getPicture(req, res) {
 
     if (pictureBuffer != null) {
         res.header("Content-Type", "image/webp");
-    
         return ResponseUtil.sendBufferResponse(res, pictureBuffer);
     }
     // Send placeholder profile picture if not available
@@ -98,21 +97,11 @@ async function setPicture(req, res) {
     const accountId = req.session.accountId;
     const pictureBuffer = req.files.file.data;
 
-    if (pictureBuffer != null) {
-        // Make sure the file size is not beyond limit,
-        // which is 3 MB at maximum
-        if (pictureBuffer.length > 3_000_000)
-            return ResponseUtil.sendApiResponse(res, 400, "File size should not exceed 3 MB.");
-        
-        const isSuccess = await AccountService.setPicture(accountId, pictureBuffer);
-        if (isSuccess)
-            return ResponseUtil.sendApiResponse(res, 201);
-        else
-            return ResponseUtil.sendApiResponse(res, 500, "Something went wrong.");
-    }
-    else {
-        return ResponseUtil.sendApiResponse(res, 400, "No files are providen.");
-    }
+    const isSuccess = await AccountService.setPicture(accountId, pictureBuffer);
+    if (isSuccess)
+        return ResponseUtil.sendApiResponse(res, 201);
+    else
+        return ResponseUtil.sendApiResponse(res, 500, "Something went wrong.");
 }
 
 /** @type {import("express").RequestHandler} */

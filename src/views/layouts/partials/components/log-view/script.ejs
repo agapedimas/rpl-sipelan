@@ -83,6 +83,7 @@
 
     function renderItem(itemData) {
         const imageElement = document.createElement("img");
+        imageElement.classList.add("hidden");
         imageElement.src = "/api/log/" + itemData.id + "/picture";
 
         const timeElement = document.createElement("span");
@@ -131,10 +132,11 @@
         let isImageAvailable = false;
         imageElement.onload = function() {
             isImageAvailable = true;
+            imageElement.classList.remove("hidden");
             itemContainer.classList.add("clickable");
             itemContainer.onclick = o => viewPictureAsync(imageElement.src, imageElement);
         }
-        imageElement.onerror = o => imageElement.src = "";
+        imageElement.onerror = o => imageElement.remove();
 
         if (component.role === "officer" || component.role === "volunteer") {
             itemContainer.oncontextmenu = function(event) {

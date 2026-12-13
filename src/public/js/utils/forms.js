@@ -267,12 +267,18 @@ function registerPhoneInput(input) {
 
 function registerOtpInput(input) {
     input.addEventListener("input", function() {
+        // Limit to numbers only
         this.value = this.value.replace(/[^0-9]/g, "");
     });
 }
 
 function registerNikInput(input) {
     input.addEventListener("input", function() {
+        // Limit to numbers only
+        this.value = this.value.replace(/[^0-9]/g, "");
+        // 16 digits at maximum
+        this.value = this.value.substring(0, 16);
+        // Format
         this.value = Formatter.Nik(this.value, false);
     });
 }

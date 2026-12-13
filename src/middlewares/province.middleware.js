@@ -27,12 +27,23 @@ async function checkRequiredFields(req, res, next) {
  */
 async function checkValidity(req, res, next) {
     let { name } = req.body;
+    let { languageId } = req.session;
 
     if (name != null) {
         const nameValidationResult = ValidatorUtil.checkEntityNameValidity(name);
-        if (nameValidationResult !== "OK")
-            return ResponseUtil.sendApiResponse(res, 400,
-                LanguageUtil.getString(req.session.languageId, "province.name.errors." + nameValidationResult));
+
+        if (nameValidationResult !== "OK") {
+            let nameErrorString;
+
+            if (nameValidationResult === "INVALID")
+                nameErrorString = LanguageUtil.getString(languageId, "domicile.name.errors.INVALID");
+            if (nameValidationResult === "TOO_SHORT")
+                nameErrorString = LanguageUtil.getString(languageId, "domicile.name.errors.TOO_SHORT");
+            if (nameValidationResult === "TOO_LONG")
+                nameErrorString = LanguageUtil.getString(languageId, "domicile.name.errors.TOO_LONG");
+
+            return ResponseUtil.sendApiResponse(res, 400, nameErrorString);
+        }
     }
 
     return next();

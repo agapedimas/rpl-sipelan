@@ -1,20 +1,32 @@
 {
     "title": "Kategori Catatan",
     "name": {
-        "title": "Nama"
+        "title": "Nama",
+        "errors": {
+            "TOO_LONG": "Nama kategori catatan tidak boleh lebih dari 128 karakter."
+        }
     },
     "isSummarized": {
-        "title": "Tampilkan di ringkasan"
+        "title": "Tampilkan di ringkasan",
+        "errors": {
+            "INVALID": "IsSummarized harus berupa Boolean."
+        }
     },
     "type": {
         "title": "Tipe Data",
         "number": "Angka",
         "string": "Kalimat",
-        "boolean": "Ya/Tidak"
+        "boolean": "Ya/Tidak",
+        "errors": {
+            "INVALID": "Jenis tipe data harus berupa String, Boolean, atau Number."
+        }
     },
     "unit": {
         "title": "Unit",
-        "tips": "Beri tanda _ sehingga nanti dapat diisi dengan suatu nilai nantinya."
+        "tips": "Beri tanda _ sehingga nanti dapat diisi dengan suatu nilai nantinya.",
+        "errors": {
+            "TOO_LONG": "Unit tidak boleh lebih dari 64 karakter."
+        }
     },
 
     "add_dialog": {
@@ -52,15 +64,15 @@
     },
     "errors": {
         "add": {
-            "title": "Kategori catatan gagal ditambahkan",
+            "title": "Gagal Menambahkan Kategori Catatan",
             "description": "Terjadi kesalahan saat menambahkan kategori catatan. Silakan coba lagi nanti. ({0})"
         },
         "update": {
-            "title": "Kategori catatan gagal diperbarui",
+            "title": "Gagal Menyimpan Perubahan",
             "description": "Terjadi kesalahan saat memperbarui kategori catatan. Silakan coba lagi nanti. ({0})"
         },
         "delete": {
-            "title": "Kategori catatan gagal dihapus",
+            "title": "Gagal Menghapus Kategori Catatan",
             "description": "Terjadi kesalahan saat menghapus kategori catatan. Silakan coba lagi nanti. ({0})"
         }
     }

@@ -16,27 +16,6 @@ async function redirectToDefaultRoleDashboardPage(req, res) {
     return res.redirect("/reports");
 }
 
-/**
- * Redirect from / to role's dashboard
- * @type {import("express").RequestHandler}
- */
-async function checkIfNeedRedirectToRoleDashboard(req, res, next) {
-    const accountId = req.session.accountId;
-
-    // If user is not signed in, ignore.
-    // Official reports can be accessed by anyone without authentication required.
-    if (accountId == null)
-        return next();
-
-    const accountRole = await AccountService.getRole(accountId);
-    // If user is an officer/volunteer/admin, redirect to their own dashboard.
-    if (accountRole != "citizen") {
-        return res.redirect("/" + accountRole);
-    }
-
-    return next();
-}
-
 module.exports = {
     redirectToDefaultRoleDashboardPage
 }

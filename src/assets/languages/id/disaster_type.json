@@ -1,7 +1,12 @@
 {
     "title": "Jenis Bencana",
     "name": {
-        "title": "Nama"
+        "title": "Nama",
+        "errors": {
+            "INVALID": "Nama hanya boleh berisi huruf.",
+            "TOO_SHORT": "Nama minimal 3 karakter.",
+            "TOO_LONG": "Nama maksimal 128 karakter."
+        }
     },
     "active_official_reports_count": {
         "title": "Total Laporan Resmi"
@@ -24,31 +29,17 @@
             "description": "Kategori {0} belum pernah dipakai sehingga tidak berdampak ke submisi laporan dan laporan resmi mana pun."
         }
     },
-    "deactivate_dialog": {
-        "title": "Nonaktifkan Jenis Bencana",
-        "confirmation": {
-            "title": "Apakah Anda yakin ingin menonaktifkan {0}?",
-            "description": "Setelahnya, bencana {0} tidak dapat dipakai. Tindakan ini tidak akan berpengaruh ke laporan resmi yang pernah menggunakan jenis bencana ini. Admin bisa mengaktifkan kembali kapan saja."
-        }
-    },
-    "activate_dialog": {
-        "title": "Aktifkan Jenis Bencana",
-        "confirmation": {
-            "title": "Apakah Anda yakin ingin mengaktifkan {0}?",
-            "description": "Kategori {0} dapat digunakan kembali seperti pada umumnya."
-        }
-    },
     "errors": {
         "add": {
-            "title": "Jenis bencana gagal ditambahkan",
+            "title": "Gagal Menambahkan Jenis Bencana",
             "description": "Terjadi kesalahan saat menambahkan jenis bencana. Silakan coba lagi nanti. ({0})"
         },
         "update": {
-            "title": "Jenis bencana gagal diperbarui",
+            "title": "Gagal Menyimpan Perubahan",
             "description": "Terjadi kesalahan saat memperbarui jenis bencana. Silakan coba lagi nanti. ({0})"
         },
         "delete": {
-            "title": "Jenis bencana gagal dihapus",
+            "title": "Gagal Menghapus Jenis Bencana",
             "description": "Terjadi kesalahan saat menghapus jenis bencana. Silakan coba lagi nanti. ({0})"
         }
     }

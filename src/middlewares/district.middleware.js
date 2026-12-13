@@ -27,12 +27,36 @@ async function checkRequiredFields(req, res, next) {
  */
 async function checkValidity(req, res, next) {
     let { name, postalCode, cityId } = req.body;
+    let { languageId } = req.session;
 
     if (name != null) {
         const nameValidationResult = ValidatorUtil.checkEntityNameValidity(name);
-        if (nameValidationResult !== "OK")
-            return ResponseUtil.sendApiResponse(res, 400,
-                LanguageUtil.getString(req.session.languageId, "district.name.errors." + nameValidationResult));
+        
+        if (nameValidationResult !== "OK") {
+            let nameErrorString;
+
+            if (nameValidationResult === "INVALID")
+                nameErrorString = LanguageUtil.getString(languageId, "domicile.name.errors.INVALID");
+            if (nameValidationResult === "TOO_SHORT")
+                nameErrorString = LanguageUtil.getString(languageId, "domicile.name.errors.TOO_SHORT");
+            if (nameValidationResult === "TOO_LONG")
+                nameErrorString = LanguageUtil.getString(languageId, "domicile.name.errors.TOO_LONG");
+
+            return ResponseUtil.sendApiResponse(res, 400, nameErrorString);
+        }
+    }
+
+    if (postalCode != null) {
+        const postalCodeValidationResult = ValidatorUtil.checkPostalCodeValidity(postalCode);
+        
+        if (postalCodeValidationResult !== "OK") {
+            let postalCodeErrorString;
+
+            if (postalCodeValidationResult === "INVALID")
+                postalCodeErrorString = LanguageUtil.getString(languageId, "domicile.postal_code.errors.INVALID");
+
+            return ResponseUtil.sendApiResponse(res, 400, postalCodeErrorString);
+        }
     }
 
     return next();
@@ -40,6 +64,7 @@ async function checkValidity(req, res, next) {
 
 /** @type {import("express").RequestHandler} */
 async function checkDuplicates(req, res, next) {
+    let { districtId } = req.params;
     let { name, postalCode, cityId } = req.body;
 
     if (name != null) {
@@ -52,7 +77,7 @@ async function checkDuplicates(req, res, next) {
 
     if (postalCode != null) {
         const district = await DistrictService.findByPostalCode(postalCode);
-        if (district != null) {
+        if (district != null && district.id != districtId) {
             return ResponseUtil.sendApiResponse(res, 409, "District with postal code '" + postalCode + "' is already exist.");
         }
     }

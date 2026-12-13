@@ -38,7 +38,7 @@ async function add(reportId, reporterId, logCategoryId, value, time, pictureBuff
         return null;
 
     value = trimString(value);
-    const category = await LogCategoryService.findById(logCategoryId);
+    const category = await LogCategoryService.findByLogCategoryId(logCategoryId);
     if (!category)
         throw new Error("Log category not found.");
     if (!validateLogValue(category.type, value))
@@ -71,7 +71,7 @@ async function updateInfo(logId, updatedInfo) {
     if (updatedInfo.logCategoryId != null) {
         if (isMissing(updatedInfo.logCategoryId))
             return false;
-        const category = await LogCategoryService.findById(updatedInfo.logCategoryId);
+        const category = await LogCategoryService.findByLogCategoryId(updatedInfo.logCategoryId);
         if (!category)
             throw new Error("Log category not found.");
         if (value != null && !validateLogValue(category.type, value))
@@ -101,11 +101,7 @@ async function setPicture(logId, pictureBuffer) {
     if (isMissing(logId) || pictureBuffer == null)
         return false;
 
-    const resizedPictureBuffer = await ImageUtil.resizeBuffer(pictureBuffer, {
-        width: 1024, height: 1024,
-        horizontalAlignment: "center", verticalAlignment: "center"
-    });
-    return await LogRepository.updatePicture(logId, resizedPictureBuffer);
+    return await LogRepository.updatePicture(logId, pictureBuffer);
 }
 
 /**

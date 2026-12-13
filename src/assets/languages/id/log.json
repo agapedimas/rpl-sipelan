@@ -1,18 +1,27 @@
 {
     "title": "Rekam Jejak",
     "value": {
-        "title": "Isi"
+        "title": "Isi",
+        "errors": {
+            "NO_CATEGORY": "Pastikan terdapat kategori catatan sebelum mengisi rekam jejak.",
+            "INVALID_BOOLEAN": "Isi kategori catatan harus berupa Boolean.",
+            "INVALID_NUMBER": "Isi kategori catatan harus berupa angka.",
+            "INVALID_STRING": "Isi kategori catatan harus berupa kalimat."
+        }
     },
     "time": {
-        "title": "Waktu"
+        "title": "Waktu",
+        "errors": {
+            "INVALID": "Waktu tidak valid. Pastikan timestamp berupa UNIX."
+        }
     },
     "picture": {
         "title": "Foto",
         "add": "Tambahkan foto",
         "errors": {
-            "title": "Foto rekam jejak gagal diunggah",
+            "title": "Gagal Mengunggah Foto",
             "TOO_BIG": "Ukuran foto rekam jejak tidak boleh lebih dari 3 MB.",
-            "NOT_SUPPORTED": "Jenis file foto rekam jejak tidak didukung."
+            "NOT_SUPPORTED": "Jenis foto rekam jejak tidak didukung. Pastikan berupa PNG, JPEG, atau WEBP."
         }
     },
     "reporter": {
@@ -34,11 +43,11 @@
     },
     "errors": {
         "add": {
-            "title": "Rekam jejak gagal ditambahkan",
+            "title": "Gagal Menambahkan Rekam Jejak",
             "description": "Terjadi kesalahan saat menambahkan rekam jejak. Silakan coba lagi nanti. ({0})"
         },
         "delete": {
-            "title": "Rekam jejak gagal dihapus",
+            "title": "Gagal Menghapus Rekam Jejak",
             "description": "Terjadi kesalahan saat menghapus rekam jejak. Silakan coba lagi nanti. ({0})"
         }
     }

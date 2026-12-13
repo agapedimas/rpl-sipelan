@@ -38,31 +38,17 @@
                 "description": "Kecamatan {0} belum pernah dipakai sehingga tidak berdampak ke mana pun."
             }
         },
-        "deactivate_dialog": {
-            "title": "Nonaktifkan Kecamatan",
-            "confirmation": {
-                "title": "Apakah Anda yakin ingin menonaktifkan {0}?",
-                "description": "Setelahnya, kecamatan {0} tidak dapat dipakai. Tindakan ini tidak akan berpengaruh ke data yang pernah menggunakan kecamatan ini. Admin bisa mengaktifkan kembali kapan saja."
-            }
-        },
-        "activate_dialog": {
-            "title": "Aktifkan Kecamatan",
-            "confirmation": {
-                "title": "Apakah Anda yakin ingin mengaktifkan {0}?",
-                "description": "Kecamatan {0} dapat digunakan kembali seperti pada umumnya."
-            }
-        },
         "errors": {
             "add": {
-                "title": "Kecamatan gagal ditambahkan",
+                "title": "Gagal Menambahkan Kecamatan",
                 "description": "Terjadi kesalahan saat menambahkan kecamatan. Silakan coba lagi nanti. ({0})"
             },
             "update": {
-                "title": "Kecamatan gagal diperbarui",
+                "title": "Gagal Menyimpan Perubahan",
                 "description": "Terjadi kesalahan saat memperbarui kecamatan. Silakan coba lagi nanti. ({0})"
             },
             "delete": {
-                "title": "Kecamatan gagal dihapus",
+                "title": "Gagal Menghapus Kecamatan",
                 "description": "Terjadi kesalahan saat menghapus kecamatan. Silakan coba lagi nanti. ({0})"
             }
         }
@@ -83,31 +69,17 @@
                 "description": "Kota {0} belum pernah dipakai sehingga tidak berdampak ke mana pun."
             }
         },
-        "deactivate_dialog": {
-            "title": "Nonaktifkan Kota",
-            "confirmation": {
-                "title": "Apakah Anda yakin ingin menonaktifkan {0}?",
-                "description": "Setelahnya, kota {0} tidak dapat dipakai. Tindakan ini tidak akan berpengaruh ke data yang pernah menggunakan kota ini. Admin bisa mengaktifkan kembali kapan saja."
-            }
-        },
-        "activate_dialog": {
-            "title": "Aktifkan Kota",
-            "confirmation": {
-                "title": "Apakah Anda yakin ingin mengaktifkan {0}?",
-                "description": "Kota {0} dapat digunakan kembali seperti pada umumnya."
-            }
-        },
         "errors": {
             "add": {
-                "title": "Kota gagal ditambahkan",
+                "title": "Gagal Menambahkan Kota",
                 "description": "Terjadi kesalahan saat menambahkan kota. Silakan coba lagi nanti. ({0})"
             },
             "update": {
-                "title": "Kota gagal diperbarui",
+                "title": "Gagal Menyimpan Perubahan",
                 "description": "Terjadi kesalahan saat memperbarui kota. Silakan coba lagi nanti. ({0})"
             },
             "delete": {
-                "title": "Kota gagal dihapus",
+                "title": "Gagal Menghapus Kota",
                 "description": "Terjadi kesalahan saat menghapus kota. Silakan coba lagi nanti. ({0})"
             }
         }
@@ -128,38 +100,27 @@
                 "description": "Provinsi {0} belum pernah dipakai sehingga tidak berdampak ke mana pun."
             }
         },
-        "deactivate_dialog": {
-            "title": "Nonaktifkan Provinsi",
-            "confirmation": {
-                "title": "Apakah Anda yakin ingin menonaktifkan {0}?",
-                "description": "Setelahnya, provinsi {0} tidak dapat dipakai. Tindakan ini tidak akan berpengaruh ke data yang pernah menggunakan provinsi ini. Admin bisa mengaktifkan kembali kapan saja."
-            }
-        },
-        "activate_dialog": {
-            "title": "Aktifkan Provinsi",
-            "confirmation": {
-                "title": "Apakah Anda yakin ingin mengaktifkan {0}?",
-                "description": "Provinsi {0} dapat digunakan kembali seperti pada umumnya."
-            }
-        },
         "errors": {
             "add": {
-                "title": "Provinsi gagal ditambahkan",
+                "title": "Gagal Menambahkan Provinsi",
                 "description": "Terjadi kesalahan saat menambahkan provinsi. Silakan coba lagi nanti. ({0})"
             },
             "update": {
-                "title": "Provinsi gagal diperbarui",
+                "title": "Gagal Menyimpan Perubahan",
                 "description": "Terjadi kesalahan saat memperbarui provinsi. Silakan coba lagi nanti. ({0})"
             },
             "delete": {
-                "title": "Provinsi gagal dihapus",
+                "title": "Gagal Menghapus Provinsi",
                 "description": "Terjadi kesalahan saat menghapus provinsi. Silakan coba lagi nanti. ({0})"
             }
         }
     },
 
     "postal_code": {
-        "title": "Kode Pos"
+        "title": "Kode Pos",
+        "errors": {
+            "INVALID": "Kode pos harus berupa 5 digit angka."
+        }
     },
 
     "filter_active" : {

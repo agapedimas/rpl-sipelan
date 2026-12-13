@@ -113,7 +113,7 @@ async function updateInfo(req, res) {
     const isUpdateSuccess = await ReportService.updateInfo(reportId, { title, description, status });
 
     if (isUpdateSuccess)
-        return ResponseUtil.sendApiResponse(res, 200, "Report updated.");
+        return ResponseUtil.sendApiResponse(res, 200);
     else
         return ResponseUtil.sendApiResponse(res, 500, "Something went wrong.");
 }
