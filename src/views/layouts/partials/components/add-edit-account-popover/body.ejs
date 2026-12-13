@@ -48,4 +48,7 @@
 
 <%- include('./script') %>
 <%- include('../select-domicile-popover/body') %>
-<%- include('../bulk-import-account-popover/body', { component }) %>
+
+<% if (component.type === "add") { %> 
+    <%- include('../bulk-import-account-popover/body', { component }) %>
+<% } %>
