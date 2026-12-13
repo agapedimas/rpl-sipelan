@@ -62,11 +62,18 @@
             grid-auto-columns: max-content auto;
         }
             .panel .inputs label select {
-                    text-align: end;
-                    text-align-last: end;
-                    padding-top: 0.8em;
-                    padding-bottom: 0.8em;
-                }
+                text-align: end;
+                text-align-last: end;
+                padding-top: 0.8em;
+                padding-bottom: 0.8em;
+            }
+            .panel .inputs input[ad-type="otp"] {
+                text-align: center;
+                padding: 0.6em;
+                font-size: 1.2em;
+                letter-spacing: 1em;
+                font-weight: 800;
+            }
         .panel .inputs .error {
             display: grid;
             grid-auto-flow: column;

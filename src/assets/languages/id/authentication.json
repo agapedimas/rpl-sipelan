@@ -26,6 +26,7 @@
         }
     },
     "change_phone_suggestion": "Salah nomor?",
+    "sign_in_suggestion": "Sudah punya akun?",
     "errors": {
         "incorrect_credentials": "Email atau kata sandi salah.",
         "something_went_wrong": "Terjadi kesalahan. Coba lagi nanti.",

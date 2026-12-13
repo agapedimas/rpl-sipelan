@@ -74,8 +74,9 @@
 
     function renderItem(itemData) {
         const pictureElement = document.createElement("img");
-        pictureElement.classList.add("picture");
+        pictureElement.classList.add("picture", "hidden");
         pictureElement.onerror = o => pictureElement.remove();
+        pictureElement.onload = o => pictureElement.classList.remove("hidden");
         pictureElement.src = "/api/report/" + itemData.id + "/picture";
 
         const disasterTypeElement = document.createElement("span");

@@ -23,6 +23,7 @@ Routes.postMapping("/api/verifyOtp",
 
 Routes.postMapping("/api/signup",
     AccountMiddleware.setRoleToCitizen,
+    AccountMiddleware.checkDuplicates,
     AccountController.add);
 
 // Frontend
