@@ -1,4 +1,5 @@
 const ResponseUtil = require("../utils/response.util");
+const LanguageUtil = require("../utils/language.util");
 const ValidatorUtil = require("../utils/validator.util");
 const VerificationService = require("../services/verification.service");
 const AccountService = require("../services/account.service");
@@ -15,17 +16,17 @@ function validateVerificationInput(req, res, next) {
     // Validasi lebih awal agar request tidak valid tidak memicu query lanjutan.
     if (ValidatorUtil.areFieldsEmpty([status, submissionId])) {
         return ResponseUtil.sendApiResponse(
-            res, 422, "Status, and submissionId are required."
+            res, 422, LanguageUtil.getString(req.session.languageId, "verification.errors.VERIFICATION_FIELDS_REQUIRED")
         );
     }
 
     if (!["verified", "rejected"].includes(status)) {
-        return ResponseUtil.sendApiResponse(res, 400, "Invalid verification status.");
+        return ResponseUtil.sendApiResponse(res, 400, LanguageUtil.getString(req.session.languageId, "verification.errors.INVALID_VERIFICATION_STATUS"));
     }
 
     if (status === "rejected") {
         if (typeof reason !== "string") {
-            return ResponseUtil.sendApiResponse(res, 400, "Reason must be a string.");
+            return ResponseUtil.sendApiResponse(res, 400, LanguageUtil.getString(req.session.languageId, "verification.errors.REASON_MUST_BE_STRING"));
         }
     }
 
@@ -44,10 +45,10 @@ async function checkDistrictAccess(req, res, next) {
     const accountDistrictId = await AccountService.getDistrictId(accountId);
     const submission = await SubmissionService.findBySubmissionId(submissionId);
 
-    if(!submission) return ResponseUtil.sendApiResponse(res, 400, "Bad Request");
+    if(!submission) return ResponseUtil.sendApiResponse(res, 400, LanguageUtil.getString(req.session.languageId, "verification.errors.BAD_REQUEST"));
 
     if (submission.districtId !== accountDistrictId)
-        return ResponseUtil.sendApiResponse(res, 403, "You do not have access to this district.");
+        return ResponseUtil.sendApiResponse(res, 403, LanguageUtil.getString(req.session.languageId, "verification.errors.DISTRICT_ACCESS_FORBIDDEN"));
     
     return next();
 }
@@ -60,14 +61,14 @@ async function checkDistrictOrOwnerAccess(req, res, next) {
     const submission = await SubmissionService.findBySubmissionId(submissionId);
 
     // Give access for Report Submission's owner
-    if(!submission) return ResponseUtil.sendApiResponse(res, 400, "Bad Request");
+    if(!submission) return ResponseUtil.sendApiResponse(res, 400, LanguageUtil.getString(req.session.languageId, "verification.errors.BAD_REQUEST"));
 
     if (submission.citizenId == accountId)
         return next();
 
     // Make sure that Officers and Volunteers are only allowed to access submission on their district
     if (submission.districtId !== accountDistrictId)
-        return ResponseUtil.sendApiResponse(res, 403, "You do not have access to this district.");
+        return ResponseUtil.sendApiResponse(res, 403, LanguageUtil.getString(req.session.languageId, "verification.errors.DISTRICT_ACCESS_FORBIDDEN"));
     
     return next();
 }
@@ -83,7 +84,7 @@ async function checkIsVerifiedBefore(req, res, next) {
     const verification = await VerificationService.findBySubmissionId(submissionId);
 
     if (verification != null)
-        return ResponseUtil.sendApiResponse(res, 403, "This submission is already verified.");
+        return ResponseUtil.sendApiResponse(res, 403, LanguageUtil.getString(req.session.languageId, "verification.errors.SUBMISSION_ALREADY_VERIFIED"));
     
     return next();
 }

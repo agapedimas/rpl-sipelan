@@ -147,5 +147,22 @@
 
     "bulk_import": {
         "title": "Impor domisili sekaligus..."
+    },
+    "errors": {
+        "DISTRICT_FIELDS_REQUIRED": "Nama, kode pos, dan ID kota wajib diisi.",
+        "PROVINCE_ID_REQUIRED": "ID provinsi wajib diisi.",
+        "CITY_ID_NOT_FOUND": "Kota dengan ID '{0}' tidak ditemukan.",
+        "DISTRICT_ALREADY_EXISTS": "Kecamatan '{0}' di kota '{1}' sudah terdaftar.",
+        "DISTRICT_NOT_FOUND_GENERIC": "Kecamatan tidak ditemukan.",
+        "PROVINCE_ALREADY_EXISTS": "Provinsi '{0}' sudah terdaftar.",
+        "NAME_REQUIRED": "Nama wajib diisi.",
+        "CITY_ID_REQUIRED": "ID kota wajib diisi.",
+        "POSTAL_CODE_ALREADY_USED": "Kecamatan dengan kode pos '{0}' sudah terdaftar.",
+        "CITY_FIELDS_REQUIRED": "Nama dan ID provinsi wajib diisi.",
+        "CITY_ALREADY_EXISTS": "Kota '{0}' di provinsi '{1}' sudah terdaftar.",
+        "PROVINCE_ID_NOT_FOUND": "Provinsi dengan ID '{0}' tidak ditemukan.",
+        "CITY_NOT_FOUND": "Kota tidak ditemukan.",
+        "DISTRICT_NOT_FOUND": "Kecamatan dengan ID '{0}' tidak ditemukan.",
+        "UNKNOWN": "Terjadi kesalahan. Silakan coba lagi nanti."
     }
 }

@@ -64,20 +64,30 @@
     },
     "errors": {
         "add": {
-            "title": "Laporan resmi gagal ditambahkan",
+            "title": "Gagal Menambahkan Laporan Resmi",
             "description": "Terjadi kesalahan saat menambahkan laporan resmi. Silakan coba lagi nanti. ({0})"
         },
         "update": {
-            "title": "Laporan resmi gagal diperbarui",
+            "title": "Gagal Menyimpan Perubahan",
             "description": "Terjadi kesalahan saat memperbarui laporan resmi. Silakan coba lagi nanti. ({0})"
         },
         "archive": {
-            "title": "Laporan resmi gagal diarsipkan",
+            "title": "Tidak Dapat Mengarsip Laporan Resmi",
             "description": "Terjadi kesalahan saat mengarsipkan laporan resmi. Silakan coba lagi nanti. ({0})"
         },
         "unarchive": {
-            "title": "Laporan resmi gagal dikeluarkan dari arsip",
+            "title": "Tidak Dapat Mengeluarkan Laporan Resmi dari Arsip",
             "description": "Terjadi kesalahan saat mengeluarkan laporan resmi dari arsip. Silakan coba lagi nanti. ({0})"
-        }
+        },
+        "REPORT_NOT_FOUND": "Laporan resmi tidak ditemukan.",
+        "REPORT_ID_NOT_FOUND": "Laporan resmi dengan ID '{0}' tidak ditemukan.",
+        "REPORT_FIELDS_REQUIRED": "Judul, deskripsi, status, dan jenis bencana wajib diisi.",
+        "REPORT_TITLE_TOO_LONG": "Judul tidak boleh lebih dari 255 karakter.",
+        "INVALID_REPORT_STATUS": "Status laporan resmi tidak valid.",
+        "REPORT_SAVE_FAILED": "Gagal menyimpan laporan resmi.",
+        "REPORT_PICTURE_NOT_FOUND": "Foto laporan resmi tidak ditemukan.",
+        "REPORT_SUBMISSION_UPDATE_FAILED": "Gagal memperbarui submisi laporan pada laporan resmi.",
+        "UNKNOWN": "Terjadi kesalahan. Silakan coba lagi nanti.",
+        "DISTRICT_ACCESS_FORBIDDEN": "Anda tidak memiliki akses ke kecamatan ini."
     }
 }

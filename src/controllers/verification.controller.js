@@ -1,4 +1,5 @@
 const ResponseUtil = require("../utils/response.util");
+const LanguageUtil = require("../utils/language.util");
 
 const SubmissionService = require("../services/submission.service");
 const VerificationService = require("../services/verification.service");
@@ -18,14 +19,14 @@ async function add(req, res){
     const submission = await SubmissionService.findBySubmissionId(submissionId);
 
     if (submission == null) { // undifiend or null
-        return ResponseUtil.sendApiResponse(res, 404, "The Submission ID is not present in the database");
+        return ResponseUtil.sendApiResponse(res, 404, LanguageUtil.getString(req.session.languageId, "verification.errors.SUBMISSION_NOT_FOUND"));
     }
 
     const verificationId = await VerificationService.add(status, time, reason, submissionId, verifierId);
     if(verificationId !== null){
-        return ResponseUtil.sendApiResponse(res, 201, "Saved to database", { verificationId: verificationId });
+        return ResponseUtil.sendApiResponse(res, 201, LanguageUtil.getString(req.session.languageId, "verification.errors.VERIFICATION_SAVED"), { verificationId: verificationId });
     } else {
-        return ResponseUtil.sendApiResponse(res, 500, "Couldnt save the data, something went wrong");
+        return ResponseUtil.sendApiResponse(res, 500, LanguageUtil.getString(req.session.languageId, "verification.errors.VERIFICATION_SAVE_FAILED"));
     }
 }
 

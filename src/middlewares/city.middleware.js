@@ -16,7 +16,7 @@ async function checkRequiredFields(req, res, next) {
 
     // Make sure required fields are providen
     if (ValidatorUtil.areFieldsEmpty([name, provinceId]) === true) {
-        return ResponseUtil.sendApiResponse(res, 422, "Name and Province ID are required.");
+        return ResponseUtil.sendApiResponse(res, 422, LanguageUtil.getString(req.session.languageId, "domicile.errors.CITY_FIELDS_REQUIRED"));
     }
 
     return next();
@@ -58,7 +58,7 @@ async function checkDuplicates(req, res, next) {
         const city = await CityService.findByCityNameAndProvinceId(name, provinceId);
         if (city != null) {
             const province = await ProvinceService.findByProvinceId(provinceId);
-            return ResponseUtil.sendApiResponse(res, 409, "City '" + name + "' on province '" + province.name + "' is already exist.");
+            return ResponseUtil.sendApiResponse(res, 409, LanguageUtil.getString(req.session.languageId, "domicile.errors.CITY_ALREADY_EXISTS").replace("{0}", String(name)).replace("{1}", String(province.name)));
         }
     }
 
@@ -89,13 +89,13 @@ async function checkExistence(req, res, next) {
     
     if (provinceId != null) {
         if (await ProvinceService.doesProvinceExist(provinceId) === false) {
-            return ResponseUtil.sendApiResponse(res, 400, "Province with id '" + provinceId + "' is not found.");
+            return ResponseUtil.sendApiResponse(res, 400, LanguageUtil.getString(req.session.languageId, "domicile.errors.PROVINCE_ID_NOT_FOUND").replace("{0}", String(provinceId)));
         }
     }
     
     if (cityId != null) {
         if (await CityService.doesCityExist(cityId) === false) {
-            return ResponseUtil.sendApiResponse(res, 400, "City is not found.");
+            return ResponseUtil.sendApiResponse(res, 400, LanguageUtil.getString(req.session.languageId, "domicile.errors.CITY_NOT_FOUND"));
         }
     }
 

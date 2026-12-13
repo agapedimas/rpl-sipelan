@@ -140,6 +140,16 @@
         "delete": {
             "title": "Gagal Menghapus Akun",
             "description": "Terjadi kesalahan saat menghapus akun. Silakan coba lagi nanti. ({0})"
-        }
+        },
+        "ACCOUNT_FIELDS_REQUIRED": "Nomor telepon, nama, ID kecamatan, dan peran wajib diisi.",
+        "OFFICER_DISTRICT_FORBIDDEN": "Petugas hanya boleh mengubah akun relawan di kecamatannya.",
+        "ROLE_NOT_FOUND": "Peran '{0}' tidak ditemukan.",
+        "DISTRICT_NOT_FOUND": "Kecamatan dengan ID '{0}' tidak ditemukan.",
+        "ACCOUNT_ROLE_UPDATE_FORBIDDEN": "Akun dengan peran '{0}' tidak diizinkan mengubah informasi akunnya.",
+        "NIK_ALREADY_USED": "NIK '{0}' sudah digunakan oleh akun lain.",
+        "ACCOUNT_NOT_FOUND": "Akun tidak ditemukan.",
+        "PHONE_ALREADY_USED": "Nomor telepon '{0}' sudah digunakan oleh akun lain.",
+        "UNKNOWN": "Terjadi kesalahan. Silakan coba lagi nanti.",
+        "INVALID_OTP": "Kode OTP tidak valid."
     }
 }

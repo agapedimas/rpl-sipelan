@@ -1,4 +1,5 @@
 const ResponseUtil = require("../utils/response.util");
+const LanguageUtil = require("../utils/language.util");
 const LogCategoryService = require("../services/logCategory.service");
 
 /** @type {import("express").RequestHandler} */
@@ -20,7 +21,7 @@ async function findByLogCategoryId(req, res) {
     const logCategory = await LogCategoryService.findByLogCategoryId(logCategoryId);
 
     if (!logCategory)
-        return ResponseUtil.sendApiResponse(res, 404, "Log category not found.");
+        return ResponseUtil.sendApiResponse(res, 404, LanguageUtil.getString(req.session.languageId, "log_category.errors.LOG_CATEGORY_NOT_FOUND"));
 
     return ResponseUtil.sendApiResponse(res, 200, null, { logCategory });
 }
@@ -34,7 +35,7 @@ async function add(req, res) {
     if (logCategoryId)
         return ResponseUtil.sendApiResponse(res, 201, null, { logCategoryId });
     else
-        return ResponseUtil.sendApiResponse(res, 500, "Something went wrong.");
+        return ResponseUtil.sendApiResponse(res, 500, LanguageUtil.getString(req.session.languageId, "log_category.errors.UNKNOWN"));
 }
 
 /** @type {import("express").RequestHandler} */
@@ -52,7 +53,7 @@ async function updateInfo(req, res) {
     if (isSuccess === true)
         return ResponseUtil.sendApiResponse(res, 200);
     else
-        return ResponseUtil.sendApiResponse(res, 500, "Something went wrong.");
+        return ResponseUtil.sendApiResponse(res, 500, LanguageUtil.getString(req.session.languageId, "log_category.errors.UNKNOWN"));
 }
 
 /** @type {import("express").RequestHandler} */
@@ -63,7 +64,7 @@ async function remove(req, res) {
     if (isSuccess === true)
         return ResponseUtil.sendApiResponse(res, 200);
     else
-        return ResponseUtil.sendApiResponse(res, 500, "Something went wrong.");
+        return ResponseUtil.sendApiResponse(res, 500, LanguageUtil.getString(req.session.languageId, "log_category.errors.UNKNOWN"));
 }
 
 module.exports = {

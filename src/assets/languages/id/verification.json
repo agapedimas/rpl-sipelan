@@ -17,8 +17,18 @@
     },
     "errors": {
         "verify": {
-            "title": "Submisi laporan gagal diverifikasi",
+            "title": "Gagal Menyimpan Hasil Verifikasi Submisi Laporan",
             "description": "Terjadi kesalahan saat memverifikasi submisi laporan. Silakan coba lagi nanti. ({0})"
-        }
+        },
+        "VERIFICATION_FIELDS_REQUIRED": "Status dan ID submisi laporan wajib diisi.",
+        "INVALID_VERIFICATION_STATUS": "Status verifikasi tidak valid.",
+        "REASON_MUST_BE_STRING": "Alasan harus berupa teks.",
+        "BAD_REQUEST": "Permintaan tidak valid.",
+        "SUBMISSION_ALREADY_VERIFIED": "Submisi laporan ini sudah diverifikasi.",
+        "SUBMISSION_NOT_FOUND": "Submisi laporan tidak ditemukan.",
+        "UNKNOWN": "Terjadi kesalahan. Silakan coba lagi nanti.",
+        "DISTRICT_ACCESS_FORBIDDEN": "Anda tidak memiliki akses ke kecamatan ini.",
+        "VERIFICATION_SAVED": "Data berhasil disimpan.",
+        "VERIFICATION_SAVE_FAILED": "Data gagal disimpan. Terjadi kesalahan."
     }
 }

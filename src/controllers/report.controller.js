@@ -1,4 +1,5 @@
 const ResponseUtil = require("../utils/response.util");
+const LanguageUtil = require("../utils/language.util");
 
 const ReportService = require("../services/report.service");
 const AccountService = require("../services/account.service");
@@ -16,7 +17,7 @@ async function add(req, res) {
 
     // Jangan kirim respons sukses jika report atau relasi submission gagal disimpan.
     if (reportId == null)
-        return ResponseUtil.sendApiResponse(res, 500, "Could not save report.");
+        return ResponseUtil.sendApiResponse(res, 500, LanguageUtil.getString(req.session.languageId, "report.errors.REPORT_SAVE_FAILED"));
     else 
         return ResponseUtil.sendApiResponse(res, 200, null, { reportId: reportId });
 }
@@ -76,7 +77,7 @@ async function getPicture(req, res) {
         }
     }
     
-    return ResponseUtil.sendApiResponse(res, 404, "Report picture is not found.");
+    return ResponseUtil.sendApiResponse(res, 404, LanguageUtil.getString(req.session.languageId, "report.errors.REPORT_PICTURE_NOT_FOUND"));
 }
 
 /** @type {import("express").RequestHandler} */
@@ -87,7 +88,7 @@ async function archive(req, res) {
     if (isSuccess)
         return ResponseUtil.sendApiResponse(res, 200);
     else
-        return ResponseUtil.sendApiResponse(res, 500, "Something went wrong");
+        return ResponseUtil.sendApiResponse(res, 500, LanguageUtil.getString(req.session.languageId, "report.errors.UNKNOWN"));
 }
 /** @type {import("express").RequestHandler} */
 async function unarchive(req, res) {
@@ -97,7 +98,7 @@ async function unarchive(req, res) {
     if (isSuccess)
         return ResponseUtil.sendApiResponse(res, 200);
     else
-        return ResponseUtil.sendApiResponse(res, 500, "Something went wrong");
+        return ResponseUtil.sendApiResponse(res, 500, LanguageUtil.getString(req.session.languageId, "report.errors.UNKNOWN"));
 }
 
 /** @type {import("express").RequestHandler} */
@@ -108,14 +109,14 @@ async function updateInfo(req, res) {
     if (submissionIds) {
         const isSubmissionsUpdated = await ReportService.setSubmissionToBePartOfReport(reportId, submissionIds);
         if (isSubmissionsUpdated == false)
-            return ResponseUtil.sendApiResponse(res, 500, "Unable to update submission consolidation.");
+            return ResponseUtil.sendApiResponse(res, 500, LanguageUtil.getString(req.session.languageId, "report.errors.REPORT_SUBMISSION_UPDATE_FAILED"));
     }
     const isUpdateSuccess = await ReportService.updateInfo(reportId, { title, description, status });
 
     if (isUpdateSuccess)
         return ResponseUtil.sendApiResponse(res, 200);
     else
-        return ResponseUtil.sendApiResponse(res, 500, "Something went wrong.");
+        return ResponseUtil.sendApiResponse(res, 500, LanguageUtil.getString(req.session.languageId, "report.errors.UNKNOWN"));
 }
 
 module.exports = {

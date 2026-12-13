@@ -15,7 +15,7 @@ async function checkRequiredFields(req, res, next) {
     let { name } = req.body;
 
     if (ValidatorUtil.areFieldsEmpty([name]) === true) {
-        return ResponseUtil.sendApiResponse(res, 422, "Name is required.");
+        return ResponseUtil.sendApiResponse(res, 422, LanguageUtil.getString(req.session.languageId, "domicile.errors.NAME_REQUIRED"));
     }
 
     return next();
@@ -56,7 +56,7 @@ async function checkDuplicates(req, res, next) {
     if (name != null) {
         const province = await ProvinceService.findByProvinceName(name);
         if (province != null) {
-            return ResponseUtil.sendApiResponse(res, 409, "Province '" + name + "' is already exist.");
+            return ResponseUtil.sendApiResponse(res, 409, LanguageUtil.getString(req.session.languageId, "domicile.errors.PROVINCE_ALREADY_EXISTS").replace("{0}", String(name)));
         }
     }
 

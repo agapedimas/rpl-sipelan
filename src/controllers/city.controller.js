@@ -1,4 +1,5 @@
 const ResponseUtil = require("../utils/response.util");
+const LanguageUtil = require("../utils/language.util");
 const ValidatorUtil = require("../utils/validator.util");
 
 const ProvinceService = require("../services/province.service");
@@ -13,7 +14,7 @@ async function add(req, res) {
     if (cityId != null)
         return ResponseUtil.sendApiResponse(res, 201, null, { cityId: cityId });
     else
-        return ResponseUtil.sendApiResponse(res, 500, "Something went wrong.");
+        return ResponseUtil.sendApiResponse(res, 500, LanguageUtil.getString(req.session.languageId, "domicile.errors.UNKNOWN"));
 }
 
 /** @type {import("express").RequestHandler} */
@@ -25,7 +26,7 @@ async function updateInfo(req, res) {
     if (isSuccess)
         return ResponseUtil.sendApiResponse(res, 200);
     else
-        return ResponseUtil.sendApiResponse(res, 500, "Something went wrong.");
+        return ResponseUtil.sendApiResponse(res, 500, LanguageUtil.getString(req.session.languageId, "domicile.errors.UNKNOWN"));
 }
 
 /** @type {import("express").RequestHandler} */
@@ -37,7 +38,7 @@ async function remove(req, res) {
     if (isSuccess)
         return ResponseUtil.sendApiResponse(res, 200);
     else
-        return ResponseUtil.sendApiResponse(res, 500, "Something went wrong.");
+        return ResponseUtil.sendApiResponse(res, 500, LanguageUtil.getString(req.session.languageId, "domicile.errors.UNKNOWN"));
 }
 
 /** @type {import("express").RequestHandler} */
@@ -46,7 +47,7 @@ async function find(req, res) {
     let cities;
 
     if (ValidatorUtil.areFieldsEmpty([provinceId]) === true)
-        return ResponseUtil.sendApiResponse(res, 400, "Province ID is required.");
+        return ResponseUtil.sendApiResponse(res, 400, LanguageUtil.getString(req.session.languageId, "domicile.errors.PROVINCE_ID_REQUIRED"));
     
     if (query)
         cities = await CityService.findAllByQueryAndProvinceId(query, provinceId);

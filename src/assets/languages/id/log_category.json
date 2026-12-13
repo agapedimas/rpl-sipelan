@@ -74,6 +74,9 @@
         "delete": {
             "title": "Gagal Menghapus Kategori Catatan",
             "description": "Terjadi kesalahan saat menghapus kategori catatan. Silakan coba lagi nanti. ({0})"
-        }
+        },
+        "LOG_CATEGORY_FIELDS_REQUIRED": "Nama, tipe, dan IsSummarized wajib diisi.",
+        "LOG_CATEGORY_NOT_FOUND": "Kategori catatan tidak ditemukan.",
+        "UNKNOWN": "Terjadi kesalahan. Silakan coba lagi nanti."
     }
 }

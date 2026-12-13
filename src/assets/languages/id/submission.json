@@ -106,32 +106,46 @@
     },
     "errors": {
         "add": {
-            "title": "Submisi laporan gagal ditambahkan",
+            "title": "Gagal Menambahkan Submisi Laporan",
             "description": "Terjadi kesalahan saat menambahkan submisi laporan. Silakan coba lagi nanti. ({0})"
         },
         "update": {
-            "title": "Submisi laporan gagal diperbarui",
+            "title": "Gagal Menyimpan Perubahan",
             "description": "Terjadi kesalahan saat memperbarui submisi laporan. Silakan coba lagi nanti. ({0})"
         },
         "cancel": {
-            "title": "Submisi laporan gagal dibatalkan",
+            "title": "Tidak Dapat Membatalkan Submisi Laporan",
             "description": "Terjadi kesalahan saat membatalkan submisi laporan. Silakan coba lagi nanti. ({0})"
         },
         "archive": {
-            "title": "Submisi laporan gagal diarsipkan",
+            "title": "Tidak Dapat Mengarsip Submisi Laporan",
             "description": "Terjadi kesalahan saat mengarsipkan submisi laporan. Silakan coba lagi nanti. ({0})"
         },
         "unarchive": {
-            "title": "Submisi laporan gagal dikeluarkan dari arsip",
+            "title": "Tidak Dapat Mengeluarkan Submisi Laporan dari Arsip",
             "description": "Terjadi kesalahan saat mengeluarkan submisi laporan dari arsip. Silakan coba lagi nanti. ({0})"
         },
         "add_to_report": {
-            "title": "Submisi laporan gagal ditambahkan ke laporan resmi",
+            "title": "Tidak Dapat Menambahkan Submisi Laporan ke Laporan Resmi",
             "description": "Terjadi kesalahan saat menambahkan submisi ke laporan resmi. Silakan coba lagi nanti. ({0})"
         },
         "remove_from_report": {
-            "title": "Submisi laporan gagal dihapus dari laporan resmi",
+            "title": "Tidak Dapat Menghapus Submisi Laporan dari Laporan Resmi",
             "description": "Terjadi kesalahan saat menghapus submisi dari laporan resmi. Silakan coba lagi nanti. ({0})"
-        }
+        },
+        "SUBMISSION_FIELDS_REQUIRED": "Deskripsi, ID kecamatan, dan ID jenis bencana wajib diisi.",
+        "DESCRIPTION_MUST_BE_STRING": "Deskripsi harus berupa teks.",
+        "FILE_TOO_BIG": "Ukuran file tidak boleh lebih dari 3 MB.",
+        "SUBMISSION_ALREADY_IN_REPORT": "Submisi laporan ini sudah ditambahkan ke laporan resmi tersebut.",
+        "SUBMISSION_NOT_OWNED": "Anda bukan pemilik submisi laporan ini.",
+        "ARCHIVED_SUBMISSION_CANNOT_UPDATE": "Submisi laporan yang diarsipkan tidak dapat diperbarui.",
+        "VERIFIED_SUBMISSION_CANNOT_UPDATE": "Submisi laporan yang sudah diverifikasi atau ditolak tidak dapat diperbarui.",
+        "SUBMISSION_ID_NOT_FOUND": "Submisi laporan dengan ID '{0}' tidak ditemukan.",
+        "SUBMISSION_PICTURE_NOT_FOUND": "Foto submisi laporan tidak ditemukan.",
+        "SUBMISSION_ADD_TO_REPORT_FAILED": "Gagal menambahkan submisi laporan ke laporan resmi.",
+        "FILE_REQUIRED": "File wajib disertakan.",
+        "SUBMISSION_NOT_FOUND": "Submisi laporan tidak ditemukan.",
+        "UNKNOWN": "Terjadi kesalahan. Silakan coba lagi nanti.",
+        "DISTRICT_ACCESS_FORBIDDEN": "Anda tidak memiliki akses ke kecamatan ini."
     }
 }

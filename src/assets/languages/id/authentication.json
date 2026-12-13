@@ -28,6 +28,12 @@
     "change_phone_suggestion": "Salah nomor?",
     "errors": {
         "incorrect_credentials": "Email atau kata sandi salah.",
-        "something_went_wrong": "Terjadi kesalahan. Coba lagi nanti."
+        "something_went_wrong": "Terjadi kesalahan. Coba lagi nanti.",
+        "ACCOUNT_DEACTIVATED": "Akun ini dinonaktifkan. Hubungi administrator untuk informasi lebih lanjut.",
+        "ALREADY_SIGNED_IN": "Pengguna sudah masuk.",
+        "SIGN_IN_REQUIRED": "Silakan masuk untuk melanjutkan.",
+        "ACCESS_FORBIDDEN": "Anda tidak memiliki izin untuk melakukan tindakan ini.",
+        "INVALID_OTP": "Kode OTP tidak valid.",
+        "UNKNOWN": "Terjadi kesalahan. Silakan coba lagi nanti."
     }
 }

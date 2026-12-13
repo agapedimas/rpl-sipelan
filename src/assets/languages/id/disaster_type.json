@@ -41,6 +41,10 @@
         "delete": {
             "title": "Gagal Menghapus Jenis Bencana",
             "description": "Terjadi kesalahan saat menghapus jenis bencana. Silakan coba lagi nanti. ({0})"
-        }
+        },
+        "DISASTER_TYPE_NOT_FOUND": "Jenis bencana tidak ditemukan.",
+        "DISASTER_TYPE_ID_NOT_FOUND": "Jenis bencana dengan ID '{0}' tidak ditemukan.",
+        "NAME_REQUIRED": "Nama wajib diisi.",
+        "UNKNOWN": "Terjadi kesalahan. Silakan coba lagi nanti."
     }
 }

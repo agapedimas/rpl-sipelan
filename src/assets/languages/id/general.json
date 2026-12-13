@@ -46,6 +46,7 @@
         "page_trouble": {
             "title": "Ups...\nSaat ini terjadi kendala.",
 			"message": "Kami sedang menanganinya. Silakan tunggu dan coba lagi nanti."
-        }
+        },
+        "LANGUAGE_NOT_AVAILABLE": "Bahasa tidak tersedia."
     }
 }

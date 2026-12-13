@@ -49,6 +49,12 @@
         "delete": {
             "title": "Gagal Menghapus Rekam Jejak",
             "description": "Terjadi kesalahan saat menghapus rekam jejak. Silakan coba lagi nanti. ({0})"
-        }
+        },
+        "LOG_FIELDS_REQUIRED": "ID kategori catatan, isi, dan waktu wajib diisi.",
+        "LOG_CATEGORY_ID_NOT_FOUND": "Kategori catatan dengan ID '{0}' tidak ditemukan.",
+        "LOG_CREATE_FAILED": "Gagal membuat rekam jejak.",
+        "LOG_PICTURE_NOT_FOUND": "Foto rekam jejak tidak ditemukan.",
+        "UNKNOWN": "Terjadi kesalahan. Silakan coba lagi nanti.",
+        "DISTRICT_ACCESS_FORBIDDEN": "Anda tidak memiliki akses ke kecamatan ini."
     }
 }

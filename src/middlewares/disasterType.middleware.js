@@ -13,7 +13,7 @@ async function checkRequiredFields(req, res, next) {
     let { name } = req.body;
 
     if (ValidatorUtil.areFieldsEmpty([name]) === true) {
-        return ResponseUtil.sendApiResponse(res, 422, "Name is required.");
+        return ResponseUtil.sendApiResponse(res, 422, LanguageUtil.getString(req.session.languageId, "disaster_type.errors.NAME_REQUIRED"));
     }
 
     return next();
@@ -58,7 +58,7 @@ async function checkExistence(req, res, next) {
     
     if (disasterTypeId != null) {
         if (await DisasterTypeService.doesDisasterTypeExist(disasterTypeId) === false) {
-            return ResponseUtil.sendApiResponse(res, 400, "Disaster Type is not found.");
+            return ResponseUtil.sendApiResponse(res, 400, LanguageUtil.getString(req.session.languageId, "disaster_type.errors.DISASTER_TYPE_NOT_FOUND"));
        }
     }
 

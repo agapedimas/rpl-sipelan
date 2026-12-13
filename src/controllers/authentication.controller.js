@@ -1,4 +1,5 @@
 const ResponseUtil = require("../utils/response.util");
+const LanguageUtil = require("../utils/language.util");
 
 const AccountService = require("../services/account.service");
 const AuthenticationService = require("../services/authentication.service");
@@ -12,7 +13,7 @@ async function requestOtp(req, res, next) {
     if (isSuccess)
         return ResponseUtil.sendApiResponse(res, 200, null, { redirectUrl: "/signin/verify" });
     else
-        return ResponseUtil.sendApiResponse(res, 500, "Something went wrong.");
+        return ResponseUtil.sendApiResponse(res, 500, LanguageUtil.getString(req.session.languageId, "authentication.errors.UNKNOWN"));
 }
 
 /** @type {import("express").RequestHandler} */
@@ -25,7 +26,7 @@ async function verifyOtp(req, res, next) {
         return next();
     }
     else {
-        return ResponseUtil.sendApiResponse(res, 401, "Invalid OTP code.");
+        return ResponseUtil.sendApiResponse(res, 401, LanguageUtil.getString(req.session.languageId, "authentication.errors.INVALID_OTP"));
     }
 }
 
@@ -47,7 +48,7 @@ async function signIn(req, res, next) {
         return ResponseUtil.sendApiResponse(res, 200, null);
     }
     else {
-        return ResponseUtil.sendApiResponse(res, 500, "Something went wrong.");
+        return ResponseUtil.sendApiResponse(res, 500, LanguageUtil.getString(req.session.languageId, "authentication.errors.UNKNOWN"));
     }
 }
 

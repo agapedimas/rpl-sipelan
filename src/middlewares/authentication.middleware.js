@@ -3,6 +3,7 @@ const AuthenticationService = require("../services/authentication.service");
 
 const FormatterUtil = require("../utils/formatter.util");
 const ResponseUtil = require("../utils/response.util");
+const LanguageUtil = require("../utils/language.util");
 
 /** @type {import("express").RequestHandler} */
 async function checkAccountExistenceForOtp(req, res, next) {
@@ -16,9 +17,9 @@ async function checkAccountExistenceForOtp(req, res, next) {
     else {
         // Reject request if account is deactivated
         if (account.isActive == false)
-            return ResponseUtil.sendApiResponse(res, 403, "This account is deactivated. Please contact your administrator for more information."); 
+            return ResponseUtil.sendApiResponse(res, 403, LanguageUtil.getString(req.session.languageId, "authentication.errors.ACCOUNT_DEACTIVATED"));
         // Assign OTP info to session and continue to request OTP
-        req.session.otpInfo = { 
+        req.session.otpInfo = {
             accountId: account.id,
             accountPhone: FormatterUtil.censorPhoneNumber(account.phone),
             accountName: account.name
@@ -34,7 +35,7 @@ async function checkIfAuthenticationNeeded(req, res, next) {
 
     // Check if user already signed in
     if (await AuthenticationService.isSignedIn(authenticationId) === true) {
-        return ResponseUtil.sendApiResponse(res, 400, "User is already signed in.");
+        return ResponseUtil.sendApiResponse(res, 400, LanguageUtil.getString(req.session.languageId, "authentication.errors.ALREADY_SIGNED_IN"));
     }
     else {
         return next();
@@ -65,7 +66,7 @@ async function checkIfAuthenticationNeededAndRedirect(req, res, next) {
     else {
         return next();
     }
-} 
+}
 
 /** @type {import("express").RequestHandler} */
 async function checkIfOtpPending(req, res, next) {

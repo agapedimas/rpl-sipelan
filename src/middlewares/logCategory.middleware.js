@@ -14,7 +14,7 @@ async function checkRequiredFields(req, res, next) {
     let { name, type, unit, isSummarized } = req.body;
 
     if (ValidatorUtil.areFieldsEmpty([name, type, isSummarized]) === true) {
-        return ResponseUtil.sendApiResponse(res, 422, "Name, Type, and IsSummarized are required.");
+        return ResponseUtil.sendApiResponse(res, 422, LanguageUtil.getString(req.session.languageId, "log_category.errors.LOG_CATEGORY_FIELDS_REQUIRED"));
     }
 
     return next();
@@ -79,7 +79,7 @@ async function checkExistence(req, res, next) {
     
     if (logCategoryId != null) {
         if (await LogCategoryService.doesLogCategoryExist(logCategoryId) === false) {
-            return ResponseUtil.sendApiResponse(res, 400, "Log Category is not found.");
+            return ResponseUtil.sendApiResponse(res, 400, LanguageUtil.getString(req.session.languageId, "log_category.errors.LOG_CATEGORY_NOT_FOUND"));
        }
     }
 

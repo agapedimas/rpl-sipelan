@@ -20,7 +20,7 @@ async function checkDistrictAccess(req, res, next) {
     const reportDistrictId = await ReportService.getDistrictId(reportId);
 
     if (String(reporterDistrictId) !== String(reportDistrictId))
-        return ResponseUtil.sendApiResponse(res, 403, "You do not have access to this district.");
+        return ResponseUtil.sendApiResponse(res, 403, LanguageUtil.getString(req.session.languageId, "log.errors.DISTRICT_ACCESS_FORBIDDEN"));
 
     return next();
 }
@@ -34,7 +34,7 @@ async function checkRequiredFields(req, res, next) {
     const { logCategoryId, value, time } = req.body;
 
     if (ValidatorUtil.areFieldsEmpty([logCategoryId, value, time]) === true) {
-        return ResponseUtil.sendApiResponse(res, 422, "Log Category ID, value, and time are required.");
+        return ResponseUtil.sendApiResponse(res, 422, LanguageUtil.getString(req.session.languageId, "log.errors.LOG_FIELDS_REQUIRED"));
     }
 
     return next();
@@ -132,12 +132,12 @@ async function checkExistence(req, res, next) {
 
     if (logCategoryId != null) {
         if (await LogCategoryService.doesLogCategoryExist(logCategoryId) === false) {
-            return ResponseUtil.sendApiResponse(res, 400, "Log category with id '" + logCategoryId + "' is not found.");
+            return ResponseUtil.sendApiResponse(res, 400, LanguageUtil.getString(req.session.languageId, "log.errors.LOG_CATEGORY_ID_NOT_FOUND").replace("{0}", String(logCategoryId)));
         }
     }
     if (reportId != null) {
         if (await ReportService.doesReportExist(reportId) === false) {
-            return ResponseUtil.sendApiResponse(res, 400, "Report is not found.");
+            return ResponseUtil.sendApiResponse(res, 400, LanguageUtil.getString(req.session.languageId, "report.errors.REPORT_NOT_FOUND"));
         }
     }
 

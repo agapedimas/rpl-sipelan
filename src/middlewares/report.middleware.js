@@ -1,4 +1,5 @@
 const ResponseUtil = require("../utils/response.util");
+const LanguageUtil = require("../utils/language.util");
 const ValidatorUtil = require("../utils/validator.util");
 
 const AccountService = require("../services/account.service");
@@ -26,10 +27,10 @@ async function checkDistrictAccess(req, res, next) {
     const account = await AccountService.findByAccountId(accountId);
 
     if (account == null)
-        return ResponseUtil.sendApiResponse(res, 403, "Account is not found.");
+        return ResponseUtil.sendApiResponse(res, 403, LanguageUtil.getString(req.session.languageId, "account.errors.ACCOUNT_NOT_FOUND"));
 
     if (String(account.districtId) !== String(districtId))
-        return ResponseUtil.sendApiResponse(res, 403, "You do not have access to this district.");
+        return ResponseUtil.sendApiResponse(res, 403, LanguageUtil.getString(req.session.languageId, "report.errors.DISTRICT_ACCESS_FORBIDDEN"));
 
     return next();
 }
@@ -43,7 +44,7 @@ async function checkRequiredFields(req, res, next) {
     let { title, description, status, isArchived, time, disasterTypeId, submissionIds, districtId } = req.body;
 
     if (ValidatorUtil.areFieldsEmpty([title, description, status, disasterTypeId]) === true) {
-        return ResponseUtil.sendApiResponse(res, 422, "Title, Description, Status, and Disaster Type are required.");
+        return ResponseUtil.sendApiResponse(res, 422, LanguageUtil.getString(req.session.languageId, "report.errors.REPORT_FIELDS_REQUIRED"));
     }
 
     return next();
@@ -58,7 +59,7 @@ async function checkValidity(req, res, next) {
 
     if (title != null) {
         if (title.length > 255)
-            return ResponseUtil.sendApiResponse(res, 422, "Title cannot exceed 255 characters");
+            return ResponseUtil.sendApiResponse(res, 422, LanguageUtil.getString(req.session.languageId, "report.errors.REPORT_TITLE_TOO_LONG"));
     }
 
     if (description != null) {
@@ -67,7 +68,7 @@ async function checkValidity(req, res, next) {
 
     if (status != null) {
         if (!["closed", "handlingRequired", "noHandlingRequired"].includes(status)) {
-            return ResponseUtil.sendApiResponse(res, 422, "Invalid report status");
+            return ResponseUtil.sendApiResponse(res, 422, LanguageUtil.getString(req.session.languageId, "report.errors.INVALID_REPORT_STATUS"));
         }
     }
     
@@ -92,13 +93,13 @@ async function checkExistence(req, res, next) {
 
     if (districtId != null) {
         if (await DistrictService.doesDistrictExist(districtId) === false) {
-            return ResponseUtil.sendApiResponse(res, 400, "District with id '" + districtId + "' is not found.");
+            return ResponseUtil.sendApiResponse(res, 400, LanguageUtil.getString(req.session.languageId, "domicile.errors.DISTRICT_NOT_FOUND").replace("{0}", String(districtId)));
         }
     }
 
     if (disasterTypeId != null) {
         if (await DisasterTypeService.doesDisasterTypeExist(disasterTypeId) === false) {
-            return ResponseUtil.sendApiResponse(res, 400, "Disaster type with id '" + disasterTypeId + "' is not found.");
+            return ResponseUtil.sendApiResponse(res, 400, LanguageUtil.getString(req.session.languageId, "disaster_type.errors.DISASTER_TYPE_ID_NOT_FOUND").replace("{0}", String(disasterTypeId)));
         }
     }
 
@@ -109,12 +110,12 @@ async function checkExistence(req, res, next) {
         // Only Officers can accesss archived reports
         if (accountRole == "officer") {
             if (await ReportService.doesReportExist(reportId) === false) {
-                return ResponseUtil.sendApiResponse(res, 400, "Report is not found.");
+                return ResponseUtil.sendApiResponse(res, 400, LanguageUtil.getString(req.session.languageId, "report.errors.REPORT_NOT_FOUND"));
             }
         }
         else {
             if (await ReportService.doesReportExistOrNotArchived(reportId) === false) {
-                return ResponseUtil.sendApiResponse(res, 400, "Report is not found.");
+                return ResponseUtil.sendApiResponse(res, 400, LanguageUtil.getString(req.session.languageId, "report.errors.REPORT_NOT_FOUND"));
             }
         }
     }
@@ -122,7 +123,7 @@ async function checkExistence(req, res, next) {
     if (submissionIds != null) {
         for (const submissionId of submissionIds) {
             if (await SubmissionService.doesSubmissionExist(submissionId) === false) {
-                return ResponseUtil.sendApiResponse(res, 400, "Submission with id '" + submissionId + "' is not found.");
+                return ResponseUtil.sendApiResponse(res, 400, LanguageUtil.getString(req.session.languageId, "submission.errors.SUBMISSION_ID_NOT_FOUND").replace("{0}", String(submissionId)));
             }
         }
     }

@@ -1,4 +1,5 @@
 const ResponseUtil = require("../utils/response.util");
+const LanguageUtil = require("../utils/language.util");
 
 const ReportService = require("../services/report.service");
 const SubmissionService = require("../services/submission.service");
@@ -51,7 +52,7 @@ async function findBySubmissionId(req, res) {
     const submission = await SubmissionService.findBySubmissionId(submissionId);
 
     if (submission == null)
-        return ResponseUtil.sendApiResponse(res, 404, "Submission is not found.");
+        return ResponseUtil.sendApiResponse(res, 404, LanguageUtil.getString(req.session.languageId, "submission.errors.SUBMISSION_NOT_FOUND"));
 
     return ResponseUtil.sendApiResponse(
         res, 200, null, { submission: submission }
@@ -69,7 +70,7 @@ async function getPicture(req, res) {
         return ResponseUtil.sendBufferResponse(res, pictureBuffer);
     }
     else {
-        return ResponseUtil.sendApiResponse(res, 404, "Submission picture is not found.");
+        return ResponseUtil.sendApiResponse(res, 404, LanguageUtil.getString(req.session.languageId, "submission.errors.SUBMISSION_PICTURE_NOT_FOUND"));
     }
 }
 
@@ -83,7 +84,7 @@ async function addSubmissionToReport(req, res) {
     if (isSuccess)
         return ResponseUtil.sendApiResponse(res, 201);
     else
-        return ResponseUtil.sendApiResponse(res, 500, "Something went wrong.");
+        return ResponseUtil.sendApiResponse(res, 500, LanguageUtil.getString(req.session.languageId, "submission.errors.UNKNOWN"));
 }
 
 /** @type {import("express").RequestHandler} */
@@ -94,7 +95,7 @@ async function removeSubmissionFromReport(req, res) {
     if (isSuccess)
         return ResponseUtil.sendApiResponse(res, 200);
     else
-        return ResponseUtil.sendApiResponse(res, 500, "Something went wrong.");
+        return ResponseUtil.sendApiResponse(res, 500, LanguageUtil.getString(req.session.languageId, "submission.errors.UNKNOWN"));
 }
 
 /** @type {import("express").RequestHandler} */
@@ -113,12 +114,12 @@ async function add(req, res) {
     const submissionId = await SubmissionService.add(description, districtId, citizenId, disasterTypeId);
 
     if (submissionId == null)
-        return ResponseUtil.sendApiResponse(res, 500, "Something went wrong.");
+        return ResponseUtil.sendApiResponse(res, 500, LanguageUtil.getString(req.session.languageId, "submission.errors.UNKNOWN"));
 
     if (reportId) {
         const isSuccess = await SubmissionService.addSubmissionToReport(submissionId, reportId);
         if (isSuccess == false)
-            return ResponseUtil.sendApiResponse(res, 500, "Unable to add submission to report.");
+            return ResponseUtil.sendApiResponse(res, 500, LanguageUtil.getString(req.session.languageId, "submission.errors.SUBMISSION_ADD_TO_REPORT_FAILED"));
     }
 
     return ResponseUtil.sendApiResponse(res, 201, null, { submissionId: submissionId });
@@ -142,7 +143,7 @@ async function updateInfo(req, res) {
     if (isSuccess)
         return ResponseUtil.sendApiResponse(res, 200);
     else
-        return ResponseUtil.sendApiResponse(res, 500, "Something went wrong.");
+        return ResponseUtil.sendApiResponse(res, 500, LanguageUtil.getString(req.session.languageId, "submission.errors.UNKNOWN"));
 }
 
 /** @type {import("express").RequestHandler} */
@@ -153,7 +154,7 @@ async function archive(req, res) {
     if (isSuccess)
         return ResponseUtil.sendApiResponse(res, 200);
     else
-        return ResponseUtil.sendApiResponse(res, 500, "Something went wrong.");
+        return ResponseUtil.sendApiResponse(res, 500, LanguageUtil.getString(req.session.languageId, "submission.errors.UNKNOWN"));
 }
 
 /** @type {import("express").RequestHandler} */
@@ -164,7 +165,7 @@ async function unarchive(req, res) {
     if (isSuccess)
         return ResponseUtil.sendApiResponse(res, 200);
     else
-        return ResponseUtil.sendApiResponse(res, 500, "Something went wrong.");
+        return ResponseUtil.sendApiResponse(res, 500, LanguageUtil.getString(req.session.languageId, "submission.errors.UNKNOWN"));
 }
 
 
@@ -177,7 +178,7 @@ async function cancel(req, res) {
     if (isSuccess)
         return ResponseUtil.sendApiResponse(res, 200);
     else
-        return ResponseUtil.sendApiResponse(res, 500, "Something went wrong.");
+        return ResponseUtil.sendApiResponse(res, 500, LanguageUtil.getString(req.session.languageId, "submission.errors.UNKNOWN"));
 }
 
 
@@ -188,14 +189,14 @@ async function setPicture(req, res) {
 
     // File harus ada
     if (pictureBuffer == null)
-        return ResponseUtil.sendApiResponse(res, 400, "No files are provided.");
+        return ResponseUtil.sendApiResponse(res, 400, LanguageUtil.getString(req.session.languageId, "submission.errors.FILE_REQUIRED"));
 
     const isSuccess = await SubmissionService.setPicture(submissionId, pictureBuffer);
 
     if (isSuccess)
         return ResponseUtil.sendApiResponse(res, 201);
     else
-        return ResponseUtil.sendApiResponse(res, 500, "Something went wrong.");
+        return ResponseUtil.sendApiResponse(res, 500, LanguageUtil.getString(req.session.languageId, "submission.errors.UNKNOWN"));
 }
 
 
@@ -207,7 +208,7 @@ async function removePicture(req, res) {
     if (isSuccess)
         return ResponseUtil.sendApiResponse(res, 200);
     else
-        return ResponseUtil.sendApiResponse(res, 500, "Something went wrong.");
+        return ResponseUtil.sendApiResponse(res, 500, LanguageUtil.getString(req.session.languageId, "submission.errors.UNKNOWN"));
 }
 
 module.exports = {

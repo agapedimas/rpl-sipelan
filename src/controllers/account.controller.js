@@ -16,7 +16,7 @@ async function add(req, res) {
     if (accountId != null)
         return ResponseUtil.sendApiResponse(res, 201, null, { accountId: accountId });
     else
-        return ResponseUtil.sendApiResponse(res, 500, "Something went wrong.");
+        return ResponseUtil.sendApiResponse(res, 500, LanguageUtil.getString(req.session.languageId, "account.errors.UNKNOWN"));
 }
 
 /** @type {import("express").RequestHandler} */
@@ -34,7 +34,7 @@ async function updateInfo(req, res) {
     if (isSuccess)
         return ResponseUtil.sendApiResponse(res, 200);
     else
-        return ResponseUtil.sendApiResponse(res, 500, "Something went wrong.");
+        return ResponseUtil.sendApiResponse(res, 500, LanguageUtil.getString(req.session.languageId, "account.errors.UNKNOWN"));
 }
 
 /** @type {import("express").RequestHandler} */
@@ -46,7 +46,7 @@ async function activate(req, res) {
     if (isSuccess)
         return ResponseUtil.sendApiResponse(res, 200);
     else
-        return ResponseUtil.sendApiResponse(res, 500, "Something went wrong.");
+        return ResponseUtil.sendApiResponse(res, 500, LanguageUtil.getString(req.session.languageId, "account.errors.UNKNOWN"));
 }
 
 /** @type {import("express").RequestHandler} */
@@ -61,7 +61,7 @@ async function deactivate(req, res) {
     if (isSuccess)
         return ResponseUtil.sendApiResponse(res, 200);
     else
-        return ResponseUtil.sendApiResponse(res, 500, "Something went wrong.");
+        return ResponseUtil.sendApiResponse(res, 500, LanguageUtil.getString(req.session.languageId, "account.errors.UNKNOWN"));
 }
 
 /** @type {import("express").RequestHandler} */
@@ -73,7 +73,7 @@ async function remove(req, res) {
     if (isSuccess)
         return ResponseUtil.sendApiResponse(res, 200);
     else
-        return ResponseUtil.sendApiResponse(res, 500, "Something went wrong.");
+        return ResponseUtil.sendApiResponse(res, 500, LanguageUtil.getString(req.session.languageId, "account.errors.UNKNOWN"));
 }
 
 /** @type {import("express").RequestHandler} */
@@ -101,7 +101,7 @@ async function setPicture(req, res) {
     if (isSuccess)
         return ResponseUtil.sendApiResponse(res, 201);
     else
-        return ResponseUtil.sendApiResponse(res, 500, "Something went wrong.");
+        return ResponseUtil.sendApiResponse(res, 500, LanguageUtil.getString(req.session.languageId, "account.errors.UNKNOWN"));
 }
 
 /** @type {import("express").RequestHandler} */

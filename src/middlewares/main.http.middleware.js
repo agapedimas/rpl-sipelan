@@ -4,6 +4,7 @@ const AuthenticationService = require("../services/authentication.service");
 
 const PageController = require("../controllers/page.http.controller");
 const ResponseUtil = require("../utils/response.util");
+const LanguageUtil = require("../utils/language.util");
 
 /**
  * Check for requester role to view pages
@@ -48,7 +49,7 @@ async function accessAs(allowedRoles, req, res, next) {
     const authenticationId = req.session.authenticationId;
 
     if (await AuthenticationService.isSignedIn(authenticationId) === false)
-        return ResponseUtil.sendApiResponse(res, 403, "Please sign in to continue.");
+        return ResponseUtil.sendApiResponse(res, 403, LanguageUtil.getString(req.session.languageId, "authentication.errors.SIGN_IN_REQUIRED"));
 
     // Check if account still exists
     const accountId = req.session.accountId;
@@ -58,13 +59,13 @@ async function accessAs(allowedRoles, req, res, next) {
     // client's browser, sign it out.
     if (account == null) {
         await AuthenticationService.signOut(authenticationId);
-        return ResponseUtil.sendApiResponse(res, 403, "Please sign in to continue.");
+        return ResponseUtil.sendApiResponse(res, 403, LanguageUtil.getString(req.session.languageId, "authentication.errors.SIGN_IN_REQUIRED"));
     }
 
     if (allowedRoles.includes(account.role))
         return next();
     else
-        return ResponseUtil.sendApiResponse(res, 403, "You do not have required access to perform this action.");
+        return ResponseUtil.sendApiResponse(res, 403, LanguageUtil.getString(req.session.languageId, "authentication.errors.ACCESS_FORBIDDEN"));
 }
 
 
@@ -137,7 +138,7 @@ async function accessTheirOwn(req, res, next) {
     const authenticationId = req.session.authenticationId;
 
     if (await AuthenticationService.isSignedIn(authenticationId) === false)
-        return ResponseUtil.sendApiResponse(res, 403, "Please sign in to continue.");
+        return ResponseUtil.sendApiResponse(res, 403, LanguageUtil.getString(req.session.languageId, "authentication.errors.SIGN_IN_REQUIRED"));
 
     // Check if account still exists
     const sessionAccountId = req.session.accountId;
@@ -147,13 +148,13 @@ async function accessTheirOwn(req, res, next) {
     // client's browser, sign it out.
     if (account == null) {
         await AuthenticationService.signOut(authenticationId);
-        return ResponseUtil.sendApiResponse(res, 403, "Please sign in to continue.");
+        return ResponseUtil.sendApiResponse(res, 403, LanguageUtil.getString(req.session.languageId, "authentication.errors.SIGN_IN_REQUIRED"));
     }
     
     if (sessionAccountId == requestedAccountId)
         return next();
     else
-        return ResponseUtil.sendApiResponse(res, 403, "You do not have required access to perform this action.");
+        return ResponseUtil.sendApiResponse(res, 403, LanguageUtil.getString(req.session.languageId, "authentication.errors.ACCESS_FORBIDDEN"));
 }
 
 

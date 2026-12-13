@@ -1,4 +1,5 @@
 const ResponseUtil = require("../utils/response.util");
+const LanguageUtil = require("../utils/language.util");
 const ValidatorUtil = require("../utils/validator.util");
 
 const DisasterTypeService = require("../services/disasterType.service");
@@ -37,7 +38,7 @@ async function add(req, res) {
     if (disasterTypeId != null)
         return ResponseUtil.sendApiResponse(res, 201, null, { disasterTypeId: disasterTypeId });
     else
-        return ResponseUtil.sendApiResponse(res, 500, "Something went wrong.");
+        return ResponseUtil.sendApiResponse(res, 500, LanguageUtil.getString(req.session.languageId, "disaster_type.errors.UNKNOWN"));
 }
 
 /** @type {import("express").RequestHandler} */
@@ -50,7 +51,7 @@ async function updateName(req, res) {
     if (isSuccess)
         return ResponseUtil.sendApiResponse(res, 200);
     else
-        return ResponseUtil.sendApiResponse(res, 500, "Something went wrong.");
+        return ResponseUtil.sendApiResponse(res, 500, LanguageUtil.getString(req.session.languageId, "disaster_type.errors.UNKNOWN"));
 }
 
 /** @type {import("express").RequestHandler} */
@@ -62,7 +63,7 @@ async function remove(req, res) {
     if (isSuccess)
         return ResponseUtil.sendApiResponse(res, 200);
     else
-        return ResponseUtil.sendApiResponse(res, 500, "Something went wrong.");
+        return ResponseUtil.sendApiResponse(res, 500, LanguageUtil.getString(req.session.languageId, "disaster_type.errors.UNKNOWN"));
 }
 
 module.exports = {
